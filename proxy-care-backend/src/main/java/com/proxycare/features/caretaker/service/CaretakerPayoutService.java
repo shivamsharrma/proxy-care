@@ -8,7 +8,7 @@ import com.proxycare.features.caretaker.dto.response.PayoutAccountResponse;
 import com.proxycare.features.caretaker.entity.BankVerificationRequestEntity;
 import com.proxycare.features.caretaker.entity.CaretakerEntity;
 import com.proxycare.features.caretaker.enums.BankVerificationStatus;
-import com.proxycare.features.caretaker.enums.KycStep;
+import com.proxycare.features.caretaker.enums.OnboardingStep;
 import com.proxycare.features.caretaker.enums.OnboardingStatus;
 import com.proxycare.features.caretaker.exception.CaretakerNotFoundException;
 import com.proxycare.features.caretaker.exception.KycStepLockedException;
@@ -17,6 +17,7 @@ import com.proxycare.features.caretaker.mapper.CaretakerMapper;
 import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
 import com.proxycare.features.caretaker.repository.CaretakerRepository;
 import java.time.Clock;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CaretakerPayoutService implements ICaretakerPayoutService {
 
-    private static final int PAYOUT_ACCOUNT_STEP_NUMBER = KycStep.PAYOUT_ACCOUNT.getStepNumber();
+    private static final int PAYOUT_ACCOUNT_STEP_NUMBER = OnboardingStep.PAYOUT_ACCOUNT.getStepNumber();
     private static final int LAST4_LENGTH = 4;
 
     private final CaretakerRepository caretakerRepository;
@@ -96,7 +97,7 @@ public class CaretakerPayoutService implements ICaretakerPayoutService {
         bankVerificationRequestEntity.setIfsc(savePayoutAccountRequest.ifsc());
         bankVerificationRequestEntity.setBankName(bankBranchResponse.bankName());
         bankVerificationRequestEntity.setBankBranch(bankBranchResponse.branch());
-        bankVerificationRequestEntity.setNextCheckAt(clock.instant());
+        bankVerificationRequestEntity.setNextCheckAt(ZonedDateTime.now(clock));
         return bankVerificationRequestEntity;
     }
 }

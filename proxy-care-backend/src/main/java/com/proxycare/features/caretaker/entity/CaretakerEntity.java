@@ -1,6 +1,5 @@
 package com.proxycare.features.caretaker.entity;
 
-import com.proxycare.common.model.MobileNumber;
 import com.proxycare.common.model.Sex;
 import com.proxycare.common.persistence.BaseEntity;
 import com.proxycare.features.caretaker.enums.BankVerificationStatus;
@@ -8,14 +7,12 @@ import com.proxycare.features.caretaker.enums.CaretakerStatus;
 import com.proxycare.features.caretaker.enums.MaritalStatus;
 import com.proxycare.features.caretaker.enums.OnboardingStatus;
 import com.proxycare.features.caretaker.enums.VideoVerificationStatus;
-import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -67,11 +64,8 @@ public class CaretakerEntity extends BaseEntity {
 
     private String email;
 
-    // Both columns null loads as a null emergency contact.
-    @Embedded
-    @AttributeOverride(name = "countryCode", column = @Column(name = "emergency_contact_country_code"))
-    @AttributeOverride(name = "number", column = @Column(name = "emergency_contact_number"))
-    private MobileNumber emergencyContact;
+    // The signed-in phone in E.164 form, from the token when the row is created; never sent by the app.
+    private String contactNumber;
 
     private String residentialAddress;
 
@@ -80,10 +74,7 @@ public class CaretakerEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private MaritalStatus maritalStatus;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    private BasicInformationDraft basicInformationDraft;
-
     private UUID photoFileId;
 
-    private Instant vkycSlotAt;
+    private ZonedDateTime vkycSlotAt;
 }

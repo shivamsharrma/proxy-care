@@ -5,6 +5,7 @@ import com.proxycare.common.api.ResponseMeta;
 import com.proxycare.common.exception.ErrorCode;
 import com.proxycare.common.logging.MdcKeys;
 import java.time.Clock;
+import java.time.ZonedDateTime;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
@@ -26,6 +27,6 @@ public class ApiErrorFactory {
     }
 
     private ResponseMeta currentMeta() {
-        return new ResponseMeta(MDC.get(MdcKeys.TRACE_ID), clock.instant());
+        return new ResponseMeta(MDC.get(MdcKeys.TRACE_ID), ZonedDateTime.now(clock));
     }
 }

@@ -153,7 +153,7 @@ class ProfileControllerTest extends IntegrationTest {
     }
 
     // C1_kyc_checklist.feature "New caretaker sees the MVP checklist after OTP verification": the caretakers row
-    // starts at step 2 (mobile verified), so GET /caretakers/me/kyc has progress to show.
+    // starts at step 2 (mobile verified), so GET /caretakers/me/onboarding has progress to show.
     @Test
     void putWithTheCaretakerRoleStartsTheCaretakersOnboarding() throws Exception {
         testDb.insertAuthUser(userId);

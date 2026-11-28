@@ -9,7 +9,7 @@ import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;
 import com.proxycare.infrastructure.payout.model.BankVerification;
 import com.proxycare.infrastructure.payout.model.BankVerificationCommand;
 import java.time.Clock;
-import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class BankVerificationAttemptProcessor {
     @Transactional
     public boolean processNextDueAttempt() {
         Optional<BankVerificationRequestEntity> dueBankVerificationRequestEntity = bankVerificationRequestRepository
-                .lockNextDue(BankVerificationStatus.PENDING.name(), clock.instant());
+                .lockNextDue(BankVerificationStatus.PENDING.name(), ZonedDateTime.now(clock));
         if (dueBankVerificationRequestEntity.isEmpty()) {
             return false;
         }
@@ -54,7 +54,7 @@ public class BankVerificationAttemptProcessor {
             // Ids and the code only: the vendor's exception text may hold request details.
             log.warn("Bank verification vendor call failed bankVerificationRequestId={} code={}",
                     bankVerificationRequestEntity.getId(), systemException.getErrorCode());
-            bankVerificationRequestEntity.setNextCheckAt(clock.instant().plus(bankVerificationJobProperties.pollInterval()));
+            bankVerificationRequestEntity.setNextCheckAt(ZonedDateTime.now(clock).plus(bankVerificationJobProperties.pollInterval()));
         }
         bankVerificationRequestRepository.save(bankVerificationRequestEntity);
         return true;
@@ -66,7 +66,7 @@ public class BankVerificationAttemptProcessor {
                 .orElseGet(() -> bankVerificationService.requestVerification(
                         buildBankVerificationCommand(bankVerificationRequestEntity)));
 
-        Instant now = clock.instant();
+        ZonedDateTime now = ZonedDateTime.now(clock);
         bankVerificationRequestEntity.setRazorpayxContactId(bankVerification.contactId());
         bankVerificationRequestEntity.setRazorpayxFundAccountId(bankVerification.fundAccountId());
         bankVerificationRequestEntity.setRazorpayxValidationId(bankVerification.validationId());
@@ -80,7 +80,7 @@ public class BankVerificationAttemptProcessor {
         BankVerification bankVerification =
                 bankVerificationService.fetchVerification(bankVerificationRequestEntity.getRazorpayxValidationId());
 
-        bankVerificationRequestEntity.setNextCheckAt(clock.instant().plus(bankVerificationJobProperties.pollInterval()));
+        bankVerificationRequestEntity.setNextCheckAt(ZonedDateTime.now(clock).plus(bankVerificationJobProperties.pollInterval()));
         bankVerificationOutcomeRecorder.recordOutcome(bankVerificationRequestEntity, bankVerification);
     }
 

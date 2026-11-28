@@ -15,7 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * C1_kyc_checklist.feature (Screen C1, KYC checklist): GET /api/v1/caretakers/me/kyc. The client draws the
+ * C1_kyc_checklist.feature (Screen C1, onboarding checklist): GET /api/v1/caretakers/me/onboarding. The client draws the
  * checklist from the steps and routes on the statuses: IN_PROGRESS to the checklist, SUBMITTED to Under review,
  * ACTIVE to Home.
  */
@@ -23,7 +23,7 @@ class CaretakerControllerTest extends IntegrationTest {
 
     private static final String PHONE = "+919988776655";
     private static final String OTHER_PHONE = "+919800000000";
-    private static final String KYC_PATH = "/api/v1/caretakers/me/kyc";
+    private static final String KYC_PATH = "/api/v1/caretakers/me/onboarding";
     private static final String PROFILE_PATH = "/api/v1/profile/me";
 
     private final UUID caretakerId = UUID.randomUUID();
@@ -34,7 +34,7 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertAuthUser(caretakerId);
         putProfileAsCaretaker().andExpect(status().isOk());
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
@@ -43,7 +43,7 @@ class CaretakerControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.stepNumber").value(2))
                 .andExpect(jsonPath("$.totalSteps").value(4))
                 .andExpect(jsonPath("$.rejectedReason").value(nullValue()));
-        assertStepStates(kycProgress, "DONE", "CURRENT", "TODO", "TODO");
+        assertStepStates(onboardingProgress, "DONE", "CURRENT", "TODO", "TODO");
     }
 
     // Scenario Outline: Checklist reflects saved progress when resuming | basic info saved partially | Step 2 of 4
@@ -53,12 +53,12 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertOnboardingCaretaker(caretakerId, 2);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(2))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "CURRENT", "TODO", "TODO");
+        assertStepStates(onboardingProgress, "DONE", "CURRENT", "TODO", "TODO");
     }
 
     // Scenario Outline: Checklist reflects saved progress when resuming | basic info completed | Step 3 of 4
@@ -67,12 +67,12 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertOnboardingCaretaker(caretakerId, 3);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(3))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "DONE", "CURRENT", "TODO");
+        assertStepStates(onboardingProgress, "DONE", "DONE", "CURRENT", "TODO");
     }
 
     // Scenario Outline: Checklist reflects saved progress when resuming | photo taken and call booked | Step 4 of 4
@@ -81,12 +81,12 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertOnboardingCaretaker(caretakerId, 4);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(4))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "DONE", "DONE", "CURRENT");
+        assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "CURRENT");
     }
 
     // Scenario: Completed steps show as Done
@@ -95,7 +95,7 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertOnboardingCaretaker(caretakerId, 3);
 
-        getKycProgress()
+        getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.steps[1].step").value("BASIC_INFORMATION"))
                 .andExpect(jsonPath("$.steps[1].state").value("DONE"))
@@ -110,7 +110,7 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 4);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
@@ -118,7 +118,7 @@ class CaretakerControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.bankVerificationStatus").value("PENDING"))
                 .andExpect(jsonPath("$.stepNumber").value(4))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "DONE", "DONE", "DONE");
+        assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
     }
 
     // User decision 2026-11-28: the all-Done checklist follows onboarding_status, not the stored kyc_step.
@@ -127,12 +127,12 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 3);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
                 .andExpect(jsonPath("$.stepNumber").value(4))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "DONE", "DONE", "DONE");
+        assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
     }
 
     // Scenario: Active caretaker goes straight to Home (the client routes ACTIVE to Home)
@@ -141,7 +141,7 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "ACTIVE", "COMPLETED", "APPROVED", "VERIFIED", 4);
 
-        ResultActions kycProgress = getKycProgress()
+        ResultActions onboardingProgress = getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.onboardingStatus").value("COMPLETED"))
@@ -149,7 +149,7 @@ class CaretakerControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.bankVerificationStatus").value("VERIFIED"))
                 .andExpect(jsonPath("$.stepNumber").value(4))
                 .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(kycProgress, "DONE", "DONE", "DONE", "DONE");
+        assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
     }
 
     @Test
@@ -157,7 +157,7 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertProfile(caretakerId, PHONE, "USER", "CARETAKER");
         testDb.insertOnboardingCaretaker(caretakerId, 3);
 
-        getKycProgress()
+        getOnboardingProgress()
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stepNumber").value(3));
     }
@@ -169,7 +169,7 @@ class CaretakerControllerTest extends IntegrationTest {
     void caretakerWithoutACaretakerRowIsCaretakerNotFound() throws Exception {
         insertCaretakerProfile(caretakerId, PHONE);
 
-        assertApiError(getKycProgress(), 404, "CARETAKER_NOT_FOUND");
+        assertApiError(getOnboardingProgress(), 404, "CARETAKER_NOT_FOUND");
     }
 
     @Test
@@ -179,7 +179,7 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertCaretaker(someoneElsesId, "ACTIVE", "COMPLETED", "APPROVED", "VERIFIED", 4);
         insertCaretakerProfile(caretakerId, PHONE);
 
-        assertApiError(getKycProgress(), 404, "CARETAKER_NOT_FOUND");
+        assertApiError(getOnboardingProgress(), 404, "CARETAKER_NOT_FOUND");
     }
 
     @Test
@@ -190,11 +190,11 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(otherCaretakerId, OTHER_PHONE);
         testDb.insertCaretaker(otherCaretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 4);
 
-        getKycProgressAs(caretakerId, PHONE)
+        getOnboardingProgressAs(caretakerId, PHONE)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(2));
-        getKycProgressAs(otherCaretakerId, OTHER_PHONE)
+        getOnboardingProgressAs(otherCaretakerId, OTHER_PHONE)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
                 .andExpect(jsonPath("$.stepNumber").value(4));
@@ -224,7 +224,7 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertProfile(caretakerId, PHONE, "USER");
         testDb.insertOnboardingCaretaker(caretakerId, 2);
 
-        assertApiError(getKycProgress(), 403, "ACCESS_DENIED");
+        assertApiError(getOnboardingProgress(), 403, "ACCESS_DENIED");
     }
 
     // Signed in but no profiles row yet (no role chosen), so the caller has no CARETAKER role.
@@ -232,7 +232,7 @@ class CaretakerControllerTest extends IntegrationTest {
     void getWithoutAProfileIsAccessDenied() throws Exception {
         testDb.insertAuthUser(caretakerId);
 
-        assertApiError(getKycProgress(), 403, "ACCESS_DENIED");
+        assertApiError(getOnboardingProgress(), 403, "ACCESS_DENIED");
     }
 
     @Test
@@ -245,13 +245,13 @@ class CaretakerControllerTest extends IntegrationTest {
     }
 
     private static void assertStepStates(
-            ResultActions kycProgress,
+            ResultActions onboardingProgress,
             String mobileNumberState,
             String basicInformationState,
             String photoAndVideoKycState,
             String payoutAccountState)
             throws Exception {
-        kycProgress
+        onboardingProgress
                 .andExpect(jsonPath("$.steps", hasSize(4)))
                 .andExpect(jsonPath("$.steps[0].step").value("MOBILE_NUMBER"))
                 .andExpect(jsonPath("$.steps[0].state").value(mobileNumberState))
@@ -272,11 +272,11 @@ class CaretakerControllerTest extends IntegrationTest {
                         """));
     }
 
-    private ResultActions getKycProgress() throws Exception {
-        return getKycProgressAs(caretakerId, PHONE);
+    private ResultActions getOnboardingProgress() throws Exception {
+        return getOnboardingProgressAs(caretakerId, PHONE);
     }
 
-    private ResultActions getKycProgressAs(UUID profileId, String phone) throws Exception {
+    private ResultActions getOnboardingProgressAs(UUID profileId, String phone) throws Exception {
         return mockMvc.perform(get(KYC_PATH).header("Authorization", "Bearer " + testTokens.forUser(profileId, phone)));
     }
 

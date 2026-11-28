@@ -10,7 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -63,8 +63,8 @@ public class BankVerificationRequestEntity extends BaseEntity {
     @Column(unique = true)
     private String razorpayxValidationId;
 
-    private Instant vendorRequestedAt;
+    private ZonedDateTime vendorRequestedAt;
 
     @Column(nullable = false)
-    private Instant nextCheckAt;
+    private ZonedDateTime nextCheckAt;
 }

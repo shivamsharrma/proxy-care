@@ -1,7 +1,7 @@
 package com.proxycare.features.caretaker.repository;
 
 import com.proxycare.features.caretaker.entity.BankVerificationRequestEntity;
-import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,5 +25,5 @@ public interface BankVerificationRequestRepository extends JpaRepository<BankVer
             limit 1
             for update skip locked
             """, nativeQuery = true)
-    Optional<BankVerificationRequestEntity> lockNextDue(@Param("status") String status, @Param("now") Instant now);
+    Optional<BankVerificationRequestEntity> lockNextDue(@Param("status") String status, @Param("now") ZonedDateTime now);
 }

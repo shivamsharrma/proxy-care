@@ -1,11 +1,10 @@
 package com.proxycare.features.user.dto.request;
 
-import com.proxycare.common.model.MobileNumber;
 import com.proxycare.common.model.Sex;
+import com.proxycare.common.validation.IndianMobile;
 import com.proxycare.common.validation.PersonName;
 import com.proxycare.features.user.enums.MobilityCategory;
 import com.proxycare.features.user.enums.Relation;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -27,7 +26,7 @@ public record SavePatientRequest(
         String fullName,
         @NotNull @Min(0) @Max(120) Integer age,
         @NotNull Sex sex,
-        @Valid MobileNumber mobile,
+        @Pattern(regexp = IndianMobile.E164_PATTERN, message = IndianMobile.E164_MESSAGE) String mobile,
         @NotBlank @Size(max = 300) String address,
         @NotNull MobilityCategory mobilityCategory,
         @Size(max = 500) String healthNotes
