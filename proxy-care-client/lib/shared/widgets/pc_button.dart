@@ -64,8 +64,7 @@ enum PcButtonSize {
 
   /// The full-width screen action size for [density]: 56 for the family
   /// app, 64 for the caretaker app.
-  static PcButtonSize screenAction(AppDensity density) =>
-      density == AppDensity.comfortable ? xl : lg;
+  static PcButtonSize screenAction(AppDensity density) => density == AppDensity.comfortable ? xl : lg;
 }
 
 /// The design system's pill button.
@@ -127,25 +126,18 @@ class PcButton extends StatelessWidget {
 
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? (palette.fill == null ? null : colors.disabledBg)
-            : palette.fill,
+        (states) => states.contains(WidgetState.disabled) ? (palette.fill == null ? null : colors.disabledBg) : palette.fill,
       ),
       foregroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) return colors.disabledText;
-        if (variant == PcButtonVariant.text &&
-            states.contains(WidgetState.hovered)) {
+        if (variant == PcButtonVariant.text && states.contains(WidgetState.hovered)) {
           return colors.primaryHover;
         }
         return palette.label;
       }),
       overlayColor: pcStateLayer(palette.label),
       side: WidgetStateProperty.resolveWith(
-        (states) =>
-            variant == PcButtonVariant.outlined &&
-                !states.contains(WidgetState.disabled)
-            ? BorderSide(color: colors.outline, width: PcBorders.thin)
-            : null,
+        (states) => variant == PcButtonVariant.outlined && !states.contains(WidgetState.disabled) ? BorderSide(color: colors.outline, width: PcBorders.thin) : null,
       ),
       shape: const WidgetStatePropertyAll(StadiumBorder()),
       minimumSize: WidgetStatePropertyAll(Size(0, resolvedSize.height)),

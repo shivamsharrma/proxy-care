@@ -47,9 +47,7 @@ class PcStepProgress extends StatelessWidget {
         Semantics(
           container: true,
           image: true,
-          label:
-              semanticLabel ??
-              AppLocalizations.of(context).a11yStepProgress(current, total),
+          label: semanticLabel ?? AppLocalizations.of(context).a11yStepProgress(current, total),
           excludeSemantics: true,
           child: Row(
             children: [
@@ -59,9 +57,7 @@ class PcStepProgress extends StatelessWidget {
                   child: Container(
                     height: PcSizes.stepBar,
                     decoration: BoxDecoration(
-                      color: i < current
-                          ? colors.primary
-                          : colors.outlineVariant,
+                      color: i < current ? colors.primary : colors.outlineVariant,
                       borderRadius: const BorderRadius.all(
                         Radius.circular(PcRadii.xs),
                       ),

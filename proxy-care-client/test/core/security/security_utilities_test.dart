@@ -85,8 +85,7 @@ void main() {
     });
 
     test('runs when the session ends, not on sign-in', () async {
-      final session = FakeAuthenticationSession()
-        ..currentState = const Unauthenticated();
+      final session = FakeAuthenticationSession()..currentState = const Unauthenticated();
       final container = createAppContainer(
         env: testEnv(),
         variant: AppVariant.user,
@@ -97,9 +96,7 @@ void main() {
       );
       addTearDown(container.dispose);
       var runs = 0;
-      container
-          .read(sessionCleanupProvider)
-          .register('count', () async => runs++);
+      container.read(sessionCleanupProvider).register('count', () async => runs++);
 
       session.emit(
         fakeAuthenticated(),

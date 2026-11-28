@@ -165,10 +165,8 @@ void main() {
         const ServerException(statusCode: 409): ConflictFailure,
         const ServerException(statusCode: 412): ConflictFailure,
         const ServerException(statusCode: 428): ServerFailure,
-        const ServerException(statusCode: 409, code: 'CONCURRENT_MODIFICATION'):
-            ConflictFailure,
-        const ServerException(statusCode: 409, code: 'RESOURCE_ALREADY_EXISTS'):
-            ConflictFailure,
+        const ServerException(statusCode: 409, code: 'CONCURRENT_MODIFICATION'): ConflictFailure,
+        const ServerException(statusCode: 409, code: 'RESOURCE_ALREADY_EXISTS'): ConflictFailure,
         const ServerException(statusCode: 429): RateLimitedFailure,
         const ServerException(statusCode: 503): ServiceUnavailableFailure,
         const ServerException(statusCode: 500): ServerFailure,
@@ -176,15 +174,13 @@ void main() {
           statusCode: 422,
           code: 'BUSINESS_RULE_VIOLATION',
         ): BusinessRuleFailure,
-        const ServerException(statusCode: 422, code: 'PAYOUT_NAME_MISMATCH'):
-            BusinessRuleFailure,
+        const ServerException(statusCode: 422, code: 'PAYOUT_NAME_MISMATCH'): BusinessRuleFailure,
         const ServerException(statusCode: 422): BusinessRuleFailure,
         const ServerException(
           statusCode: 500,
           code: 'CONCURRENT_MODIFICATION',
         ): ServerFailure,
-        const ServerException(code: 'EXTERNAL_SERVICE_UNAVAILABLE'):
-            ServiceUnavailableFailure,
+        const ServerException(code: 'EXTERNAL_SERVICE_UNAVAILABLE'): ServiceUnavailableFailure,
         const ServerException.invalidResponse(statusCode: 409): ServerFailure,
         const CancelledException(): CancelledFailure,
         const UnknownException(): UnexpectedFailure,
@@ -215,8 +211,7 @@ void main() {
         isTrue,
       );
       expect(
-        (const ServerException(statusCode: 500).toFailure() as ServerFailure)
-            .statusCode,
+        (const ServerException(statusCode: 500).toFailure() as ServerFailure).statusCode,
         500,
       );
     });
@@ -224,12 +219,8 @@ void main() {
     test('keeps Retry-After on rate-limited and unavailable failures', () {
       const wait = Duration(seconds: 30);
 
-      final limited =
-          const ServerException(statusCode: 429, retryAfter: wait).toFailure()
-              as RateLimitedFailure;
-      final unavailable =
-          const ServerException(statusCode: 503, retryAfter: wait).toFailure()
-              as ServiceUnavailableFailure;
+      final limited = const ServerException(statusCode: 429, retryAfter: wait).toFailure() as RateLimitedFailure;
+      final unavailable = const ServerException(statusCode: 503, retryAfter: wait).toFailure() as ServiceUnavailableFailure;
 
       expect(limited.retryAfter, wait);
       expect(unavailable.retryAfter, wait);
@@ -241,14 +232,13 @@ void main() {
     const serverText = 'Anita Deshmukh is already registered';
     const serverFieldText = 'Anita Deshmukh is not a valid name';
 
-    Future<Result<void>> put(NetworkHarness harness, LoggerErrorReporter r) =>
-        guardResult<void>(
-          () => harness.client.put(
-            '/users/me',
-            body: const {},
-          ),
-          reporter: r,
-        );
+    Future<Result<void>> put(NetworkHarness harness, LoggerErrorReporter r) => guardResult<void>(
+      () => harness.client.put(
+        '/users/me',
+        body: const {},
+      ),
+      reporter: r,
+    );
 
     test(
       'a 400 ApiError is not reported and its text is never logged',

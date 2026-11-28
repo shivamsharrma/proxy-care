@@ -49,8 +49,7 @@ abstract final class RouteConventions {
     }
     return [
       for (final segment in path.split('/'))
-        if (!pathSegment.hasMatch(segment))
-          '"$segment" in "$path" must be kebab-case or a :camelCase parameter',
+        if (!pathSegment.hasMatch(segment)) '"$segment" in "$path" must be kebab-case or a :camelCase parameter',
     ];
   }
 }

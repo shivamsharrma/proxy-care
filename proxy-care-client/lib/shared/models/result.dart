@@ -104,8 +104,7 @@ final class Failure<T> extends Result<T> {
   final AppFailure failure;
 
   @override
-  bool operator ==(Object other) =>
-      other is Failure<T> && other.failure == failure;
+  bool operator ==(Object other) => other is Failure<T> && other.failure == failure;
 
   @override
   int get hashCode => Object.hash(Failure, failure);

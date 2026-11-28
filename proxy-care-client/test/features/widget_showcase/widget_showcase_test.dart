@@ -180,8 +180,7 @@ void main() {
       await _pumpShowcase(tester, const Size(390, 9000));
       await _selectCategory(tester, ShowcaseCategory.selection);
 
-      PcChoiceChip chip(String label) =>
-          tester.widget(find.widgetWithText(PcChoiceChip, label));
+      PcChoiceChip chip(String label) => tester.widget(find.widgetWithText(PcChoiceChip, label));
       expect(chip('Afternoon').selected, isFalse);
 
       await tester.tap(find.widgetWithText(PcChoiceChip, 'Afternoon'));

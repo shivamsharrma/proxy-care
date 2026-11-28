@@ -67,11 +67,9 @@ class _PcOtpInputState extends State<PcOtpInput> {
   TextEditingController? _ownController;
   FocusNode? _ownFocusNode;
 
-  TextEditingController get _controller =>
-      widget.controller ?? (_ownController ??= TextEditingController());
+  TextEditingController get _controller => widget.controller ?? (_ownController ??= TextEditingController());
 
-  FocusNode get _focusNode =>
-      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+  FocusNode get _focusNode => widget.focusNode ?? (_ownFocusNode ??= FocusNode());
 
   @override
   void initState() {
@@ -103,11 +101,7 @@ class _PcOtpInputState extends State<PcOtpInput> {
     final cellLabel = widget.cellLabel ?? l10n.a11yOtpDigit;
     final text = _controller.text;
     final hasError = widget.error != null;
-    final activeIndex = _focusNode.hasFocus
-        ? (text.length < PcOtpInput.length
-              ? text.length
-              : PcOtpInput.length - 1)
-        : -1;
+    final activeIndex = _focusNode.hasFocus ? (text.length < PcOtpInput.length ? text.length : PcOtpInput.length - 1) : -1;
 
     final cells = <Widget>[
       for (var i = 0; i < PcOtpInput.length; i++) ...[
@@ -130,9 +124,7 @@ class _PcOtpInputState extends State<PcOtpInput> {
                       : i == activeIndex
                       ? colors.primary
                       : colors.outlineVariant,
-                  width: hasError || i == activeIndex
-                      ? PcBorders.thick
-                      : PcBorders.thin,
+                  width: hasError || i == activeIndex ? PcBorders.thick : PcBorders.thin,
                 ),
               ),
               child: ExcludeSemantics(

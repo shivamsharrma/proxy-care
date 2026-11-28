@@ -27,8 +27,7 @@ RouteRequest _request(
   );
 }
 
-Map<String, String> _query(String? location) =>
-    Uri.parse(location!).queryParameters;
+Map<String, String> _query(String? location) => Uri.parse(location!).queryParameters;
 
 void main() {
   group('AuthenticationGuard', () {
@@ -181,8 +180,7 @@ void main() {
       authorizer: authorizer,
       destinations: _destinations,
     );
-    Authenticated user([Set<Role> roles = const {}]) =>
-        fakeAuthenticated(roles: roles);
+    Authenticated user([Set<Role> roles = const {}]) => fakeAuthenticated(roles: roles);
 
     test('checks roles, permissions and features', () {
       final byRole = AuthenticatedAccess(anyOfRoles: {admin});

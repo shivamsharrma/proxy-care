@@ -59,8 +59,7 @@ final class FilteringAnalyticsService implements AnalyticsService {
     if (!_isName(name)) return;
     final safe = <String, Object>{
       for (final MapEntry(:key, :value) in parameters.entries)
-        if (_isName(key) && !redactor.isSensitive(key) && _isSafeValue(value))
-          key: value,
+        if (_isName(key) && !redactor.isSensitive(key) && _isSafeValue(value)) key: value,
     };
     inner.logEvent(
       name,
@@ -68,13 +67,11 @@ final class FilteringAnalyticsService implements AnalyticsService {
     );
   }
 
-  bool _isName(String name) =>
-      name.length <= maxNameLength && _name.hasMatch(name);
+  bool _isName(String name) => name.length <= maxNameLength && _name.hasMatch(name);
 
   bool _isSafeValue(Object value) => switch (value) {
     num() || bool() => true,
-    final String text =>
-      text.length <= maxValueLength && redactor.text(text) == text,
+    final String text => text.length <= maxValueLength && redactor.text(text) == text,
     _ => false,
   };
 }

@@ -185,8 +185,7 @@ final class FeatureFlagAccessPolicy implements FeatureAccessPolicy {
   final Set<String> enabledFlags;
 
   @override
-  bool allows(String feature, AuthenticatedUser user) =>
-      enabledFlags.contains(feature);
+  bool allows(String feature, AuthenticatedUser user) => enabledFlags.contains(feature);
 }
 
 /// Evaluates [AuthenticatedAccess] restrictions for a user. Independent of
@@ -204,8 +203,7 @@ final class RouteAuthorizer {
 
   /// Why [user] may not open a route with [access], or null if they may.
   RouteDenial? check(AuthenticatedAccess access, AuthenticatedUser user) {
-    if (access.anyOfRoles.isNotEmpty &&
-        !access.anyOfRoles.any(user.roles.contains)) {
+    if (access.anyOfRoles.isNotEmpty && !access.anyOfRoles.any(user.roles.contains)) {
       return RouteDenial.missingRole;
     }
     for (final permission in access.permissions) {

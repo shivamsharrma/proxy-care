@@ -74,8 +74,7 @@ Future<_App> _launch(
     token: token,
     tokenAfterRefresh: tokenAfterRefresh,
   )..currentState = auth;
-  final http = FakeHttpAdapter()
-    ..fallback = respondJson(const <String, Object?>{});
+  final http = FakeHttpAdapter()..fallback = respondJson(const <String, Object?>{});
   final container = await bootstrap(
     variant: AppVariant.user,
     overrides: [
@@ -135,8 +134,7 @@ void main() {
   testWidgets('a cold-start deep link waits for sign-in, then opens', (
     tester,
   ) async {
-    tester.platformDispatcher.defaultRouteNameTestValue =
-        'https://links.example.test/items/9';
+    tester.platformDispatcher.defaultRouteNameTestValue = 'https://links.example.test/items/9';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
 
     final app = await _launch(tester);
@@ -169,9 +167,7 @@ void main() {
       token: 'old',
     );
     var cleanups = 0;
-    app.container
-        .read(sessionCleanupProvider)
-        .register('test', () async => cleanups++);
+    app.container.read(sessionCleanupProvider).register('test', () async => cleanups++);
     app.router.go('/home');
     await tester.pumpAndSettle();
 

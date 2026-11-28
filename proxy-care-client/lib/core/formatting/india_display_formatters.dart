@@ -38,16 +38,13 @@ final class IndiaDisplayFormatters {
   String civilDate(DateTime date) => _date.format(date);
 
   /// The date of an [instant] in [zone]: `15 Nov 2026`.
-  String dateInZone(DateTime instant) =>
-      _date.format(zone.toWallClock(instant));
+  String dateInZone(DateTime instant) => _date.format(zone.toWallClock(instant));
 
   /// The time of an [instant] in [zone]: `10:30 AM IST`.
-  String timeInZone(DateTime instant) =>
-      '${_time.format(zone.toWallClock(instant))} ${zone.name}';
+  String timeInZone(DateTime instant) => '${_time.format(zone.toWallClock(instant))} ${zone.name}';
 
   /// Date and time of an [instant] in [zone]: `15 Nov 2026, 10:30 AM IST`.
-  String dateTimeInZone(DateTime instant) =>
-      '${dateInZone(instant)}, ${timeInZone(instant)}';
+  String dateTimeInZone(DateTime instant) => '${dateInZone(instant)}, ${timeInZone(instant)}';
 
   /// A number with grouping: `1,23,456.5`.
   String number(num value) => _number.format(value);

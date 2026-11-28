@@ -38,8 +38,7 @@ final class RecordedRequest {
 /// An [HttpClientAdapter] that never touches the network: it answers each
 /// request with the next queued responder, then with [fallback].
 final class FakeHttpAdapter implements HttpClientAdapter {
-  FakeHttpAdapter([List<FakeResponder> responders = const []])
-    : _responders = [...responders];
+  FakeHttpAdapter([List<FakeResponder> responders = const []]) : _responders = [...responders];
 
   final List<FakeResponder> _responders;
 
@@ -50,8 +49,7 @@ final class FakeHttpAdapter implements HttpClientAdapter {
   final List<RecordedRequest> requests = [];
 
   /// Adds responders to the queue.
-  void enqueue(Iterable<FakeResponder> responders) =>
-      _responders.addAll(responders);
+  void enqueue(Iterable<FakeResponder> responders) => _responders.addAll(responders);
 
   @override
   Future<ResponseBody> fetch(
@@ -65,9 +63,7 @@ final class FakeHttpAdapter implements HttpClientAdapter {
             await requestStream.expand((chunk) => chunk).toList(),
           );
     requests.add(RecordedRequest(options, body));
-    final responder = _responders.isNotEmpty
-        ? _responders.removeAt(0)
-        : fallback ?? (throw StateError('No response for ${options.uri}'));
+    final responder = _responders.isNotEmpty ? _responders.removeAt(0) : fallback ?? (throw StateError('No response for ${options.uri}'));
     return responder(options);
   }
 

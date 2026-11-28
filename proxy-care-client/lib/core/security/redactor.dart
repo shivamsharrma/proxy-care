@@ -75,8 +75,7 @@ final class Redactor {
 
   /// [headers] with sensitive values masked.
   Map<String, String> headers(Map<String, Object?> headers) => {
-    for (final MapEntry(:key, :value) in headers.entries)
-      key: isSensitive(key) ? mask : '$value',
+    for (final MapEntry(:key, :value) in headers.entries) key: isSensitive(key) ? mask : '$value',
   };
 
   static final List<RegExp> _textPatterns = [
@@ -96,8 +95,7 @@ final class Redactor {
   /// depth. Only used when body logging is switched on explicitly.
   Object? json(Object? value) => switch (value) {
     final Map<Object?, Object?> map => {
-      for (final MapEntry(:key, :value) in map.entries)
-        '$key': isSensitive('$key') ? mask : json(value),
+      for (final MapEntry(:key, :value) in map.entries) '$key': isSensitive('$key') ? mask : json(value),
     },
     final List<Object?> list => [for (final item in list) json(item)],
     _ => value,

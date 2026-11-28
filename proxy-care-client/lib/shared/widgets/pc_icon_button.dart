@@ -68,14 +68,10 @@ class PcIconButton extends StatelessWidget {
         iconSize: iconSize,
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => fill != null && states.contains(WidgetState.disabled)
-                ? colors.disabledBg
-                : fill,
+            (states) => fill != null && states.contains(WidgetState.disabled) ? colors.disabledBg : fill,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.disabled)
-                ? colors.disabledText
-                : iconColor,
+            (states) => states.contains(WidgetState.disabled) ? colors.disabledText : iconColor,
           ),
           overlayColor: pcStateLayer(iconColor),
           fixedSize: WidgetStatePropertyAll(Size.square(size)),

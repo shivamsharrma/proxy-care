@@ -48,7 +48,6 @@ Future<Result<T>> guardResult<T>(
 /// (offline, validation, 404…) do not.
 bool _shouldReport(AppException exception) => switch (exception) {
   UnknownException() => true,
-  ServerException(:final invalidResponse, :final statusCode) =>
-    invalidResponse || statusCode == null || statusCode >= 500,
+  ServerException(:final invalidResponse, :final statusCode) => invalidResponse || statusCode == null || statusCode >= 500,
   _ => false,
 };

@@ -7,8 +7,7 @@ import 'package:proxy_care_client/shared/widgets/pc_icon_button.dart';
 
 import '../../helpers/pump_themed.dart';
 
-ButtonStyle _style(WidgetTester tester) =>
-    tester.widget<TextButton>(find.byType(TextButton)).style!;
+ButtonStyle _style(WidgetTester tester) => tester.widget<TextButton>(find.byType(TextButton)).style!;
 
 Color? _resolve(
   WidgetStateProperty<Color?>? property, [
@@ -60,8 +59,7 @@ void main() {
         ),
         PcButtonVariant.destructiveText: (null, PcPalette.error500),
       };
-      for (final MapEntry(key: variant, value: (fill, label))
-          in expected.entries) {
+      for (final MapEntry(key: variant, value: (fill, label)) in expected.entries) {
         await pumpThemed(
           tester,
           PcButton(label: 'Go', onPressed: () {}, variant: variant),

@@ -38,8 +38,7 @@ final class SessionRefreshException implements Exception {
   final Object? cause;
 
   @override
-  String toString() =>
-      'SessionRefreshException(sessionInvalid: $sessionInvalid)';
+  String toString() => 'SessionRefreshException(sessionInvalid: $sessionInvalid)';
 }
 
 /// Used when Supabase is not configured (dev build): always signed out.
@@ -59,8 +58,7 @@ final class UnconfiguredAuthenticationSession implements AuthenticationSession {
   Future<void> restoreSession() async {}
 
   @override
-  Future<void> refreshSession() async =>
-      throw const SessionRefreshException(sessionInvalid: true);
+  Future<void> refreshSession() async => throw const SessionRefreshException(sessionInvalid: true);
 
   @override
   Future<void> invalidateSession() async {}

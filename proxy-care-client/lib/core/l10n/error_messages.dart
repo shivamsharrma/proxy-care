@@ -36,8 +36,5 @@ extension ErrorMessages on AppLocalizations {
   ///
   /// Always the localized validation message: the backend's field messages
   /// are not localized and are never shown.
-  String? fieldErrorMessage(AppFailure? failure, String field) =>
-      failure is ValidationFailure && failure.hasErrorFor(field)
-      ? errorValidation
-      : null;
+  String? fieldErrorMessage(AppFailure? failure, String field) => failure is ValidationFailure && failure.hasErrorFor(field) ? errorValidation : null;
 }

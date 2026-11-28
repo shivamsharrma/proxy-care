@@ -182,10 +182,7 @@ import 'package:proxy_care_client/core/error/error_mapper.dart';
   });
 
   test('lib/ follows the dependency rules', () {
-    final files = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'));
+    final files = Directory('lib').listSync(recursive: true).whereType<File>().where((file) => file.path.endsWith('.dart'));
 
     final violations = [
       for (final file in files)

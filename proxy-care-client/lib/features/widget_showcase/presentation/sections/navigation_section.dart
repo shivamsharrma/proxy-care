@@ -52,8 +52,7 @@ class _NavigationSectionState extends State<NavigationSection> {
                 trailing: PcIconButton(
                   icon: const Icon(Icons.notifications_none),
                   semanticLabel: 'Notifications',
-                  onPressed: () =>
-                      showShowcaseFeedback(context, 'Notifications'),
+                  onPressed: () => showShowcaseFeedback(context, 'Notifications'),
                 ),
               ),
             ],
@@ -89,9 +88,7 @@ class _NavigationSectionState extends State<NavigationSection> {
                     label: 'Next',
                     variant: PcButtonVariant.tonal,
                     size: PcButtonSize.sm,
-                    onPressed: _step < _steps
-                        ? () => setState(() => _step++)
-                        : null,
+                    onPressed: _step < _steps ? () => setState(() => _step++) : null,
                   ),
                 ],
               ),

@@ -85,9 +85,7 @@ class _SelectionSectionState extends State<SelectionSection> {
                 PcSelectionCard(
                   title: _radioOptions[i],
                   meta: i == 0 ? 'With a leading avatar' : null,
-                  leading: i == 0
-                      ? const PcAvatar(initials: 'MK', size: PcAvatarSize.sm)
-                      : null,
+                  leading: i == 0 ? const PcAvatar(initials: 'MK', size: PcAvatarSize.sm) : null,
                   selected: _radio == i,
                   onTap: () => setState(() => _radio = i),
                 ),
@@ -219,6 +217,5 @@ class _SelectionSectionState extends State<SelectionSection> {
     );
   }
 
-  static String _radioLabel(int index) =>
-      index < _radioOptions.length ? _radioOptions[index] : 'Urgent';
+  static String _radioLabel(int index) => index < _radioOptions.length ? _radioOptions[index] : 'Urgent';
 }

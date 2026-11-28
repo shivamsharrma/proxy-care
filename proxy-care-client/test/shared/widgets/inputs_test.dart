@@ -11,8 +11,7 @@ import 'package:proxy_care_client/shared/widgets/pc_text_field.dart';
 
 import '../../helpers/pump_themed.dart';
 
-InputDecoration _decoration(WidgetTester tester) =>
-    tester.widget<TextField>(find.byType(TextField)).decoration!;
+InputDecoration _decoration(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).decoration!;
 
 void main() {
   group('PcTextField', () {
@@ -118,10 +117,7 @@ void main() {
         find.descendant(
           of: find.byType(Row),
           matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Container &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration! as BoxDecoration).border != null,
+            (widget) => widget is Container && widget.decoration is BoxDecoration && (widget.decoration! as BoxDecoration).border != null,
           ),
         ),
       );

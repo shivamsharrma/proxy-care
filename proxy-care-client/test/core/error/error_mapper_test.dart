@@ -16,8 +16,7 @@ import '../../helpers/backend_api_error.dart';
 
 final _options = RequestOptions(path: '/bookings');
 
-DioException _dio(DioExceptionType type, {Object? error}) =>
-    DioException(requestOptions: _options, type: type, error: error);
+DioException _dio(DioExceptionType type, {Object? error}) => DioException(requestOptions: _options, type: type, error: error);
 
 DioException _response(
   int status, [
@@ -581,8 +580,7 @@ void main() {
 
   group('user-facing text never comes from the server', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
-    const serverMessage =
-        'Anita Deshmukh (+919876543210) is already registered';
+    const serverMessage = 'Anita Deshmukh (+919876543210) is already registered';
     const serverFieldMessage = 'Anita Deshmukh is not a valid name';
 
     AppFailure validationFailure() => mapper
@@ -622,9 +620,7 @@ void main() {
             apiErrorBody(
               code,
               message: serverMessage,
-              fieldErrors: status == 400
-                  ? {'fullName': serverFieldMessage}
-                  : null,
+              fieldErrors: status == 400 ? {'fullName': serverFieldMessage} : null,
             ),
           ),
         );

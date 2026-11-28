@@ -94,9 +94,7 @@ class PcTextField extends StatelessWidget {
     );
 
     final lineHeight = inputStyle.fontSize! * inputStyle.height!;
-    final verticalPadding = multiline
-        ? PcSpacing.space4
-        : (pc.metrics.inputHeight - lineHeight) / 2;
+    final verticalPadding = multiline ? PcSpacing.space4 : (pc.metrics.inputHeight - lineHeight) / 2;
 
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
       borderRadius: const BorderRadius.all(Radius.circular(PcRadii.sm)),

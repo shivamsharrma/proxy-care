@@ -48,8 +48,7 @@ void main() {
     });
 
     test('rejects a negative page and a size outside 1 to 100', () {
-      PageRequest request({int page = 0, int size = 20}) =>
-          PageRequest(page: page, size: size);
+      PageRequest request({int page = 0, int size = 20}) => PageRequest(page: page, size: size);
 
       expect(() => request(page: -1), throwsA(isA<AssertionError>()));
       expect(() => request(size: 0), throwsA(isA<AssertionError>()));
@@ -133,8 +132,7 @@ void main() {
   });
 
   group('PageResponse.fromJson', () {
-    PageResponse<TestItem> decode(Map<String, dynamic> body) =>
-        PageResponse.fromJson(body, TestItem.fromJson);
+    PageResponse<TestItem> decode(Map<String, dynamic> body) => PageResponse.fromJson(body, TestItem.fromJson);
 
     test('decodes a PageResponse body into a page', () {
       final page = decode(

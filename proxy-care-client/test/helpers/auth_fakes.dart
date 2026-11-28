@@ -45,8 +45,7 @@ class MockGoTrueClient extends Mock implements GoTrueClient {}
 /// An unsigned JWT-shaped token expiring at [expiresAt] (only the payload
 /// is read by the SDK's `Session.expiresAt`).
 String fakeJwt({required DateTime expiresAt, String id = 'a'}) {
-  String part(Map<String, Object?> json) =>
-      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  String part(Map<String, Object?> json) => base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
   return '${part({'alg': 'none'})}.'
       '${part({'exp': expiresAt.millisecondsSinceEpoch ~/ 1000, 'jti': id})}.'
       'signature';
@@ -80,8 +79,7 @@ Session fakeSession({
 class FakeAuthenticationSession implements AuthenticationSession {
   FakeAuthenticationSession({this.token, this.tokenAfterRefresh});
 
-  final StreamController<AuthenticationState> changes =
-      StreamController.broadcast();
+  final StreamController<AuthenticationState> changes = StreamController.broadcast();
 
   String? token;
   String? tokenAfterRefresh;
@@ -119,8 +117,7 @@ class FakeAuthenticationSession implements AuthenticationSession {
 
 final DateTime fakeExpiry = DateTime.utc(2030);
 
-AuthenticatedUser fakeUser({String id = 'u1', Set<Role> roles = const {}}) =>
-    AuthenticatedUser(id: id, phone: '+919999999999', roles: roles);
+AuthenticatedUser fakeUser({String id = 'u1', Set<Role> roles = const {}}) => AuthenticatedUser(id: id, phone: '+919999999999', roles: roles);
 
 Authenticated fakeAuthenticated({
   String id = 'u1',

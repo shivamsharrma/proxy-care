@@ -24,8 +24,7 @@ void main() {
 
   group('BackendErrorCode', () {
     test('knows every backend ErrorCode with its HTTP status', () {
-      for (final MapEntry(key: wire, value: status)
-          in backendErrorCodes.entries) {
+      for (final MapEntry(key: wire, value: status) in backendErrorCodes.entries) {
         final code = BackendErrorCode.fromWire(wire);
 
         expect(code, isNotNull, reason: wire);
@@ -56,8 +55,7 @@ void main() {
         'CONCURRENT_MODIFICATION': BackendErrorCode.concurrentModification,
         'PROFILE_NOT_FOUND': BackendErrorCode.profileNotFound,
         'EXTERNAL_SERVICE_ERROR': BackendErrorCode.externalServiceError,
-        'EXTERNAL_SERVICE_UNAVAILABLE':
-            BackendErrorCode.externalServiceUnavailable,
+        'EXTERNAL_SERVICE_UNAVAILABLE': BackendErrorCode.externalServiceUnavailable,
         'INTERNAL_ERROR': BackendErrorCode.internalError,
       };
 

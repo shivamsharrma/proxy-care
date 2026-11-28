@@ -6,8 +6,7 @@ part of 'sample_api.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ItemDto _$ItemDtoFromJson(Map<String, dynamic> json) =>
-    ItemDto(id: json['id'] as String, name: json['name'] as String);
+ItemDto _$ItemDtoFromJson(Map<String, dynamic> json) => ItemDto(id: json['id'] as String, name: json['name'] as String);
 
 Map<String, dynamic> _$ItemDtoToJson(ItemDto instance) => <String, dynamic>{
   'id': instance.id,

@@ -109,8 +109,7 @@ final class Env {
   final String? supabasePublishableKey;
 
   /// Whether Supabase Auth is configured.
-  bool get isAuthConfigured =>
-      supabaseUrl != null && supabasePublishableKey != null;
+  bool get isAuthConfigured => supabaseUrl != null && supabasePublishableKey != null;
 
   /// Whether this is a production build.
   bool get isProduction => environment == AppEnvironment.production;
@@ -244,8 +243,7 @@ final class Env {
         errors.add('$apiBaseUrlKey must use https in ${environment.name}.');
         return null;
       }
-      if (environment == AppEnvironment.production &&
-          _loopbackHosts.contains(uri.host)) {
+      if (environment == AppEnvironment.production && _loopbackHosts.contains(uri.host)) {
         errors.add(
           '$apiBaseUrlKey must not point to ${uri.host} in production.',
         );
@@ -322,13 +320,7 @@ final class Env {
     }
 
     final url = Uri.tryParse(urlText);
-    final validUrl =
-        url != null &&
-        url.hasScheme &&
-        url.host.isNotEmpty &&
-        (url.scheme == 'https' || (isDevelopment && url.scheme == 'http')) &&
-        !url.hasQuery &&
-        !url.hasFragment;
+    final validUrl = url != null && url.hasScheme && url.host.isNotEmpty && (url.scheme == 'https' || (isDevelopment && url.scheme == 'http')) && !url.hasQuery && !url.hasFragment;
     if (!validUrl) {
       errors.add(
         isDevelopment

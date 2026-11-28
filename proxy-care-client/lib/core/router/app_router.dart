@@ -46,8 +46,7 @@ GoRouter createAppRouter({
     initialLocation: options.initialLocation,
     refreshListenable: refreshListenable,
     observers: observers,
-    redirect: (context, state) =>
-        pipeline.redirect(_routeRequestOf(state, authentication())),
+    redirect: (context, state) => pipeline.redirect(_routeRequestOf(state, authentication())),
     errorBuilder: (context, state) => options.placeholderBuilder(
       context,
       RouterPlaceholderKind.notFound,

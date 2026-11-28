@@ -14,8 +14,7 @@ final class CorrelationIdInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final id =
-        options.extra[RequestExtra.correlationId] as String? ?? _uuid.v4();
+    final id = options.extra[RequestExtra.correlationId] as String? ?? _uuid.v4();
     options.extra[RequestExtra.correlationId] = id;
     options.headers[ApiHeaders.correlationId] = id;
     handler.next(options);

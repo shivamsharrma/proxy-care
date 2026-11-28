@@ -26,8 +26,7 @@ void main() {
   setUp(() {
     auth = MockGoTrueClient();
     events = StreamController<AuthState>();
-    store = FakeSecureKeyValueStore()
-      ..values[SupabaseStorageKeys.session] = '{"stored":true}';
+    store = FakeSecureKeyValueStore()..values[SupabaseStorageKeys.session] = '{"stored":true}';
     reporter = MockErrorReporter();
     current = null;
     when(() => auth.onAuthStateChange).thenAnswer((_) => events.stream);
@@ -257,8 +256,7 @@ void main() {
     });
 
     test('a missing session is invalid', () async {
-      when(() => auth.refreshSession())
-          .thenThrow(AuthSessionMissingException());
+      when(() => auth.refreshSession()).thenThrow(AuthSessionMissingException());
 
       await expectLater(
         session.refreshSession(),

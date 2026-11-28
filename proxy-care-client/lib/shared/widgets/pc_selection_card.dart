@@ -142,9 +142,7 @@ class PcSelectionCard extends StatelessWidget {
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight:
-                PcSizes.selectionCardMin -
-                2 * (PcSpacing.space3 + PcBorders.thin),
+            minHeight: PcSizes.selectionCardMin - 2 * (PcSpacing.space3 + PcBorders.thin),
           ),
           child: Row(
             children: [
@@ -255,12 +253,8 @@ class PcCheckboxTile extends StatelessWidget {
       urgent: urgent,
     );
     final tone = urgent ? colors.errorTone : null;
-    final tileFill = selected
-        ? style.accent
-        : tone?.container ?? colors.secondaryContainer;
-    final tileIcon = selected
-        ? colors.onPrimary
-        : tone?.accent ?? colors.onSecondaryContainer;
+    final tileFill = selected ? style.accent : tone?.container ?? colors.secondaryContainer;
+    final tileIcon = selected ? colors.onPrimary : tone?.accent ?? colors.onSecondaryContainer;
 
     return Semantics(
       container: true,

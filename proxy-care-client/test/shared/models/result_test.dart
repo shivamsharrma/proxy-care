@@ -72,8 +72,7 @@ void main() {
     });
 
     test('flatMap chains operations and stops at the first failure', () {
-      Result<int> half(int v) =>
-          v.isEven ? Success(v ~/ 2) : const Failure(ValidationFailure('odd'));
+      Result<int> half(int v) => v.isEven ? Success(v ~/ 2) : const Failure(ValidationFailure('odd'));
 
       expect(const Success(8).flatMap(half).flatMap(half), const Success(2));
       expect(
@@ -90,8 +89,7 @@ void main() {
   test('is handled exhaustively, including failure subtypes', () {
     String describe(Result<int> result) => switch (result) {
       Success(:final value) => 'value $value',
-      Failure(failure: ValidationFailure(:final invalidFields)) =>
-        'invalid ${invalidFields.join(',')}',
+      Failure(failure: ValidationFailure(:final invalidFields)) => 'invalid ${invalidFields.join(',')}',
       Failure(failure: DomainFailure(:final message)) => 'rule: $message',
       Failure(:final failure) => 'failed: ${failure.runtimeType}',
     };

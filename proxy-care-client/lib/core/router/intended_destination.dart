@@ -23,9 +23,7 @@ abstract final class IntendedDestination {
     }
     // Checked on the raw text: Uri.parse would silently resolve `..`.
     final rawPath = raw.split(RegExp('[?#]')).first;
-    if (rawPath
-        .split('/')
-        .any((segment) => segment == '.' || segment == '..')) {
+    if (rawPath.split('/').any((segment) => segment == '.' || segment == '..')) {
       return null;
     }
     final uri = Uri.tryParse(raw);
@@ -34,8 +32,7 @@ abstract final class IntendedDestination {
   }
 
   /// The intended destination carried by [uri], if any and if safe.
-  static String? of(Uri uri) =>
-      sanitize(uri.queryParameters[RouterQueryKeys.from]);
+  static String? of(Uri uri) => sanitize(uri.queryParameters[RouterQueryKeys.from]);
 
   /// [target] with [intended] (and an optional [reason]) added as query
   /// parameters. Existing query parameters of [target] are kept.

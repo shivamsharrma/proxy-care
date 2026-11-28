@@ -65,8 +65,7 @@ final class UnavailablePushMessagingService implements PushMessagingService {
   Future<PushPermission> permission() async => PushPermission.unsupported;
 
   @override
-  Future<PushPermission> requestPermission() async =>
-      PushPermission.unsupported;
+  Future<PushPermission> requestPermission() async => PushPermission.unsupported;
 
   @override
   Future<String?> token() async => null;

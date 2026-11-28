@@ -251,8 +251,7 @@ void main() {
     const key = 'sb_publishable_abc123';
 
     String legacyJwt(String role) {
-      String part(String json) =>
-          base64Url.encode(utf8.encode(json)).replaceAll('=', '');
+      String part(String json) => base64Url.encode(utf8.encode(json)).replaceAll('=', '');
       return '${part('{"alg":"HS256"}')}.${part('{"role":"$role"}')}.sig';
     }
 
@@ -354,10 +353,8 @@ Env parse({
     'production',
   }.contains(appEnv.trim().toLowerCase());
   return Env.parse(
-    supabaseUrl:
-        supabaseUrl ?? (release ? 'https://project-ref.supabase.co' : ''),
-    supabasePublishableKey:
-        supabasePublishableKey ?? (release ? 'sb_publishable_test' : ''),
+    supabaseUrl: supabaseUrl ?? (release ? 'https://project-ref.supabase.co' : ''),
+    supabasePublishableKey: supabasePublishableKey ?? (release ? 'sb_publishable_test' : ''),
     appEnv: appEnv,
     apiBaseUrl: apiBaseUrl,
     appName: appName,

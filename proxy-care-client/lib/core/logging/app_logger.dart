@@ -28,12 +28,10 @@ abstract interface class AppLogger {
 /// Shorthands for [AppLogger.log].
 extension AppLoggerLevels on AppLogger {
   /// Writes a debug entry: detail useful only while developing.
-  void debug(String message, {Map<String, Object?> fields = const {}}) =>
-      log(LogLevel.debug, message, fields: fields);
+  void debug(String message, {Map<String, Object?> fields = const {}}) => log(LogLevel.debug, message, fields: fields);
 
   /// Writes an info entry: a normal, noteworthy event.
-  void info(String message, {Map<String, Object?> fields = const {}}) =>
-      log(LogLevel.info, message, fields: fields);
+  void info(String message, {Map<String, Object?> fields = const {}}) => log(LogLevel.info, message, fields: fields);
 
   /// Writes a warning: something unexpected that the app recovered from.
   void warning(

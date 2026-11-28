@@ -11,8 +11,7 @@ final class _RecordingAnalytics implements AnalyticsService {
   final events = <(String, Map<String, Object>)>[];
 
   @override
-  void logEvent(String name, {Map<String, Object> parameters = const {}}) =>
-      events.add((name, parameters));
+  void logEvent(String name, {Map<String, Object> parameters = const {}}) => events.add((name, parameters));
 }
 
 void main() {
@@ -40,9 +39,7 @@ void main() {
       overrides: [analyticsAdapterProvider.overrideWithValue(adapter)],
     );
 
-    container
-        .read(analyticsServiceProvider)
-        .logEvent('booking_confirmed', parameters: {'purposes': 2});
+    container.read(analyticsServiceProvider).logEvent('booking_confirmed', parameters: {'purposes': 2});
 
     final (name, parameters) = adapter.events.single;
     expect(name, 'booking_confirmed');

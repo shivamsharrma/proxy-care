@@ -31,8 +31,7 @@ import '../../helpers/fake_http_adapter.dart';
   return (DioProbe(dio), adapter, logs);
 }
 
-FakeResponder _unauthorized() =>
-    respondApiError('UNAUTHENTICATED', status: 401);
+FakeResponder _unauthorized() => respondApiError('UNAUTHENTICATED', status: 401);
 
 FakeResponder _ok() => respondJson(const <String, Object?>{});
 
@@ -82,8 +81,7 @@ void main() {
     setUp(() {
       auth = MockGoTrueClient();
       events = StreamController<AuthState>();
-      store = FakeSecureKeyValueStore()
-        ..values[SupabaseStorageKeys.session] = '{"stored":true}';
+      store = FakeSecureKeyValueStore()..values[SupabaseStorageKeys.session] = '{"stored":true}';
       current = fakeSession();
       when(() => auth.onAuthStateChange).thenAnswer((_) => events.stream);
       when(() => auth.currentSession).thenAnswer((_) => current);

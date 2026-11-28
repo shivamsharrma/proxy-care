@@ -113,11 +113,7 @@ class PcDashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PcDashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.radius != radius ||
-      oldDelegate.strokeWidth != strokeWidth ||
-      oldDelegate.dash != dash ||
-      oldDelegate.gap != gap;
+      oldDelegate.color != color || oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth || oldDelegate.dash != dash || oldDelegate.gap != gap;
 }
 
 /// Result disc variants (EmptyState page, "Result").

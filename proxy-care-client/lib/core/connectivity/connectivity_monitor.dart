@@ -36,16 +36,11 @@ final class PluginConnectivityMonitor implements ConnectivityMonitor {
   final Connectivity connectivity;
 
   @override
-  Future<ConnectivityStatus> current() async =>
-      statusOf(await connectivity.checkConnectivity());
+  Future<ConnectivityStatus> current() async => statusOf(await connectivity.checkConnectivity());
 
   @override
-  Stream<ConnectivityStatus> get changes =>
-      connectivity.onConnectivityChanged.map(statusOf).distinct();
+  Stream<ConnectivityStatus> get changes => connectivity.onConnectivityChanged.map(statusOf).distinct();
 
   /// Offline when the plugin reports no interface (or only `none`).
-  static ConnectivityStatus statusOf(List<ConnectivityResult> results) =>
-      results.every((result) => result == ConnectivityResult.none)
-      ? ConnectivityStatus.offline
-      : ConnectivityStatus.online;
+  static ConnectivityStatus statusOf(List<ConnectivityResult> results) => results.every((result) => result == ConnectivityResult.none) ? ConnectivityStatus.offline : ConnectivityStatus.online;
 }

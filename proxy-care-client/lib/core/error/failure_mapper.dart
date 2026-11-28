@@ -17,12 +17,9 @@ extension AppExceptionToFailure on AppException {
       isTimeout: true,
       cause: cause,
     ),
-    UnauthorizedException(:final message, :final code, :final cause) =>
-      UnauthorizedFailure(message, code: code, cause: cause),
-    ForbiddenException(:final message, :final code, :final cause) =>
-      ForbiddenFailure(message, code: code, cause: cause),
-    NotFoundException(:final message, :final code, :final cause) =>
-      NotFoundFailure(message, code: code, cause: cause),
+    UnauthorizedException(:final message, :final code, :final cause) => UnauthorizedFailure(message, code: code, cause: cause),
+    ForbiddenException(:final message, :final code, :final cause) => ForbiddenFailure(message, code: code, cause: cause),
+    NotFoundException(:final message, :final code, :final cause) => NotFoundFailure(message, code: code, cause: cause),
     ValidationException(
       :final message,
       :final fieldErrors,
@@ -52,8 +49,7 @@ extension AppExceptionToFailure on AppException {
 /// with or without a code); the backend code decides only what the status
 /// leaves open. A 428 is a client bug and stays a [ServerFailure].
 AppFailure _serverFailure(ServerException exception) {
-  final ServerException(:message, :statusCode, :code, :retryAfter, :cause) =
-      exception;
+  final ServerException(:message, :statusCode, :code, :retryAfter, :cause) = exception;
   if (exception.invalidResponse) {
     return ServerFailure(message, statusCode: statusCode, cause: cause);
   }

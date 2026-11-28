@@ -22,23 +22,21 @@ final deviceTokenRegistryProvider = Provider<DeviceTokenRegistry>(
 
 /// Connects push notifications to the session and the router. Read once at
 /// start-up (bootstrap).
-final pushNotificationCoordinatorProvider =
-    Provider<PushNotificationCoordinator>((ref) {
-      final coordinator = PushNotificationCoordinator(
-        messaging: ref.watch(pushMessagingServiceProvider),
-        registry: ref.watch(deviceTokenRegistryProvider),
-        platform: ref.watch(appPlatformProvider),
-        open: (payload) =>
-            ref.read(notificationNavigatorProvider).open(payload),
-        reporter: ref.watch(errorReporterProvider),
-      );
-      ref.watch(sessionCleanupProvider).register('push', coordinator.signedOut);
-      ref.listen(authenticationStateProvider, (previous, next) {
-        if (next is Authenticated && previous is! Authenticated) {
-          unawaited(coordinator.signedIn());
-        }
-      }, fireImmediately: true);
-      unawaited(coordinator.start());
-      ref.onDispose(coordinator.dispose);
-      return coordinator;
-    });
+final pushNotificationCoordinatorProvider = Provider<PushNotificationCoordinator>((ref) {
+  final coordinator = PushNotificationCoordinator(
+    messaging: ref.watch(pushMessagingServiceProvider),
+    registry: ref.watch(deviceTokenRegistryProvider),
+    platform: ref.watch(appPlatformProvider),
+    open: (payload) => ref.read(notificationNavigatorProvider).open(payload),
+    reporter: ref.watch(errorReporterProvider),
+  );
+  ref.watch(sessionCleanupProvider).register('push', coordinator.signedOut);
+  ref.listen(authenticationStateProvider, (previous, next) {
+    if (next is Authenticated && previous is! Authenticated) {
+      unawaited(coordinator.signedIn());
+    }
+  }, fireImmediately: true);
+  unawaited(coordinator.start());
+  ref.onDispose(coordinator.dispose);
+  return coordinator;
+});

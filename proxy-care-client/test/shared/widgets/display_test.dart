@@ -42,8 +42,7 @@ void main() {
       expect(shape.side.width, 1);
       expect(shape.borderRadius, const BorderRadius.all(Radius.circular(16)));
       expect(
-        tester.getTopLeft(find.text('Ongoing visit')) -
-            tester.getTopLeft(find.byType(PcCard)),
+        tester.getTopLeft(find.text('Ongoing visit')) - tester.getTopLeft(find.byType(PcCard)),
         const Offset(17, 17),
       );
     });
@@ -68,8 +67,7 @@ void main() {
       expect(side.color, PcPalette.warning500);
       expect(side.width, 2);
       expect(
-        tester.getTopLeft(find.text("Attach the hospital's bill")) -
-            tester.getTopLeft(find.byType(PcCard)),
+        tester.getTopLeft(find.text("Attach the hospital's bill")) - tester.getTopLeft(find.byType(PcCard)),
         const Offset(17, 17),
       );
     });

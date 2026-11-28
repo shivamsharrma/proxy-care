@@ -37,9 +37,7 @@ class PcStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final pc = context.pc;
     final colors = pc.colors.tone(tone);
-    final textColor = tone == PcTone.neutral
-        ? pc.colors.text
-        : colors.onContainer;
+    final textColor = tone == PcTone.neutral ? pc.colors.text : colors.onContainer;
     return Semantics(
       liveRegion: live,
       container: true,
@@ -102,9 +100,7 @@ class PcTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final pc = context.pc;
     final colors = pc.colors.tone(tone);
-    final textColor = tone == PcTone.neutral
-        ? pc.colors.text
-        : colors.onContainer;
+    final textColor = tone == PcTone.neutral ? pc.colors.text : colors.onContainer;
     return Container(
       height: PcSizes.tag,
       padding: const EdgeInsets.symmetric(horizontal: PcSpacing.space2),

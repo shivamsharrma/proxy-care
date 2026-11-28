@@ -52,9 +52,7 @@ class _PcFocusRingState extends State<PcFocusRing> {
   @override
   Widget build(BuildContext context) {
     const outset = PcFocusRing.offset + PcBorders.thick;
-    final showRing =
-        _focused &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final showRing = _focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,

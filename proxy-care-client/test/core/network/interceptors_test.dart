@@ -27,8 +27,7 @@ String? _backendCode(int status) => switch (status) {
   _ => null,
 };
 
-FakeResponder _status(int status) =>
-    respondApiError(_backendCode(status), status: status);
+FakeResponder _status(int status) => respondApiError(_backendCode(status), status: status);
 
 void main() {
   group('AuthInterceptor', () {
@@ -191,8 +190,7 @@ void main() {
     test('retries a GET up to three times on a connection error', () async {
       final harness = NetworkHarness(
         responses: [
-          for (var i = 0; i < 4; i++)
-            failWith(DioExceptionType.connectionError),
+          for (var i = 0; i < 4; i++) failWith(DioExceptionType.connectionError),
         ],
       );
 
@@ -350,9 +348,7 @@ void main() {
 
       await harness.client.get('/visits');
 
-      final ids = harness.adapter.requests
-          .map((r) => r.headers['X-Correlation-Id'])
-          .toSet();
+      final ids = harness.adapter.requests.map((r) => r.headers['X-Correlation-Id']).toSet();
       expect(ids, hasLength(1));
       expect(harness.logs, hasLength(3), reason: 'no duplicated lines');
       expect(harness.logs[0], isNot(contains('(retry')));
@@ -390,8 +386,7 @@ void main() {
       await harness.client.get('/b');
 
       final ids = [
-        for (final r in harness.adapter.requests)
-          r.headers['X-Correlation-Id']! as String,
+        for (final r in harness.adapter.requests) r.headers['X-Correlation-Id']! as String,
       ];
       expect(ids.toSet(), hasLength(2));
       for (final id in ids) {
