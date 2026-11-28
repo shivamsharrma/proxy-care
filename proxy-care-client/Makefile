@@ -64,6 +64,7 @@ get-locked:
 gen:
 	$(DART) run build_runner build --delete-conflicting-outputs
 	$(FLUTTER) gen-l10n
+	$(DART) format .
 
 # Regenerates golden images. Linux only (CI's "Bless goldens" workflow);
 # review every changed image before committing it.
