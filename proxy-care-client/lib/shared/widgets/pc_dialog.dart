@@ -91,9 +91,7 @@ class PcDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final pc = context.pc;
     final colors = pc.colors;
-    final (discFill, discIcon) = destructive
-        ? (colors.errorTone.container, colors.errorTone.accent)
-        : (colors.secondaryContainer, colors.onSecondaryContainer);
+    final (discFill, discIcon) = destructive ? (colors.errorTone.container, colors.errorTone.accent) : (colors.secondaryContainer, colors.onSecondaryContainer);
 
     return Dialog(
       backgroundColor: const Color(0x00000000),
@@ -164,9 +162,7 @@ class PcDialog extends StatelessWidget {
                   onPressed: onConfirm,
                   size: PcButtonSize.md,
                   fullWidth: true,
-                  variant: destructive
-                      ? PcButtonVariant.destructiveFilled
-                      : PcButtonVariant.filled,
+                  variant: destructive ? PcButtonVariant.destructiveFilled : PcButtonVariant.filled,
                 ),
                 const SizedBox(height: PcSpacing.space1),
                 PcButton(

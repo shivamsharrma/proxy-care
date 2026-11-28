@@ -31,11 +31,7 @@ void main() {
 
       expect(harness.location, '/public');
       expect(find.text('public'), findsOneWidget);
-      final names = harness.container
-          .read(routeRegistryProvider)
-          .routes
-          .whereType<GoRoute>()
-          .map((route) => route.name);
+      final names = harness.container.read(routeRegistryProvider).routes.whereType<GoRoute>().map((route) => route.name);
       expect(names, containsAll(['router.notFound', 'test.home']));
       expect(
         harness.module.rootNavigatorKey,
@@ -313,8 +309,7 @@ void main() {
 
   group('deep links', () {
     testWidgets('a cold-start link is guarded and preserved', (tester) async {
-      tester.platformDispatcher.defaultRouteNameTestValue =
-          'https://links.example.test/items/9?tab=a';
+      tester.platformDispatcher.defaultRouteNameTestValue = 'https://links.example.test/items/9?tab=a';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
 
       final harness = await RouterHarness.pump(tester, options: _signInOptions);

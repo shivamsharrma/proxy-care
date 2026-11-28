@@ -57,15 +57,9 @@ class PcChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.pc.colors;
-    final height = type == PcChipType.timeSlot
-        ? PcSizes.timeSlotChip
-        : PcSizes.chip;
-    final side = type == PcChipType.language
-        ? PcSpacing.space3
-        : PcSpacing.space4;
-    final labelColor = selected
-        ? colors.onSecondaryContainer
-        : colors.textMuted;
+    final height = type == PcChipType.timeSlot ? PcSizes.timeSlotChip : PcSizes.chip;
+    final side = type == PcChipType.language ? PcSpacing.space3 : PcSpacing.space4;
+    final labelColor = selected ? colors.onSecondaryContainer : colors.textMuted;
     final fill = selected
         ? colors.secondaryContainer
         : type == PcChipType.timeSlot
@@ -73,9 +67,7 @@ class PcChoiceChip extends StatelessWidget {
         : const Color(0x00000000);
     final shape = RoundedRectangleBorder(
       borderRadius: const BorderRadius.all(Radius.circular(PcRadii.md)),
-      side: selected
-          ? BorderSide.none
-          : BorderSide(color: colors.outline, width: PcBorders.thin),
+      side: selected ? BorderSide.none : BorderSide(color: colors.outline, width: PcBorders.thin),
     );
 
     return Semantics(
@@ -164,9 +156,7 @@ class PcDateCell extends StatelessWidget {
     final textColor = selected ? colors.onPrimary : colors.text;
     final shape = RoundedRectangleBorder(
       borderRadius: const BorderRadius.all(Radius.circular(PcRadii.xl)),
-      side: selected
-          ? BorderSide.none
-          : BorderSide(color: colors.outlineVariant, width: PcBorders.thin),
+      side: selected ? BorderSide.none : BorderSide(color: colors.outlineVariant, width: PcBorders.thin),
     );
 
     return Semantics(

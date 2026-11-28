@@ -73,8 +73,7 @@ abstract final class BackendErrorParser {
     return null;
   }
 
-  static String? _string(Object? value) =>
-      value is String && value.isNotEmpty ? value : null;
+  static String? _string(Object? value) => value is String && value.isNotEmpty ? value : null;
 
   /// The `fieldErrors` object (field → one message). Entries whose
   /// message is not a string are skipped.

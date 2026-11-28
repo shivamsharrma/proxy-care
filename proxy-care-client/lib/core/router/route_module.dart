@@ -48,8 +48,7 @@ final class RouteConfigurationException implements Exception {
   final List<String> problems;
 
   @override
-  String toString() =>
-      'RouteConfigurationException:\n  - ${problems.join('\n  - ')}';
+  String toString() => 'RouteConfigurationException:\n  - ${problems.join('\n  - ')}';
 }
 
 /// The routes of every module, validated and assembled.
@@ -95,8 +94,7 @@ final class RouteRegistry {
       }
       routes.addAll(moduleRoutes);
 
-      for (final MapEntry(key: type, value: resolver)
-          in module.notificationRoutes.entries) {
+      for (final MapEntry(key: type, value: resolver) in module.notificationRoutes.entries) {
         if (!RouteConventions.isRouteName(type) || !type.startsWith('$name.')) {
           problems.add('notification type "$type" must be "$name.<event>"');
         }
@@ -131,8 +129,7 @@ final class RouteRegistry {
   }) {
     final access = RouteAccess.fromMetadata(route.metadata);
     final isCovered = covered || access != null;
-    if (access case AuthenticatedAccess(:final feature?)
-        when !Env.featureFlagPattern.hasMatch(feature)) {
+    if (access case AuthenticatedAccess(:final feature?) when !Env.featureFlagPattern.hasMatch(feature)) {
       problems.add(
         'feature "$feature" must be snake_case, as in FEATURE_FLAGS',
       );
@@ -145,8 +142,7 @@ final class RouteRegistry {
         if (name == null) {
           problems.add('route "$path" in module "$module" has no name');
         } else {
-          if (!RouteConventions.isRouteName(name) ||
-              !name.startsWith('$module.')) {
+          if (!RouteConventions.isRouteName(name) || !name.startsWith('$module.')) {
             problems.add('route name "$name" must be "$module.<screen>"');
           }
           if (!names.add(name)) {

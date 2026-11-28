@@ -33,7 +33,5 @@ final class PcBreakpoints {
   final double maxContentWidth;
 
   /// The window class for a window [width] in logical pixels.
-  PcWindowClass classify(double width) => width >= expandedMinWidth
-      ? PcWindowClass.expanded
-      : PcWindowClass.compact;
+  PcWindowClass classify(double width) => width >= expandedMinWidth ? PcWindowClass.expanded : PcWindowClass.compact;
 }

@@ -64,8 +64,7 @@ class PcTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final colors = context.pc.colors;
     final l10n = AppLocalizations.of(context);
-    final onPressed =
-        onLeadingPressed ?? () => Navigator.of(context).maybePop();
+    final onPressed = onLeadingPressed ?? () => Navigator.of(context).maybePop();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: PcSystemUi.light,
@@ -84,13 +83,9 @@ class PcTopAppBar extends StatelessWidget implements PreferredSizeWidget {
                   if (leading != PcAppBarLeading.none) ...[
                     PcIconButton(
                       icon: Icon(
-                        leading == PcAppBarLeading.back
-                            ? Icons.arrow_back
-                            : Icons.close,
+                        leading == PcAppBarLeading.back ? Icons.arrow_back : Icons.close,
                       ),
-                      semanticLabel: leading == PcAppBarLeading.back
-                          ? backLabel ?? l10n.a11yBack
-                          : closeLabel ?? l10n.a11yClose,
+                      semanticLabel: leading == PcAppBarLeading.back ? backLabel ?? l10n.a11yBack : closeLabel ?? l10n.a11yClose,
                       onPressed: onPressed,
                     ),
                     const SizedBox(width: PcSpacing.space1),

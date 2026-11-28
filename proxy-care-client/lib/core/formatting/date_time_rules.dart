@@ -65,8 +65,7 @@ abstract final class ApiDateTime {
   }
 
   /// [instant] as ISO-8601 UTC, for the API.
-  static String formatInstant(DateTime instant) =>
-      instant.toUtc().toIso8601String();
+  static String formatInstant(DateTime instant) => instant.toUtc().toIso8601String();
 
   /// Parses a civil date `yyyy-MM-dd` to a UTC-midnight `DateTime`.
   static DateTime parseDate(String value) {

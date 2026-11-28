@@ -6,9 +6,7 @@ part 'pagination.g.dart';
 /// `?page=<0-based>&size=<n>` (the backend's Spring `Pageable`).
 final class PageRequest {
   /// Creates a page request. [page] 0 is the first page.
-  const PageRequest({this.page = 0, this.size = defaultSize})
-    : assert(page >= 0, 'page must not be negative'),
-      assert(size >= 1 && size <= maxSize, 'size must be 1 to 100');
+  const PageRequest({this.page = 0, this.size = defaultSize}) : assert(page >= 0, 'page must not be negative'), assert(size >= 1 && size <= maxSize, 'size must be 1 to 100');
 
   /// Page size used when none is given (the backend's default too).
   static const int defaultSize = 20;
@@ -32,8 +30,7 @@ final class PageRequest {
   Map<String, Object> toQuery() => {pageParameter: page, sizeParameter: size};
 
   /// The request for the page after [current], or null on the last page.
-  PageRequest? next(PageResponse<Object?> current) =>
-      current.hasNext ? PageRequest(page: current.page + 1, size: size) : null;
+  PageRequest? next(PageResponse<Object?> current) => current.hasNext ? PageRequest(page: current.page + 1, size: size) : null;
 }
 
 /// One page of a collection: the backend's `PageResponse`

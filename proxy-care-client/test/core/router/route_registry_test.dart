@@ -23,8 +23,7 @@ final class _Module extends RouteModule {
   List<RouteBase> buildRoutes(RouteBuildContext context) => routes;
 
   @override
-  Map<String, NotificationLocationResolver> get notificationRoutes =>
-      notifications;
+  Map<String, NotificationLocationResolver> get notificationRoutes => notifications;
 }
 
 GoRoute _route(

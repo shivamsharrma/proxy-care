@@ -61,14 +61,13 @@ final class SecureSupabaseLocalStorage extends LocalStorage {
   }
 
   @override
-  Future<void> persistSession(String persistSessionString) =>
-      _reportAndRethrowStorageFailure(
-        errorReporter,
-        () => secureStore.write(
-          SupabaseStorageKeys.session,
-          persistSessionString,
-        ),
-      );
+  Future<void> persistSession(String persistSessionString) => _reportAndRethrowStorageFailure(
+    errorReporter,
+    () => secureStore.write(
+      SupabaseStorageKeys.session,
+      persistSessionString,
+    ),
+  );
 
   @override
   Future<void> removePersistedSession() => _reportAndRethrowStorageFailure(
@@ -91,23 +90,20 @@ final class SecureGotrueAsyncStorage extends GotrueAsyncStorage {
   static String _key(String key) => '${SupabaseStorageKeys.pkcePrefix}$key';
 
   @override
-  Future<String?> getItem({required String key}) =>
-      _reportAndRethrowStorageFailure(
-        errorReporter,
-        () => secureStore.read(_key(key)),
-      );
+  Future<String?> getItem({required String key}) => _reportAndRethrowStorageFailure(
+    errorReporter,
+    () => secureStore.read(_key(key)),
+  );
 
   @override
-  Future<void> setItem({required String key, required String value}) =>
-      _reportAndRethrowStorageFailure(
-        errorReporter,
-        () => secureStore.write(_key(key), value),
-      );
+  Future<void> setItem({required String key, required String value}) => _reportAndRethrowStorageFailure(
+    errorReporter,
+    () => secureStore.write(_key(key), value),
+  );
 
   @override
-  Future<void> removeItem({required String key}) =>
-      _reportAndRethrowStorageFailure(
-        errorReporter,
-        () => secureStore.delete(_key(key)),
-      );
+  Future<void> removeItem({required String key}) => _reportAndRethrowStorageFailure(
+    errorReporter,
+    () => secureStore.delete(_key(key)),
+  );
 }

@@ -14,8 +14,7 @@ import '../../helpers/pump_themed.dart';
 /// Hex value of an opaque color, e.g. `#006A60`.
 String hex(Color color) {
   final argb = color.toARGB32();
-  return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}'
-      .toUpperCase();
+  return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}'.toUpperCase();
 }
 
 void main() {

@@ -23,8 +23,7 @@ final class WidgetShowcaseRoutes extends RouteModule {
   /// Whether [env] enables the showcase: the feature flag is on and the
   /// build is not a production build. Production never shows it, even if
   /// the flag is set by mistake.
-  static bool isEnabled(Env env) =>
-      !env.isProduction && env.isFeatureEnabled(featureFlag);
+  static bool isEnabled(Env env) => !env.isProduction && env.isFeatureEnabled(featureFlag);
 
   /// `/widget-showcase`. Public: it shows no user data and calls no API,
   /// so it does not depend on the authentication state.

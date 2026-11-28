@@ -10,19 +10,16 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get errorNetwork =>
-      'Unable to connect. Please check your internet connection.';
+  String get errorNetwork => 'Unable to connect. Please check your internet connection.';
 
   @override
   String get errorTimeout => 'The request took too long. Please try again.';
 
   @override
-  String get errorUnauthenticated =>
-      'Your session has expired. Please sign in again.';
+  String get errorUnauthenticated => 'Your session has expired. Please sign in again.';
 
   @override
-  String get errorForbidden =>
-      'You don\'t have permission to perform this action.';
+  String get errorForbidden => 'You don\'t have permission to perform this action.';
 
   @override
   String get errorNotFound => 'The requested information could not be found.';
@@ -31,23 +28,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorValidation => 'Please check the entered information.';
 
   @override
-  String get errorConflict =>
-      'This information has changed. Please refresh and try again.';
+  String get errorConflict => 'This information has changed. Please refresh and try again.';
 
   @override
-  String get errorBusinessRule =>
-      'This action cannot be completed at the moment.';
+  String get errorBusinessRule => 'This action cannot be completed at the moment.';
 
   @override
   String get errorRateLimited => 'Too many requests. Please try again later.';
 
   @override
-  String get errorServer =>
-      'Something went wrong on our end. Please try again later.';
+  String get errorServer => 'Something went wrong on our end. Please try again later.';
 
   @override
-  String get errorServiceUnavailable =>
-      'The service is temporarily unavailable. Please try again.';
+  String get errorServiceUnavailable => 'The service is temporarily unavailable. Please try again.';
 
   @override
   String get errorUnknown => 'Something went wrong. Please try again.';

@@ -62,9 +62,7 @@ void main() {
       overrides: [crashReporterProvider.overrideWithValue(crashes)],
     );
 
-    container
-        .read(errorReporterProvider)
-        .report(StateError('x'), StackTrace.empty, context: 'platform');
+    container.read(errorReporterProvider).report(StateError('x'), StackTrace.empty, context: 'platform');
 
     expect(crashes.reports.single.fatal, isTrue);
   });

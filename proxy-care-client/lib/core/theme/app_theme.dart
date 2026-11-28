@@ -80,20 +80,14 @@ ThemeData buildProxyCareTheme([AppDensity density = AppDensity.standard]) {
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => text.navLabel.copyWith(
-          color: states.contains(WidgetState.selected)
-              ? colors.text
-              : colors.textMuted,
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? colors.text : colors.textMuted,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: PcSizes.iconLg,
-          color: states.contains(WidgetState.selected)
-              ? colors.text
-              : colors.textMuted,
+          color: states.contains(WidgetState.selected) ? colors.text : colors.textMuted,
         ),
       ),
     ),

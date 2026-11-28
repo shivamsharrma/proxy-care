@@ -61,7 +61,5 @@ final class AuthInterceptor extends Interceptor {
     handler.next(options);
   }
 
-  bool _needsToken(RequestOptions options) =>
-      options.extra[RequestExtra.skipAuth] != true &&
-      !publicEndpoints.contains(options.uri.path);
+  bool _needsToken(RequestOptions options) => options.extra[RequestExtra.skipAuth] != true && !publicEndpoints.contains(options.uri.path);
 }

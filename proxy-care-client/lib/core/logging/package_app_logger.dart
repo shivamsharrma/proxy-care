@@ -46,9 +46,7 @@ final class PackageAppLogger implements AppLogger {
     Object? error,
     StackTrace? stackTrace,
   }) {
-    if (level == LogLevel.off ||
-        minimumLevel == LogLevel.off ||
-        level.index < minimumLevel.index) {
+    if (level == LogLevel.off || minimumLevel == LogLevel.off || level.index < minimumLevel.index) {
       return;
     }
     final line = StringBuffer(redactor.text(message));

@@ -30,8 +30,7 @@ final class SupabaseAuthenticationSession implements AuthenticationSession {
   final ErrorReporter errorReporter;
   final RoleReader roleReader;
 
-  final StreamController<AuthenticationState> _changes =
-      StreamController.broadcast();
+  final StreamController<AuthenticationState> _changes = StreamController.broadcast();
   StreamSubscription<AuthState>? _subscription;
   AuthenticationState _state = const AuthenticationInitializing();
 
@@ -112,8 +111,7 @@ final class SupabaseAuthenticationSession implements AuthenticationSession {
   void _onAuthState(AuthState data) {
     final next = switch (data.event) {
       AuthChangeEvent.signedOut => switch (data.signOutReason) {
-        SignOutReason.sessionExpired ||
-        SignOutReason.sessionMissing => const SessionExpired(),
+        SignOutReason.sessionExpired || SignOutReason.sessionMissing => const SessionExpired(),
         _ => const Unauthenticated(),
       },
       // Every other event: the state follows the session it carries.
@@ -165,9 +163,7 @@ final class SupabaseAuthenticationSession implements AuthenticationSession {
 
   static DateTime? _expiry(Session? session) {
     final seconds = session?.expiresAt;
-    return seconds == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+    return seconds == null ? null : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
   }
 
   void _setState(AuthenticationState next) {
@@ -176,13 +172,12 @@ final class SupabaseAuthenticationSession implements AuthenticationSession {
     if (!_changes.isClosed) _changes.add(next);
   }
 
-  static bool _sameState(AuthenticationState a, AuthenticationState b) =>
-      switch ((a, b)) {
-        (
-          Authenticated(user: final u1, expiresAt: final e1),
-          Authenticated(user: final u2, expiresAt: final e2),
-        ) =>
-          u1 == u2 && e1 == e2,
-        _ => a.runtimeType == b.runtimeType,
-      };
+  static bool _sameState(AuthenticationState a, AuthenticationState b) => switch ((a, b)) {
+    (
+      Authenticated(user: final u1, expiresAt: final e1),
+      Authenticated(user: final u2, expiresAt: final e2),
+    ) =>
+      u1 == u2 && e1 == e2,
+    _ => a.runtimeType == b.runtimeType,
+  };
 }

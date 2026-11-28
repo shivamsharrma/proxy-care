@@ -121,9 +121,7 @@ void main() {
       final container = createTestContainer();
       final before = container.read(appThemeProvider);
 
-      container
-          .read(appDensityProvider.notifier)
-          .select(AppDensity.comfortable);
+      container.read(appDensityProvider.notifier).select(AppDensity.comfortable);
       final after = container.read(appThemeProvider);
 
       expect(after, isNot(same(before)));
@@ -146,9 +144,7 @@ void main() {
       expect(app().themeMode, ThemeMode.light);
       expect(app().darkTheme, isNull);
 
-      container
-          .read(appDensityProvider.notifier)
-          .select(AppDensity.comfortable);
+      container.read(appDensityProvider.notifier).select(AppDensity.comfortable);
       await tester.pump();
 
       expect(

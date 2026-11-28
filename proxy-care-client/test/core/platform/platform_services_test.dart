@@ -68,8 +68,7 @@ final class _RecordingRegistry implements DeviceTokenRegistry {
   final calls = <String>[];
 
   @override
-  Future<void> register(String token, AppPlatform platform) async =>
-      calls.add('register $token ${platform.name}');
+  Future<void> register(String token, AppPlatform platform) async => calls.add('register $token ${platform.name}');
 
   @override
   Future<void> unregister(String token) async => calls.add('unregister $token');
@@ -201,8 +200,7 @@ void main() {
     late List<Object?> opened;
 
     PushNotificationCoordinator start({AuthenticationState? auth}) {
-      session = FakeAuthenticationSession()
-        ..currentState = auth ?? const Unauthenticated();
+      session = FakeAuthenticationSession()..currentState = auth ?? const Unauthenticated();
       final container = createAppContainer(
         env: testEnv(),
         variant: AppVariant.user,
@@ -316,8 +314,7 @@ void main() {
 
 final class _ThrowingRegistry implements DeviceTokenRegistry {
   @override
-  Future<void> register(String token, AppPlatform platform) =>
-      Future.error(StateError('offline'));
+  Future<void> register(String token, AppPlatform platform) => Future.error(StateError('offline'));
 
   @override
   Future<void> unregister(String token) => Future.error(StateError('offline'));

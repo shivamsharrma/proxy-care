@@ -80,8 +80,6 @@ final class AuthorizationService {
   /// [roles] is null when nobody is signed in.
   AuthorizationDecision decide(Set<Role>? roles, Permission permission) {
     if (roles == null) return const Denied(DenialReason.unauthenticated);
-    return permissionEvaluator.grants(roles, permission)
-        ? const Allowed()
-        : const Denied(DenialReason.missingPermission);
+    return permissionEvaluator.grants(roles, permission) ? const Allowed() : const Denied(DenialReason.missingPermission);
   }
 }

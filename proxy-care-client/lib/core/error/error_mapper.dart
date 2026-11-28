@@ -64,8 +64,7 @@ final class ErrorMapper {
     final backend = (parser ?? this.parser)(body);
     final code = backend.code;
     final traceId = backend.traceId;
-    final isClientError =
-        statusCode != null && statusCode >= 400 && statusCode < 500;
+    final isClientError = statusCode != null && statusCode >= 400 && statusCode < 500;
 
     ValidationException validation() => ValidationException(
       fieldErrors: backend.fieldErrors,
@@ -79,9 +78,7 @@ final class ErrorMapper {
       statusCode: statusCode,
       code: code,
       traceId: traceId,
-      retryAfter: statusCode == 429 || statusCode == 503
-          ? parseRetryAfter(_header(headers, 'retry-after'))
-          : null,
+      retryAfter: statusCode == 429 || statusCode == 503 ? parseRetryAfter(_header(headers, 'retry-after')) : null,
       cause: cause,
     );
 
@@ -153,8 +150,7 @@ final class ErrorMapper {
         if (inner is AppException) return inner;
         // A TypeError carried by Dio is its own cast of the response body
         // (an object where a list is expected, text where an object is).
-        if (inner != null &&
-            (isSerializationError(inner) || inner is TypeError)) {
+        if (inner != null && (isSerializationError(inner) || inner is TypeError)) {
           return ServerException.invalidResponse(
             statusCode: error.response?.statusCode,
             cause: error,
@@ -167,6 +163,5 @@ final class ErrorMapper {
   /// Whether [error] means a payload could not be decoded or did not match
   /// the expected shape: invalid JSON, or a `json_serializable` check
   /// failure.
-  static bool isSerializationError(Object error) =>
-      error is FormatException || error is CheckedFromJsonException;
+  static bool isSerializationError(Object error) => error is FormatException || error is CheckedFromJsonException;
 }

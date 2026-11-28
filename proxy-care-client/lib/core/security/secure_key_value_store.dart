@@ -35,8 +35,7 @@ final class SecureStorageException implements Exception {
   final Object? cause;
 
   @override
-  String toString() =>
-      'SecureStorageException: ${operation.name} of "$key" failed';
+  String toString() => 'SecureStorageException: ${operation.name} of "$key" failed';
 }
 
 /// [SecureKeyValueStore] backed by `flutter_secure_storage`.

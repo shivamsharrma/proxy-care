@@ -23,6 +23,5 @@ final class DisabledBiometricGate implements BiometricGate {
   Future<bool> isAvailable() async => false;
 
   @override
-  Future<BiometricResult> confirm({required String reason}) async =>
-      BiometricResult.unavailable;
+  Future<BiometricResult> confirm({required String reason}) async => BiometricResult.unavailable;
 }

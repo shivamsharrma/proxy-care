@@ -137,8 +137,7 @@ void main() {
         'AES_GCM_NoPadding',
       );
       expect(
-        FlutterSecureKeyValueStore.androidOptions
-            .toMap()['storageCipherAlgorithm'],
+        FlutterSecureKeyValueStore.androidOptions.toMap()['storageCipherAlgorithm'],
         'AES_GCM_NoPadding',
       );
       expect(
@@ -191,11 +190,7 @@ void main() {
   });
 
   test('no code persists credentials outside secure storage', () {
-    final sources = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .map((f) => f.readAsStringSync());
+    final sources = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).map((f) => f.readAsStringSync());
 
     for (final source in sources) {
       expect(source, isNot(contains('package:shared_preferences')));

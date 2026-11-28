@@ -22,8 +22,7 @@ enum AppVariant {
   /// Reads the compile-time define and validates it.
   ///
   /// Throws an [EnvConfigException] when it is missing or unknown.
-  factory AppVariant.fromEnvironment() =>
-      AppVariant.parse(const String.fromEnvironment(appVariantKey));
+  factory AppVariant.fromEnvironment() => AppVariant.parse(const String.fromEnvironment(appVariantKey));
 
   /// Validates a raw define value. There is no default: a build that does
   /// not name its app is a configuration error.
@@ -36,9 +35,7 @@ enum AppVariant {
     if (variant != null) return variant;
     final allowed = AppVariant.values.map((v) => v.name).join(', ');
     throw EnvConfigException([
-      value.isEmpty
-          ? '$appVariantKey is required; use one of $allowed.'
-          : '$appVariantKey must be one of $allowed; got "$raw".',
+      value.isEmpty ? '$appVariantKey is required; use one of $allowed.' : '$appVariantKey must be one of $allowed; got "$raw".',
     ]);
   }
 

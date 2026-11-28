@@ -84,8 +84,7 @@ final class RouteDefinition {
       );
     }
     for (final key in queryParameters.keys) {
-      if (!RouteConventions.isQueryKey(key) ||
-          RouterQueryKeys.reserved.contains(key)) {
+      if (!RouteConventions.isQueryKey(key) || RouterQueryKeys.reserved.contains(key)) {
         throw ArgumentError.value(key, 'queryParameters', 'not allowed');
       }
     }

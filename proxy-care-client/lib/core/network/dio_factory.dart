@@ -99,6 +99,4 @@ final class DioFactory {
 
 final _transientFailures = DefaultRetryEvaluator({502, 503, 504});
 
-bool _retryGetOnTransientFailure(DioException error, int attempt) =>
-    error.requestOptions.method == 'GET' &&
-    _transientFailures.evaluate(error, attempt) as bool;
+bool _retryGetOnTransientFailure(DioException error, int attempt) => error.requestOptions.method == 'GET' && _transientFailures.evaluate(error, attempt) as bool;

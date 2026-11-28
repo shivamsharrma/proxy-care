@@ -14,8 +14,7 @@ part 'sample_api.g.dart';
 class ItemDto {
   const ItemDto({required this.id, required this.name});
 
-  factory ItemDto.fromJson(Map<String, dynamic> json) =>
-      _$ItemDtoFromJson(json);
+  factory ItemDto.fromJson(Map<String, dynamic> json) => _$ItemDtoFromJson(json);
 
   final String id;
   final String name;

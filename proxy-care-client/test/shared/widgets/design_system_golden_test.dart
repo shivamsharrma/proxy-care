@@ -17,8 +17,7 @@ void main() {
     'buttons: every variant, disabled and loading',
     name: 'buttons',
     children: [
-      for (final variant in PcButtonVariant.values)
-        PcButton(label: variant.name, variant: variant, onPressed: _noop),
+      for (final variant in PcButtonVariant.values) PcButton(label: variant.name, variant: variant, onPressed: _noop),
       const PcButton(
         label: 'disabled',
         onPressed: null,
@@ -50,15 +49,13 @@ void main() {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final tone in PcTone.values)
-            PcStatusBadge(label: tone.name, tone: tone),
+          for (final tone in PcTone.values) PcStatusBadge(label: tone.name, tone: tone),
           const PcTag(label: 'tag'),
           const PcCountBadge(count: 3, semanticLabel: '3 new'),
         ],
       ),
       const PcBanner.note(message: 'note'),
-      for (final tone in [PcTone.info, PcTone.warning, PcTone.success])
-        PcBanner.status(title: tone.name, body: 'body', tone: tone),
+      for (final tone in [PcTone.info, PcTone.warning, PcTone.success]) PcBanner.status(title: tone.name, body: 'body', tone: tone),
     ],
   );
 

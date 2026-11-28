@@ -5,6 +5,7 @@
 include: package:flutter_lints/flutter.yaml
 
 formatter:
+  page_width: 200 # Changes line wrap limit from 80 to 100
   # Keep trailing commas the author writes. Together with
   # require_trailing_commas this gives one convention: a split argument or
   # parameter list always ends with a trailing comma.

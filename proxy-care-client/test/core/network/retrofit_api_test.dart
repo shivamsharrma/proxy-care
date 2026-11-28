@@ -103,8 +103,7 @@ void main() {
     });
 
     test('sends an idempotency key, one per logical operation', () async {
-      final harness = NetworkHarness()
-        ..adapter.fallback = respondJson({'id': 'a1', 'name': 'x'});
+      final harness = NetworkHarness()..adapter.fallback = respondJson({'id': 'a1', 'name': 'x'});
       final key = IdempotencyKey.generate();
 
       await harness.api.create(const {}, key);

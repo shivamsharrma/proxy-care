@@ -58,8 +58,7 @@ class ListsSection extends StatelessWidget {
           label: 'PcIconWell · tones',
           child: ShowcaseWrap(
             children: [
-              for (final tone in PcTone.values)
-                PcIconWell(icon: const Icon(Icons.check), tone: tone),
+              for (final tone in PcTone.values) PcIconWell(icon: const Icon(Icons.check), tone: tone),
             ],
           ),
         ),

@@ -56,10 +56,9 @@ final authenticationSessionProvider = Provider<AuthenticationSession>((ref) {
 });
 
 /// The current authentication state, kept in sync with the session.
-final authenticationStateProvider =
-    NotifierProvider<AuthenticationStateController, AuthenticationState>(
-      AuthenticationStateController.new,
-    );
+final authenticationStateProvider = NotifierProvider<AuthenticationStateController, AuthenticationState>(
+  AuthenticationStateController.new,
+);
 
 /// Tasks that clear per-user data when the session ends. Runs them when
 /// the authentication state leaves `Authenticated`. Read once at start-up

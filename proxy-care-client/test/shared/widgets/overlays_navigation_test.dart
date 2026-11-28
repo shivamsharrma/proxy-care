@@ -89,9 +89,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      final buttons = tester
-          .widgetList<PcButton>(find.byType(PcButton))
-          .toList();
+      final buttons = tester.widgetList<PcButton>(find.byType(PcButton)).toList();
       expect(buttons.first.variant, PcButtonVariant.destructiveFilled);
       expect(buttons.first.size, PcButtonSize.md);
       expect(buttons.last.variant, PcButtonVariant.text);
@@ -345,11 +343,9 @@ void main() {
     });
 
     testWidgets('keyboard focus draws a 2px primary ring', (tester) async {
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
       addTearDown(
-        () => FocusManager.instance.highlightStrategy =
-            FocusHighlightStrategy.automatic,
+        () => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic,
       );
       await pumpThemed(
         tester,
@@ -365,10 +361,7 @@ void main() {
         matching: find.byType(DecoratedBox),
       );
       expect(ring, findsOneWidget);
-      final border =
-          (tester.widget<DecoratedBox>(ring).decoration as BoxDecoration)
-                  .border!
-              as Border;
+      final border = (tester.widget<DecoratedBox>(ring).decoration as BoxDecoration).border! as Border;
       expect(border.top.width, 2);
       expect(border.top.color, PcPalette.primary500);
     });

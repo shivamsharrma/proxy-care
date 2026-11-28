@@ -123,8 +123,7 @@ class _InputsSectionState extends State<InputsSection> {
           note: 'Type 6 digits. Value: ${_otp.isEmpty ? '(empty)' : _otp}',
           child: PcOtpInput(
             onChanged: (value) => setState(() => _otp = value),
-            onCompleted: (value) =>
-                showShowcaseFeedback(context, 'Code $value entered'),
+            onCompleted: (value) => showShowcaseFeedback(context, 'Code $value entered'),
           ),
         ),
         const ShowcaseSpecimen(

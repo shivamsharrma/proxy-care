@@ -43,15 +43,11 @@ class PcSwitch extends StatelessWidget {
       padding: EdgeInsets.all(
         value ? PcSizes.switchPadding : PcSizes.switchPadding + PcBorders.thick,
       ),
-      alignment: value
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
+      alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       decoration: ShapeDecoration(
         color: value ? colors.primary : colors.surfaceContainerHigh,
         shape: StadiumBorder(
-          side: value
-              ? BorderSide.none
-              : BorderSide(color: colors.outline, width: PcBorders.thick),
+          side: value ? BorderSide.none : BorderSide(color: colors.outline, width: PcBorders.thick),
         ),
       ),
       child: Container(
@@ -85,9 +81,7 @@ class PcSwitch extends StatelessWidget {
           borderRadius: PcSizes.switchHeight / 2,
           child: FocusableActionDetector(
             enabled: enabled,
-            mouseCursor: enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
+            mouseCursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
             actions: {
               ActivateIntent: CallbackAction<ActivateIntent>(
                 onInvoke: (_) => onChanged?.call(!value),

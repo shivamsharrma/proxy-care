@@ -18,8 +18,7 @@ final class SessionCleanup {
   final Map<String, Future<void> Function()> _tasks = {};
 
   /// Registers [task] under [name]; a later registration replaces it.
-  void register(String name, Future<void> Function() task) =>
-      _tasks[name] = task;
+  void register(String name, Future<void> Function() task) => _tasks[name] = task;
 
   /// Runs every task. A failing task is reported (context
   /// `session-cleanup:<name>`) and the others still run; never throws.

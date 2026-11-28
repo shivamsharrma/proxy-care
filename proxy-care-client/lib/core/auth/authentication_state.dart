@@ -47,12 +47,7 @@ final class AuthenticatedUser {
   final Set<Role> roles;
 
   @override
-  bool operator ==(Object other) =>
-      other is AuthenticatedUser &&
-      other.id == id &&
-      other.phone == phone &&
-      other.roles.length == roles.length &&
-      other.roles.containsAll(roles);
+  bool operator ==(Object other) => other is AuthenticatedUser && other.id == id && other.phone == phone && other.roles.length == roles.length && other.roles.containsAll(roles);
 
   @override
   int get hashCode => Object.hash(

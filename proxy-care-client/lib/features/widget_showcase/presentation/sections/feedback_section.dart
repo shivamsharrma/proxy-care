@@ -90,14 +90,12 @@ class _FeedbackSectionState extends State<FeedbackSection> {
             children: [
               ShowcaseWrap(
                 children: [
-                  for (final tone in PcTone.values)
-                    PcStatusBadge(label: _toneName(tone), tone: tone),
+                  for (final tone in PcTone.values) PcStatusBadge(label: _toneName(tone), tone: tone),
                 ],
               ),
               ShowcaseWrap(
                 children: [
-                  for (final tone in PcTone.values)
-                    PcTag(label: _toneName(tone).toUpperCase(), tone: tone),
+                  for (final tone in PcTone.values) PcTag(label: _toneName(tone).toUpperCase(), tone: tone),
                 ],
               ),
               const ShowcaseWrap(

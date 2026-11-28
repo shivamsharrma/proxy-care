@@ -30,9 +30,7 @@ final class InvalidResponseLogger implements ParseErrorLogger {
     RequestOptions options, {
     Response<dynamic>? response,
   }) {
-    if (error is TypeError ||
-        error is FormatException ||
-        error is CheckedFromJsonException) {
+    if (error is TypeError || error is FormatException || error is CheckedFromJsonException) {
       throw ServerException.invalidResponse(
         statusCode: response?.statusCode,
         cause: error,

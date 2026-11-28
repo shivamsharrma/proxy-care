@@ -114,9 +114,7 @@ final class TestRouteModule extends RouteModule {
   Map<String, NotificationLocationResolver> get notificationRoutes => {
     'test.itemUpdated': (payload) {
       final id = payload.data['itemId'];
-      return id == null
-          ? null
-          : TestRoutes.item.location(pathParameters: {'itemId': id});
+      return id == null ? null : TestRoutes.item.location(pathParameters: {'itemId': id});
     },
   };
 
@@ -209,8 +207,7 @@ Future<void> deliverPlatformLink(WidgetTester tester, String link) async {
 }
 
 /// A user, optionally with [roles].
-Authenticated signedIn({Set<Role> roles = const {}}) =>
-    fakeAuthenticated(id: 'user-1', roles: roles);
+Authenticated signedIn({Set<Role> roles = const {}}) => fakeAuthenticated(id: 'user-1', roles: roles);
 
 /// The router, its container and the fake session behind it.
 final class RouterHarness {
@@ -223,8 +220,7 @@ final class RouterHarness {
   GoRouter get router => container.read(routerProvider);
 
   /// The current location (path and query).
-  String get location =>
-      router.routerDelegate.currentConfiguration.uri.toString();
+  String get location => router.routerDelegate.currentConfiguration.uri.toString();
 
   /// The current location as a URI.
   Uri get uri => Uri.parse(location);
@@ -242,8 +238,7 @@ final class RouterHarness {
   }
 
   /// Delivers [link] as the platform does while the app is running.
-  Future<void> openPlatformLink(WidgetTester tester, String link) =>
-      deliverPlatformLink(tester, link);
+  Future<void> openPlatformLink(WidgetTester tester, String link) => deliverPlatformLink(tester, link);
 
   /// Pumps an app around the router.
   static Future<RouterHarness> pump(
