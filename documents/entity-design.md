@@ -26,10 +26,8 @@ Target Postgres schema for the backend. Behaviour comes from the `.feature` spec
   lines are left out below.
 - Phone numbers are stored as `+91` followed by 10 digits starting with 6–9 (the DTO
   normalizes and checks this).
-- A mobile number entered in a form (e.g. a patient's mobile) is the value object
-  `MobileNumber{countryCode, number}` (backend `common/model`), stored in two columns
-  `<name>_country_code` and `<name>_number`: both null or both set. MVP: country code `+91`,
-  number 10 digits starting with 6–9 (the DTO checks this).
+- Every phone number is one `text` column holding E.164, e.g. `+919876543210` (decision
+  2026-11-28). MVP: `+91` followed by 10 digits starting with 6–9 (the DTO checks this).
 - PII columns (names, phones, addresses, health notes, KYC and bank data, pickup codes,
   location) never appear in logs or event payloads.
 - **No location coordinates in the MVP** for users and patients: addresses are text only.
@@ -121,8 +119,7 @@ create table patients (
   full_name    text not null,
   age          smallint not null,
   sex          sex_type not null,
-  mobile_country_code text,                                             -- MobileNumber, optional;
-  mobile_number       text,                                             -- receives the pickup code
+  mobile       text,                                                    -- E.164, optional; receives the pickup code
   address      text not null,
   mobility     mobility_category not null,
   health_notes text,
@@ -138,7 +135,7 @@ create table caretakers (
   sex                       sex_type,
   age                       smallint,
   email                     text,
-  emergency_contact         text,
+  contact_number            text,                                      -- E.164; the signed-in phone, read-only in C2
   residential_address       text,
   occupation                text,
   marital_status            marital_status,

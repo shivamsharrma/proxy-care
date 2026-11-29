@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class TestDb {
 
     private static final String PATIENT_ROW_SELECT = """
-            select id, user_id, relation, full_name, age, sex, mobile_country_code, mobile_number,
+            select id, user_id, relation, full_name, age, sex, mobile,
                    address, mobility_category, health_notes, deleted_at
             from patients""";
 
@@ -168,8 +169,7 @@ public class TestDb {
                 resultSet.getString("full_name"),
                 resultSet.getObject("age", Integer.class),
                 resultSet.getString("sex"),
-                resultSet.getString("mobile_country_code"),
-                resultSet.getString("mobile_number"),
+                resultSet.getString("mobile"),
                 resultSet.getString("address"),
                 resultSet.getString("mobility_category"),
                 resultSet.getString("health_notes"),
@@ -178,6 +178,98 @@ public class TestDb {
 
     private static Instant toInstant(OffsetDateTime offsetDateTime) {
         return offsetDateTime == null ? null : offsetDateTime.toInstant();
+    }
+
+    /**
+     * Inserts a caretakers row for an existing profile. The statuses are the enum names (status PENDING / ACTIVE /
+     * BLOCKED, onboardingStatus IN_PROGRESS / SUBMITTED / COMPLETED, videoVerificationStatus PENDING / APPROVED /
+     * REJECTED, bankVerificationStatus null / PENDING / VERIFIED / FAILED). Returns its id.
+     */
+    public UUID insertCaretaker(
+            UUID profileId,
+            String status,
+            String onboardingStatus,
+            String videoVerificationStatus,
+            String bankVerificationStatus,
+            int kycStep) {
+        return jdbcTemplate.queryForObject(
+                """
+                insert into caretakers (profile_id, status, onboarding_status, video_verification_status,
+                                        bank_verification_status, kyc_step, created_at, updated_at, version)
+                values (?, ?, ?, ?, ?, ?::smallint, now(), now(), 0)
+                returning id
+                """,
+                UUID.class,
+                profileId,
+                status,
+                onboardingStatus,
+                videoVerificationStatus,
+                bankVerificationStatus,
+                kycStep);
+    }
+
+    /** Inserts a caretaker still onboarding (PENDING, IN_PROGRESS, video PENDING, no bank status) at {@code kycStep}. */
+    public UUID insertOnboardingCaretaker(UUID profileId, int kycStep) {
+        return insertCaretaker(profileId, "PENDING", "IN_PROGRESS", "PENDING", null, kycStep);
+    }
+
+    /** The stored caretakers row of a profile, or null when it has none. */
+    public CaretakerRow caretakerOf(UUID profileId) {
+        List<CaretakerRow> caretakerRows = jdbcTemplate.query(
+                """
+                select id, profile_id, status, onboarding_status, video_verification_status, bank_verification_status,
+                       kyc_step, rejected_reason
+                from caretakers where profile_id = ?
+                """,
+                (resultSet, rowNumber) -> new CaretakerRow(
+                        resultSet.getObject("id", UUID.class),
+                        resultSet.getObject("profile_id", UUID.class),
+                        resultSet.getString("status"),
+                        resultSet.getString("onboarding_status"),
+                        resultSet.getString("video_verification_status"),
+                        resultSet.getString("bank_verification_status"),
+                        resultSet.getObject("kyc_step", Integer.class),
+                        resultSet.getString("rejected_reason")),
+                profileId);
+        return caretakerRows.isEmpty() ? null : caretakerRows.get(0);
+    }
+
+    /** The stored penny-drop attempts of a caretaker (caretakers.id), oldest first. */
+    public List<BankVerificationRequestRow> bankVerificationRequestsOf(UUID caretakerId) {
+        return jdbcTemplate.query(
+                """
+                select id, status, failure_reason, account_holder_name, account_number_encrypted, account_last4,
+                       ifsc, bank_name, bank_branch, razorpayx_contact_id, razorpayx_fund_account_id,
+                       razorpayx_validation_id, vendor_requested_at, next_check_at
+                from bank_verification_requests where caretaker_id = ? order by created_at, id
+                """,
+                (resultSet, rowNumber) -> new BankVerificationRequestRow(
+                        resultSet.getObject("id", UUID.class),
+                        resultSet.getString("status"),
+                        resultSet.getString("failure_reason"),
+                        resultSet.getString("account_holder_name"),
+                        resultSet.getString("account_number_encrypted"),
+                        resultSet.getString("account_last4"),
+                        resultSet.getString("ifsc"),
+                        resultSet.getString("bank_name"),
+                        resultSet.getString("bank_branch"),
+                        resultSet.getString("razorpayx_contact_id"),
+                        resultSet.getString("razorpayx_fund_account_id"),
+                        resultSet.getString("razorpayx_validation_id"),
+                        toZonedDateTime(resultSet.getObject("vendor_requested_at", OffsetDateTime.class)),
+                        toZonedDateTime(resultSet.getObject("next_check_at", OffsetDateTime.class))),
+                caretakerId);
+    }
+
+    /** The storage path of the profile's caretaker photo file, or null when it has none. */
+    public String caretakerPhotoStoragePathOf(UUID ownerId) {
+        List<String> storagePaths = jdbcTemplate.queryForList(
+                "select storage_path from files where owner_id = ? and kind = 'CARETAKER_PHOTO'", String.class, ownerId);
+        return storagePaths.isEmpty() ? null : storagePaths.get(0);
+    }
+
+    private static ZonedDateTime toZonedDateTime(OffsetDateTime offsetDateTime) {
+        return offsetDateTime == null ? null : offsetDateTime.atZoneSameInstant(ZoneOffset.UTC);
     }
 
     /** Row count of a table; {@code table} is a literal from test code, e.g. "auth.users". */

@@ -10,15 +10,20 @@ file doesn't settle. Personal data never goes in an error message, log line
 or event (`security.md` → PII).
 
 ## Layout (`com.proxycare`)
-- `features/<feature>/`: `controller`, `dto/request`, `dto/response`, `service`,
-  `repository`, `entity`, `mapper`, `event`, `listener`, `exception`, `enums`,
-  `constants`. Create only the sub-packages the feature needs.
+- `features/<feature>/`: `controller`, `dto/request`, `dto/response`,
+  `interfaces` (the `I<Feature>Service` contracts), `service` (their
+  implementations and helpers), `scheduler` (`@Scheduled` jobs and the
+  per-run workers only they use), `repository`, `entity`, `mapper`, `event`,
+  `listener`, `exception`, `enums`, `constants`. Create only the sub-packages
+  the feature needs (`caretaker` shows the full shape). `profile`, `user` and
+  `bank` still keep their interfaces in `service`; move them when you next
+  touch those features.
 - `infrastructure/<capability>/`: the interface features depend on (business
   terms, no vendor names), its `model/` and `exception/`, and one sub-package
   per vendor (`razorpay/`) holding config, gateway, mapper and vendor DTOs.
 - `common/`: security, errors, API shapes, web filters, persistence base,
-  `model/` for value types shared across features (`Sex`, `MobileNumber`),
-  and `validation/` for shared request rules (`PersonName`).
+  `model/` for value types shared across features (`Sex`),
+  and `validation/` for shared request rules (`PersonName`, `IndianMobile`: phones are E.164 strings).
 - `config/`: app-wide wiring that belongs to no single feature.
 - Dependencies point one way: `features` → `infrastructure` interfaces →
   `common` → `config`. Never the reverse.
@@ -27,7 +32,11 @@ or event (`security.md` → PII).
 - Controller → `I<Feature>Service` → `<Feature>Service` → repository.
   Controllers do HTTP only; entities never leave the service.
 - Request/response bodies are records in `dto/`; responses are never entities.
-  Validate requests with `jakarta.validation`. A field with a fixed set of
+  Validate requests with `jakarta.validation`: `@Valid @RequestBody` on the
+  controller parameter, so `GlobalExceptionHandler` turns violations into 400
+  `VALIDATION_FAILED`. No hand-written validator classes and no `Validator`
+  calls in services; a service throws only for rules that need data (a taken
+  email, a locked step). A field with a fixed set of
   values is an enum (`@NotNull Role role`, `@NotNull PreferredLanguage
   preferredLanguage`), never a `String` + `@Pattern`.
 - Service methods return the response DTO (`ProfileResponse`), never a
@@ -50,6 +59,13 @@ or event (`security.md` → PII).
 - Mappers never modify an object in place: no `@MappingTarget`, no
   `update<Entity>(request, entity)` methods. A mapper only returns new objects;
   the service changes existing entities through their setters.
+- Build methods go in the mapper: a method that builds a new object from others
+  (a vendor request DTO, a command, a model, a response) is a `to<Type>(…)`
+  mapper method, never a `build<Type>` helper in a service, gateway or job.
+  MapStruct where it is field mapping (`constant = …` for fixed values); a
+  `default` method when it joins, computes or fills a map
+  (`RazorpayXMapper.toRazorpayXValidationRequest`). The fixed values it uses
+  are constants on the mapper.
 - Features talk to each other through a service interface or events
   (`backend-events.md`), never through another feature's repository or tables.
 - `@Transactional` lives on service methods; `readOnly = true` for reads.
@@ -83,12 +99,19 @@ or event (`security.md` → PII).
 - REST under `/api/v1`, kebab-case paths, camelCase JSON fields.
 - Pages: `common/api/PageResponse.from(Page)` (offset; default size 20, max 100).
 - Time: inject `Clock` (`config/time/ClockConfig`), store UTC, never `now()`
-  without the clock. Money: `long` paise, never floating point.
+  without the clock. A point in time is always `ZonedDateTime`, read as
+  `ZonedDateTime.now(clock)`: in entities, DTOs, repository parameters and
+  services. Never `Instant`, `clock.instant()`, `LocalDateTime` or
+  `OffsetDateTime`. The only `Instant` is inside a `Clock` implementation
+  (the test `MutableClock`), because the `Clock` API requires it. Money: `long` paise, never floating point.
 
 ## Errors
 - One contract: `ApiError {code, message, fieldErrors, meta{traceId, timestamp}}`,
   produced only by `common/exception/handler/GlobalExceptionHandler` and the
-  security handlers. Don't build error bodies in controllers.
+  security handlers. Every exception is mapped there, in
+  `common/exception/handler/`: no `@ExceptionHandler` or `@ControllerAdvice`
+  in a feature, no try/catch that builds an error response, no error bodies
+  in controllers. A new exception type gets its mapping in `GlobalExceptionHandler`.
 - New failure → add an `ErrorCode` constant with its status (never rename or
   reuse one), then throw a subclass of `ServiceInputException`,
   `BusinessException` or `SystemException` (with the cause). Feature
@@ -148,3 +171,8 @@ Principle in `security.md` → Never trust the client; roles in `auth-and-rls.md
 ## Testing
 `testing.md` → Server and Commands. Step-by-step for a new
 feature or vendor: the `build-backend-feature` skill.
+- **Caretaker feature (decision 2026-11-29):** the tests for `features/caretaker`,
+  `features/bank` and `infrastructure/payout` were rewritten from the code, which
+  is their source of truth. Vendors are replaced in the shared `TestConfig` by
+  in-memory fakes (`FakeIfscDirectory`, `FakeRazorpayXClient`), reset before
+  every test; the real gateways get plain unit tests against a local `HttpServer`.

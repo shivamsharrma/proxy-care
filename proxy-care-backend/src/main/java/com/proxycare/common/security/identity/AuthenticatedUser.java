@@ -10,7 +10,8 @@ import java.util.UUID;
  * The verified caller of the current request.
  *
  * @param userId Supabase user id (the token's {@code sub}); decide whose data to touch from this only
- * @param phone  the token's {@code phone} claim; personal data, never log it
+ * @param phone  the token's {@code phone} claim in E.164 form ({@code +919876543210}), null when the token has
+ *               none; personal data, never log it
  * @param roles  empty until the user has a profile (still onboarding)
  */
 public record AuthenticatedUser(

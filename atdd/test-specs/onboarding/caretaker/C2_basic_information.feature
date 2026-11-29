@@ -5,12 +5,16 @@ Feature: Caretaker basic information (Screen C2)
   So that Proxy Care can vet me and families can trust me
 
   # Source: proxy-care-api-context.md §5 "C2 Basic information"; PRD §2.1
-  # Inputs: full name (as on Aadhaar)*, sex*, age* (>=18), email*, emergency contact*,
+  # Inputs: full name (as on Aadhaar)*, sex*, age* (>=18), email*, contact number (read-only),
   #         residential address*, occupation (optional), marital status (Single/Married, optional).
-  # Actions: Save and continue; Save and finish later -> C1.
+  # Actions: Save and continue -> C4.
+  # DECISION (2026-11-28): there is no "Save and finish later" and no draft. "Save and continue" saves
+  #           the form straight onto the caretaker once it is valid; a rejected save stores nothing.
+  #           Reopening the step shows the last saved values.
   # MVP RULE: "Save and continue" goes to C4 Photo & identity check (C3 Aadhaar & PAN is skipped).
   # ASSUMPTION: age treated as required because it must be >=18; upper bound 70 is a placeholder.
-  # ASSUMPTION: emergency contact must differ from the caretaker's own mobile; copy is placeholder.
+  # DECISION (2026-11-28): there is no emergency contact. "Contact number" is the mobile the caretaker
+  #           signed in with, shown read-only; the server takes it from the sign-in, never from the form.
 
   Background:
     Given I am a caretaker with a verified mobile "9988776655"
@@ -22,17 +26,16 @@ Feature: Caretaker basic information (Screen C2)
     And I should see the sex options "Female", "Male" and "Other" marked as required
     And I should see the field "Age" marked as required
     And I should see the field "Email" marked as required
-    And I should see the field "Emergency contact" marked as required
+    And I should see "Contact number" showing "+91 9988776655" as read-only
     And I should see the field "Residential address" marked as required
     And I should see the optional field "Occupation"
     And I should see the optional marital status options "Single" and "Married"
     And I should see the primary button "Save and continue"
-    And I should see the text button "Save and finish later"
+    And I should not see a "Save and finish later" button
 
   @ui-state
   Scenario: Inputs open the right keyboard
     Then the "Age" input should open the numeric keypad
-    And the "Emergency contact" input should open the phone keypad
     And the "Email" input should open the email keyboard
 
   @smoke @happy-path @mvp-scope
@@ -41,7 +44,6 @@ Feature: Caretaker basic information (Screen C2)
     And I select the sex "Female"
     And I enter "32" in "Age"
     And I enter "anita.d@example.com" in "Email"
-    And I enter "9123456789" in "Emergency contact"
     And I enter "B-4, Shanti Nagar, Hadapsar, Pune 411028" in "Residential address"
     And I enter "Home nurse" in "Occupation"
     And I select the marital status "Married"
@@ -66,17 +68,8 @@ Feature: Caretaker basic information (Screen C2)
     And I should see the "Photo & identity check" screen
 
   @happy-path
-  Scenario: Save and finish later keeps partial progress
-    When I enter "Anita Deshmukh" in "Full name (as on Aadhaar)"
-    And I select the sex "Female"
-    And I tap "Save and finish later"
-    Then the entered values should be saved as a draft
-    And I should see the "KYC checklist" screen
-    And the "Basic information" step should still be marked "Current"
-
-  @happy-path
-  Scenario: Resuming a draft restores entered values
-    Given I saved a basic information draft with name "Anita Deshmukh" and sex "Female"
+  Scenario: Reopening the step shows the saved values
+    Given I have saved basic information with name "Anita Deshmukh" and sex "Female"
     When I open the "Basic information" step from the checklist
     Then "Full name (as on Aadhaar)" should contain "Anita Deshmukh"
     And the sex "Female" should be selected
@@ -89,10 +82,6 @@ Feature: Caretaker basic information (Screen C2)
     And I should see a caption under the button explaining "1 required field left"
     When I enter "Hadapsar, Pune 411028" in "Residential address"
     Then the "Save and continue" button should be enabled
-
-  @ui-state
-  Scenario: Save and finish later is always available
-    Then the "Save and finish later" button should be enabled
 
   @negative @validation
   Scenario Outline: Missing required fields show inline errors
@@ -107,7 +96,6 @@ Feature: Caretaker basic information (Screen C2)
       | Full name (as on Aadhaar)  | Enter your full name as on Aadhaar |
       | Age                        | Enter your age                     |
       | Email                      | Enter your email address           |
-      | Emergency contact          | Enter an emergency contact number  |
       | Residential address        | Enter your residential address     |
 
   @negative @validation
@@ -169,18 +157,11 @@ Feature: Caretaker basic information (Screen C2)
       | anita+care@example.co.in  |
       | ANITA_D@Example.org       |
 
-  @negative @validation
-  Scenario Outline: Invalid emergency contact numbers are rejected
-    When I enter "<number>" in "Emergency contact"
-    And I move focus out of the "Emergency contact" input
-    Then I should see the inline error "<error>" under "Emergency contact"
-
-    Examples:
-      | number     | error                                             |
-      | 12345      | Enter a valid 10-digit mobile number              |
-      | 0123456789 | Enter a valid 10-digit mobile number              |
-      | 5123456789 | Enter a valid 10-digit mobile number              |
-      | 9988776655 | Emergency contact must be different from your number |
+  @ui-state
+  Scenario: Contact number cannot be edited
+    When I tap "Contact number"
+    Then no keyboard should open
+    And "Contact number" should still show "+91 9988776655"
 
   @negative @validation
   Scenario Outline: Invalid full name values are rejected
@@ -231,23 +212,13 @@ Feature: Caretaker basic information (Screen C2)
     And exactly one save request should be sent
 
   @navigation
-  Scenario: Back with unsaved changes asks before discarding
+  Scenario: Back with unsaved changes discards them
     Given I have entered "Anita Deshmukh" in "Full name (as on Aadhaar)"
     And I have not saved
     When I press the back button
-    Then I should see a dialog "Leave without saving?"
-    And the dialog should offer "Save and finish later" and "Discard"
-    When I choose "Discard"
     Then I should see the "KYC checklist" screen
-    And no draft should be saved
-
-  @navigation
-  Scenario: Back with unsaved changes - saving from the dialog
-    Given I have entered "Anita Deshmukh" in "Full name (as on Aadhaar)"
-    When I press the back button
-    And I choose "Save and finish later" in the dialog
-    Then the entered values should be saved as a draft
-    And I should see the "KYC checklist" screen
+    And no dialog should be shown
+    And nothing should be saved
 
   @navigation
   Scenario: Back with no changes returns to the checklist without a dialog

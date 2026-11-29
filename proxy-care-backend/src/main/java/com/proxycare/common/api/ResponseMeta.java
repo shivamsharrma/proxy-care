@@ -1,8 +1,8 @@
 package com.proxycare.common.api;
 
-import java.time.Instant;
+import java.time.ZonedDateTime;
 
 public record ResponseMeta(
     String traceId,
-    Instant timestamp
+    ZonedDateTime timestamp
 ) {}

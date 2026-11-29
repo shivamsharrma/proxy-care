@@ -1,12 +1,14 @@
 package com.proxycare.common.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.proxycare.support.IntegrationTest;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class MigrationTest extends IntegrationTest {
@@ -135,8 +137,7 @@ class MigrationTest extends IntegrationTest {
                 "full_name text NO",
                 "age int2 NO",
                 "sex text NO",
-                "mobile_country_code text YES",
-                "mobile_number text YES",
+                "mobile text YES",
                 "address text NO",
                 "mobility_category text NO",
                 "health_notes text YES",
@@ -176,6 +177,139 @@ class MigrationTest extends IntegrationTest {
                 Long.class);
 
         assertThat(enumTypeCount).isZero();
+    }
+
+    @Test
+    void caretakersMigrationApplied() {
+        Long appliedCount = jdbcTemplate.queryForObject(
+                "select count(*) from flyway_schema_history where success and version = '11'", Long.class);
+
+        assertThat(appliedCount).isEqualTo(1);
+    }
+
+    // bank_verification_status is null until the payout account is first submitted.
+    @Test
+    void caretakersHaveTheBaseEntityAndStatusColumns() {
+        List<String> caretakerColumns = jdbcTemplate.queryForList(
+                """
+                select column_name || ' ' || udt_name || ' ' || is_nullable from information_schema.columns
+                where table_schema = 'public' and table_name = 'caretakers'
+                """,
+                String.class);
+
+        assertThat(caretakerColumns).containsExactlyInAnyOrder(
+                "id uuid NO",
+                "created_at timestamptz NO",
+                "updated_at timestamptz NO",
+                "version int8 NO",
+                "profile_id uuid NO",
+                "status text NO",
+                "onboarding_status text NO",
+                "video_verification_status text NO",
+                "bank_verification_status text YES",
+                "kyc_step int2 NO",
+                "rejected_reason text YES",
+                "full_name text YES",
+                "sex text YES",
+                "age int2 YES",
+                "email text YES",
+                "contact_number text YES",
+                "residential_address text YES",
+                "occupation text YES",
+                "marital_status text YES",
+                "photo_file_id uuid YES",
+                "vkyc_slot_at timestamptz YES");
+    }
+
+    // The account number is stored only encrypted; earlier attempts stay as history.
+    @Test
+    void bankVerificationRequestsHaveTheBaseEntityAndAttemptColumns() {
+        assertThat(columnsOf("bank_verification_requests")).containsExactlyInAnyOrder(
+                "id uuid NO",
+                "created_at timestamptz NO",
+                "updated_at timestamptz NO",
+                "version int8 NO",
+                "caretaker_id uuid NO",
+                "status text NO",
+                "failure_reason text YES",
+                "account_holder_name text NO",
+                "account_number_encrypted text NO",
+                "account_last4 text NO",
+                "ifsc text NO",
+                "bank_name text NO",
+                "bank_branch text NO",
+                "razorpayx_contact_id text YES",
+                "razorpayx_fund_account_id text YES",
+                "razorpayx_validation_id text YES",
+                "vendor_requested_at timestamptz YES",
+                "next_check_at timestamptz NO");
+    }
+
+    @Test
+    void filesHaveTheBaseEntityAndFileColumns() {
+        assertThat(columnsOf("files")).containsExactlyInAnyOrder(
+                "id uuid NO",
+                "created_at timestamptz NO",
+                "updated_at timestamptz NO",
+                "version int8 NO",
+                "owner_id uuid NO",
+                "kind text NO",
+                "file_name text NO",
+                "mime_type text NO",
+                "size_bytes int4 NO",
+                "storage_path text NO");
+    }
+
+    @Test
+    void webhookEventsHaveTheBaseEntityAndEventColumns() {
+        assertThat(columnsOf("webhook_events")).containsExactlyInAnyOrder(
+                "id uuid NO",
+                "created_at timestamptz NO",
+                "updated_at timestamptz NO",
+                "version int8 NO",
+                "provider text NO",
+                "event_id text NO");
+    }
+
+    private List<String> columnsOf(String table) {
+        return jdbcTemplate.queryForList(
+                """
+                select column_name || ' ' || udt_name || ' ' || is_nullable from information_schema.columns
+                where table_schema = 'public' and table_name = ?
+                """,
+                String.class,
+                table);
+    }
+
+    // Decision OQ-22: value rules live in the API only.
+    @Test
+    void caretakersHaveNoCheckConstraints() {
+        Long checkConstraintCount = jdbcTemplate.queryForObject(
+                "select count(*) from pg_constraint where conrelid = 'public.caretakers'::regclass and contype = 'c'",
+                Long.class);
+
+        assertThat(checkConstraintCount).isZero();
+    }
+
+    @Test
+    void aProfileHasAtMostOneCaretakerRow() {
+        UUID profileId = UUID.randomUUID();
+        testDb.insertProfile(profileId, "+919988776655", "CARETAKER");
+        testDb.insertOnboardingCaretaker(profileId, 2);
+
+        assertThatThrownBy(() -> testDb.insertOnboardingCaretaker(profileId, 2))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void deletingTheProfileDeletesTheCaretaker() {
+        UUID profileId = UUID.randomUUID();
+        testDb.insertProfile(profileId, "+919988776655", "CARETAKER");
+        testDb.insertOnboardingCaretaker(profileId, 2);
+
+        jdbcTemplate.update("delete from profiles where id = ?", profileId);
+
+        assertThat(testDb.count("caretakers")).isZero();
     }
 
     @Test

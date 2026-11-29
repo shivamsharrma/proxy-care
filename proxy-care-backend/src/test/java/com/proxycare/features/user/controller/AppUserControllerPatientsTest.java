@@ -54,9 +54,8 @@ class AppUserControllerPatientsTest extends IntegrationTest {
     private static final String SURESH_HEALTH_NOTES = "Diabetic, needs help on stairs";
     private static final String LATA_IYER = "Lata Iyer";
     private static final String LATA_IYER_ADDRESS = "5 Lake View Road, Chennai 600028";
-    private static final String LATA_IYER_MOBILE = "9123456780";
+    private static final String LATA_IYER_MOBILE = "+919123456780";
     private static final String LATA_SHARMA = "Lata Sharma";
-    private static final String INDIA_COUNTRY_CODE = "+91";
 
     // Devanagari names are written as Unicode escapes: build.gradle.kts does not pin the compile encoding.
     /** "Rahul Sharma" in Devanagari, with vowel signs and a virama. */
@@ -107,8 +106,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
         assertThat(patientRow.fullName()).isEqualTo(SURESH);
         assertThat(patientRow.age()).isEqualTo(68);
         assertThat(patientRow.sex()).isEqualTo("MALE");
-        assertThat(patientRow.mobileCountryCode()).isNull();
-        assertThat(patientRow.mobileNumber()).isNull();
+        assertThat(patientRow.mobile()).isNull();
         assertThat(patientRow.address()).isEqualTo(RAHUL_ADDRESS);
         assertThat(patientRow.mobilityCategory()).isEqualTo("WHEELCHAIR");
         assertThat(patientRow.healthNotes()).isEqualTo(SURESH_HEALTH_NOTES);
@@ -126,16 +124,14 @@ class AppUserControllerPatientsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.patients[0].fullName").value(LATA_IYER))
                 .andExpect(jsonPath("$.patients[0].age").value(72))
                 .andExpect(jsonPath("$.patients[0].sex").value("FEMALE"))
-                .andExpect(jsonPath("$.patients[0].mobile.countryCode").value(INDIA_COUNTRY_CODE))
-                .andExpect(jsonPath("$.patients[0].mobile.number").value(LATA_IYER_MOBILE))
+                .andExpect(jsonPath("$.patients[0].mobile").value(LATA_IYER_MOBILE))
                 .andExpect(jsonPath("$.patients[0].address").value(LATA_IYER_ADDRESS))
                 .andExpect(jsonPath("$.patients[0].mobilityCategory").value("AMBULATORY"))
                 .andExpect(jsonPath("$.patients[0].healthNotes").value(nullValue()));
 
         PatientRow patientRow = onlyPatientOf(appUserId);
         assertThat(patientRow.fullName()).isEqualTo(LATA_IYER);
-        assertThat(patientRow.mobileCountryCode()).isEqualTo(INDIA_COUNTRY_CODE);
-        assertThat(patientRow.mobileNumber()).isEqualTo(LATA_IYER_MOBILE);
+        assertThat(patientRow.mobile()).isEqualTo(LATA_IYER_MOBILE);
         assertThat(patientRow.address()).isEqualTo(LATA_IYER_ADDRESS);
         assertThat(patientRow.healthNotes()).isNull();
     }
@@ -284,8 +280,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.patients[0].mobile").value(nullValue()));
 
         PatientRow patientRow = onlyPatientOf(appUserId);
-        assertThat(patientRow.mobileCountryCode()).isNull();
-        assertThat(patientRow.mobileNumber()).isNull();
+        assertThat(patientRow.mobile()).isNull();
     }
 
     // User decision 2026-11-25: a live patient left out of the list is soft-deleted, not removed.
@@ -557,29 +552,18 @@ class AppUserControllerPatientsTest extends IntegrationTest {
     }
 
     // Scenario Outline: Optional mobile must be valid when entered (12345, 0123456789, 5123456789).
-    // User decision 2026-11-24: mobile is {countryCode, number}; MVP countryCode is +91 only.
+    // The mobile is one E.164 string; the MVP accepts India (+91) only.
     @ParameterizedTest
-    @MethodSource("invalidMobiles")
-    void rejectsInvalidMobile(String countryCode, String number, String field) throws Exception {
+    @ValueSource(strings = {
+        "+9112345", "+910123456789", "+915123456789", "+9191234567801", "+91912345678a", "",
+        "9123456780", "919123456780", "+19123456780", "+91 9123456780"
+    })
+    void rejectsInvalidMobile(String mobile) throws Exception {
         givenAUserWithASavedProfile();
         Map<String, Object> patientFields = lataIyerFields();
-        patientFields.put("mobile", mobileFields(countryCode, number));
+        patientFields.put("mobile", mobile);
 
-        assertPatientRejected(patientFields, field);
-    }
-
-    static Stream<Arguments> invalidMobiles() {
-        return Stream.of(
-                Arguments.of(INDIA_COUNTRY_CODE, "12345", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, "0123456789", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, "5123456789", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, "91234567801", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, "912345678a", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, "", "mobile.number"),
-                Arguments.of(INDIA_COUNTRY_CODE, null, "mobile.number"),
-                Arguments.of("+1", LATA_IYER_MOBILE, "mobile.countryCode"),
-                Arguments.of("91", LATA_IYER_MOBILE, "mobile.countryCode"),
-                Arguments.of(null, LATA_IYER_MOBILE, "mobile.countryCode"));
+        assertPatientRejected(patientFields, "mobile");
     }
 
     // Scenario: Leaving the optional mobile empty is allowed
@@ -594,8 +578,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.patients[0].mobile").value(nullValue()));
 
         PatientRow patientRow = onlyPatientOf(appUserId);
-        assertThat(patientRow.mobileCountryCode()).isNull();
-        assertThat(patientRow.mobileNumber()).isNull();
+        assertThat(patientRow.mobile()).isNull();
     }
 
     @Test
@@ -609,8 +592,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.patients[0].mobile").value(nullValue()));
 
         PatientRow patientRow = onlyPatientOf(appUserId);
-        assertThat(patientRow.mobileCountryCode()).isNull();
-        assertThat(patientRow.mobileNumber()).isNull();
+        assertThat(patientRow.mobile()).isNull();
     }
 
     // Scenario Outline: Missing required fields block saving (Address)
@@ -799,8 +781,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
                 .andExpect(jsonPath("$.patients[0].fullName").value(LATA_IYER))
                 .andExpect(jsonPath("$.patients[0].age").value(72))
                 .andExpect(jsonPath("$.patients[0].sex").value("FEMALE"))
-                .andExpect(jsonPath("$.patients[0].mobile.countryCode").value(INDIA_COUNTRY_CODE))
-                .andExpect(jsonPath("$.patients[0].mobile.number").value(LATA_IYER_MOBILE))
+                .andExpect(jsonPath("$.patients[0].mobile").value(LATA_IYER_MOBILE))
                 .andExpect(jsonPath("$.patients[0].address").value(LATA_IYER_ADDRESS))
                 .andExpect(jsonPath("$.patients[0].mobilityCategory").value("AMBULATORY"))
                 .andExpect(jsonPath("$.patients[0].healthNotes").value(nullValue()));
@@ -979,7 +960,7 @@ class AppUserControllerPatientsTest extends IntegrationTest {
         patientFields.put("fullName", LATA_IYER);
         patientFields.put("age", 72);
         patientFields.put("sex", "FEMALE");
-        patientFields.put("mobile", mobileFields(INDIA_COUNTRY_CODE, LATA_IYER_MOBILE));
+        patientFields.put("mobile", LATA_IYER_MOBILE);
         patientFields.put("address", LATA_IYER_ADDRESS);
         patientFields.put("mobilityCategory", "AMBULATORY");
         return patientFields;
@@ -995,13 +976,5 @@ class AppUserControllerPatientsTest extends IntegrationTest {
         patientFields.put("address", RAHUL_ADDRESS);
         patientFields.put("mobilityCategory", "AMBULATORY");
         return patientFields;
-    }
-
-    /** A MobileNumber body; a null argument is sent as JSON null. */
-    private static Map<String, Object> mobileFields(String countryCode, String number) {
-        Map<String, Object> mobileFields = new LinkedHashMap<>();
-        mobileFields.put("countryCode", countryCode);
-        mobileFields.put("number", number);
-        return mobileFields;
     }
 }

@@ -29,7 +29,7 @@ class SupabaseJwtAuthenticationConverterTest extends IntegrationTest {
         assertThat(abstractAuthenticationToken.isAuthenticated()).isTrue();
         assertThat(abstractAuthenticationToken.getPrincipal()).isInstanceOfSatisfying(AuthenticatedUser.class, authenticatedUser -> {
             assertThat(authenticatedUser.userId()).isEqualTo(userId);
-            assertThat(authenticatedUser.phone()).isEqualTo("919876543210");
+            assertThat(authenticatedUser.phone()).isEqualTo("+919876543210");
             assertThat(authenticatedUser.roles()).containsExactlyInAnyOrder(Role.USER, Role.CARETAKER);
         });
         assertThat(abstractAuthenticationToken.getAuthorities())
