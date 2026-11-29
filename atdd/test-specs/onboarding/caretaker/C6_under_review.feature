@@ -9,8 +9,10 @@ Feature: Caretaker application under review (Screen C6)
   # Actions: Reschedule call; Go to home -> P1.
   # MVP RULE: the "Aadhaar/PAN verified" timeline entry is NOT shown because C3 is not in the MVP.
   # DECISION: no call outcome ("completed", "missed") is recorded in the MVP; an admin only approves
-  #           or rejects the KYC (ADMIN-only endpoint). A rescheduled slot is stored as is, with no
-  #           availability check. Those scenarios are tagged @IgnoreForMVP.
+  #           or rejects the KYC (ADMIN-only endpoint). A rescheduled time is stored as is, with no
+  #           availability check, and replaces the earlier time. Those scenarios are tagged @IgnoreForMVP.
+  # DECISION (2026-11-29): Reschedule uses the same date-time picker and window as C4 (next 7 days,
+  #           9:00 AM-6:00 PM IST, 30-minute steps, at least 1 hour from now).
   # ASSUMPTION: an unapproved caretaker cannot go online on P1 (backlog "online gate").
   # DECISION (2026-11-28): the ₹1 test deposit runs in the background after submission; its result is
   #           the "Bank account" timeline entry. The account becomes ACTIVE only when the video KYC is
@@ -36,24 +38,23 @@ Feature: Caretaker application under review (Screen C6)
   @happy-path
   Scenario: Rescheduling the video KYC call
     When I tap "Reschedule call"
-    Then I should see the available video KYC time slots
-    When I select the slot "Day after tomorrow, 2:00 PM"
-    And I confirm the new slot
+    Then I should see the video KYC time picker
+    When I choose the call time "Day after tomorrow, 2:00 PM"
+    And I confirm the new time
     Then the "Video KYC call" entry should show "Day after tomorrow, 2:00 PM"
-    And the old slot "Tomorrow, 11:00 AM" should be released
 
   @navigation
-  Scenario: Cancelling a reschedule keeps the original slot
+  Scenario: Cancelling a reschedule keeps the original time
     When I tap "Reschedule call"
-    And I close the slot picker without choosing
+    And I close the time picker without choosing
     Then the "Video KYC call" entry should still show "Tomorrow, 11:00 AM"
 
-  @negative @IgnoreForMVP
-  Scenario: Rescheduling fails because the slot was taken
+  @negative
+  Scenario: Rescheduling to a time that has passed is rejected
     When I tap "Reschedule call"
-    And I select a slot that becomes fully booked before I confirm
-    And I confirm the new slot
-    Then I should see the error "That time was just taken. Please choose another."
+    And I choose a call time that has passed when I confirm
+    And I confirm the new time
+    Then I should see the inline error "Choose a time in the future" under the call time
     And the "Video KYC call" entry should still show "Tomorrow, 11:00 AM"
 
   @happy-path

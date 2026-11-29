@@ -31,12 +31,16 @@ public class BankVerificationOutcomeRecorder {
 
     public void recordOutcome(
             BankVerificationRequestEntity bankVerificationRequestEntity, BankVerification bankVerification) {
-        if (bankVerificationRequestEntity.getStatus() != BankVerificationStatus.PENDING) {
-            return;
-        }
         BankVerificationVerdict bankVerificationVerdict =
                 nameMatchPolicy.decide(bankVerification, bankVerificationRequestEntity.getAccountHolderName());
-        if (bankVerificationVerdict == BankVerificationVerdict.PENDING) {
+        recordVerdict(bankVerificationRequestEntity, bankVerificationVerdict);
+    }
+
+    /** Applies a verdict reached without a deposit to read, e.g. DEPOSIT_FAILED when the verifier refused to send. */
+    public void recordVerdict(
+            BankVerificationRequestEntity bankVerificationRequestEntity, BankVerificationVerdict bankVerificationVerdict) {
+        boolean alreadyDecided = bankVerificationRequestEntity.getStatus() != BankVerificationStatus.PENDING;
+        if (alreadyDecided || bankVerificationVerdict == BankVerificationVerdict.PENDING) {
             return;
         }
 

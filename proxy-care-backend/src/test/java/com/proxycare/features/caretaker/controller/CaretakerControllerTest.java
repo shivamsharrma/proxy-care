@@ -4,6 +4,7 @@ import static com.proxycare.support.ApiErrorAssert.assertApiError;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,6 +21,8 @@ import org.springframework.test.web.servlet.ResultActions;
  * ACTIVE to Home.
  */
 class CaretakerControllerTest extends CaretakerControllerTestBase {
+
+    private static final String ADMIN_PHONE = "+919811111111";
 
     // ---- GET /me/onboarding ----
 
@@ -115,6 +118,27 @@ class CaretakerControllerTest extends CaretakerControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.bankVerificationStatus").value("FAILED"))
                 .andExpect(jsonPath("$.bankFailureReason").value("NAME_MISMATCH"));
+    }
+
+    // C6 Scenario: Application rejected — "I should see the rejection reason".
+    @Test
+    void aRejectedCaretakerSeesTheRejectionReason() throws Exception {
+        UUID adminId = UUID.randomUUID();
+        testDb.insertProfile(adminId, ADMIN_PHONE, "ADMIN");
+        insertCaretakerProfile(caretakerId, PHONE);
+        UUID caretakerRowId = testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", "PENDING", "VERIFIED", 4);
+        mockMvc.perform(post("/api/v1/admin/caretakers/{caretakerId}/kyc-decision", caretakerRowId)
+                        .header("Authorization", "Bearer " + testTokens.forUser(adminId, ADMIN_PHONE))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"decision": "REJECTED", "reason": "Face not visible on the call"}
+                                """))
+                .andExpect(status().isOk());
+
+        getAsCaretaker(ONBOARDING_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoVerificationStatus").value("REJECTED"))
+                .andExpect(jsonPath("$.rejectedReason").value("Face not visible on the call"));
     }
 
     @Test

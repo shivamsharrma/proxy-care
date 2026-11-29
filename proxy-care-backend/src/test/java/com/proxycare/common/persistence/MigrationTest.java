@@ -6,15 +6,25 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.proxycare.support.IntegrationTest;
 import java.util.List;
 import java.util.UUID;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationVersion;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 class MigrationTest extends IntegrationTest {
 
+    private static final int POSTGRES_PORT = 5432;
+    private static final MigrationVersion LAST_VERSION_BEFORE_THE_PHONE_BACKFILLS = MigrationVersion.fromVersion("14");
+
     @Autowired
     JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    PostgreSQLContainer postgreSQLContainer;
 
     @Test
     void appMigrationsAppliedSuccessfully() {
@@ -187,6 +197,100 @@ class MigrationTest extends IntegrationTest {
         assertThat(appliedCount).isEqualTo(1);
     }
 
+    @Test
+    void caretakerOnboardingMigrationsApplied() {
+        List<String> appliedVersions = jdbcTemplate.queryForList(
+                """
+                select version from flyway_schema_history
+                where success and version in ('12', '13', '14', '15', '16', '17', '18') order by installed_rank
+                """,
+                String.class);
+
+        assertThat(appliedVersions).containsExactly("12", "13", "14", "15", "16", "17", "18");
+    }
+
+    // V15 and V16 rewrite stored phone numbers on a shared database, so they run here against rows stored at V14,
+    // in a database of their own (the shared one is already past V14).
+    @Test
+    void thePhoneBackfillsKeepTheStoredNumbersAsE164() {
+        String databaseName = "backfill_" + UUID.randomUUID().toString().replace("-", "");
+        jdbcTemplate.execute("create database " + databaseName);
+        try {
+            DriverManagerDataSource dataSource = new DriverManagerDataSource(
+                    jdbcUrlOf(databaseName), postgreSQLContainer.getUsername(), postgreSQLContainer.getPassword());
+            migrate(dataSource, LAST_VERSION_BEFORE_THE_PHONE_BACKFILLS);
+            JdbcTemplate backfillJdbcTemplate = new JdbcTemplate(dataSource);
+            UUID profileId = UUID.randomUUID();
+            insertProfileAtVersion14(backfillJdbcTemplate, profileId, "+919988776655");
+            UUID appUserId = backfillJdbcTemplate.queryForObject(
+                    """
+                    insert into app_users (profile_id, full_name, sex, age, address, created_at, updated_at)
+                    values (?, 'Anita Sharma', 'FEMALE', 30, '12 MG Road, Pune', now(), now()) returning id
+                    """,
+                    UUID.class,
+                    profileId);
+            UUID patientWithMobileId = insertPatientAtVersion14(backfillJdbcTemplate, appUserId, "+91", "9876543210");
+            UUID patientWithoutMobileId = insertPatientAtVersion14(backfillJdbcTemplate, appUserId, null, null);
+            backfillJdbcTemplate.update(
+                    """
+                    insert into caretakers (profile_id, status, onboarding_status, video_verification_status, kyc_step,
+                                            created_at, updated_at)
+                    values (?, 'PENDING', 'IN_PROGRESS', 'PENDING', 2, now(), now())
+                    """,
+                    profileId);
+
+            migrate(dataSource, MigrationVersion.LATEST);
+
+            assertThat(mobileOf(backfillJdbcTemplate, patientWithMobileId)).isEqualTo("+919876543210");
+            assertThat(mobileOf(backfillJdbcTemplate, patientWithoutMobileId)).isNull();
+            assertThat(backfillJdbcTemplate.queryForObject(
+                            "select contact_number from caretakers where profile_id = ?", String.class, profileId))
+                    .isEqualTo("+919988776655");
+        } finally {
+            jdbcTemplate.execute("drop database if exists " + databaseName + " with (force)");
+        }
+    }
+
+    private String jdbcUrlOf(String databaseName) {
+        return "jdbc:postgresql://" + postgreSQLContainer.getHost() + ":"
+                + postgreSQLContainer.getMappedPort(POSTGRES_PORT) + "/" + databaseName;
+    }
+
+    private static void migrate(DriverManagerDataSource dataSource, MigrationVersion targetVersion) {
+        Flyway.configure()
+                .dataSource(dataSource)
+                .locations("classpath:db/migration", "classpath:db/testmigration")
+                .target(targetVersion)
+                .load()
+                .migrate();
+    }
+
+    private static void insertProfileAtVersion14(JdbcTemplate backfillJdbcTemplate, UUID profileId, String phone) {
+        backfillJdbcTemplate.update("insert into auth.users (id) values (?)", profileId);
+        backfillJdbcTemplate.update(
+                "insert into profiles (id, phone, roles) values (?, ?, '{CARETAKER}'::text[])", profileId, phone);
+    }
+
+    private static UUID insertPatientAtVersion14(
+            JdbcTemplate backfillJdbcTemplate, UUID appUserId, String mobileCountryCode, String mobileNumber) {
+        return backfillJdbcTemplate.queryForObject(
+                """
+                insert into patients (user_id, relation, full_name, age, sex, mobile_country_code, mobile_number,
+                                      address, mobility_category, created_at, updated_at)
+                values (?, 'FATHER', 'Ramesh Sharma', 68, 'MALE', ?, ?, '12 MG Road, Pune', 'WHEELCHAIR', now(), now())
+                returning id
+                """,
+                UUID.class,
+                appUserId,
+                mobileCountryCode,
+                mobileNumber);
+    }
+
+    private static String mobileOf(JdbcTemplate backfillJdbcTemplate, UUID patientId) {
+        return backfillJdbcTemplate.queryForObject(
+                "select mobile from patients where id = ?", String.class, patientId);
+    }
+
     // bank_verification_status is null until the payout account is first submitted.
     @Test
     void caretakersHaveTheBaseEntityAndStatusColumns() {
@@ -242,6 +346,7 @@ class MigrationTest extends IntegrationTest {
                 "razorpayx_fund_account_id text YES",
                 "razorpayx_validation_id text YES",
                 "vendor_requested_at timestamptz YES",
+                "vendor_request_started_at timestamptz YES",
                 "next_check_at timestamptz NO");
     }
 

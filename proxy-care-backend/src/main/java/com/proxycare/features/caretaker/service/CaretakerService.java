@@ -1,6 +1,5 @@
 package com.proxycare.features.caretaker.service;
 
-import com.proxycare.common.exception.FieldValidationException;
 import com.proxycare.common.security.identity.AuthenticatedUser;
 import com.proxycare.common.security.identity.ISecurityIdentityProvider;
 import com.proxycare.features.caretaker.dto.request.PhotoFileRequest;
@@ -17,6 +16,7 @@ import com.proxycare.features.caretaker.enums.*;
 import com.proxycare.features.caretaker.exception.CaretakerNotFoundException;
 import com.proxycare.features.caretaker.exception.EmailAlreadyInUseException;
 import com.proxycare.features.caretaker.exception.KycStepLockedException;
+import com.proxycare.features.caretaker.exception.PhotoPathNotOwnedException;
 import com.proxycare.features.caretaker.interfaces.ICaretakerService;
 import com.proxycare.features.caretaker.mapper.CaretakerMapper;
 import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
@@ -26,11 +26,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
-import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -42,15 +41,17 @@ public class CaretakerService implements ICaretakerService {
     private static final int PAYOUT_ACCOUNT_STEP_NUMBER = OnboardingStep.PAYOUT_ACCOUNT.getStepNumber();
     private static final String STORAGE_PATH_SEPARATOR = "/";
     private static final String PARENT_DIRECTORY = "..";
-    private static final String VKYC_SLOT_AT_FIELD = "vkycSlotAt";
-    private static final String VKYC_SLOT_IN_PAST_MESSAGE = "must be in the future";
+    private static final String BACKSLASH = "\\";
+    private static final String PERCENT = "%";
+    // NUL, newline, tab, DEL and the rest: never part of a real file name, and NUL can't be stored in text.
+    private static final Pattern CONTROL_CHARACTER = Pattern.compile("\\p{Cntrl}");
+    private static final int KEEP_EMPTY_SEGMENTS = -1;
 
     private final CaretakerRepository caretakerRepository;
     private final FileRepository fileRepository;
     private final BankVerificationRequestRepository bankVerificationRequestRepository;
     private final CaretakerMapper caretakerMapper;
     private final ISecurityIdentityProvider securityIdentityProvider;
-    private final Clock clock;
 
     private static CaretakerEntity buildOnboardingCaretakerEntity(AuthenticatedUser authenticatedUser) {
         CaretakerEntity caretakerEntity = new CaretakerEntity();
@@ -148,7 +149,9 @@ public class CaretakerService implements ICaretakerService {
             throw new KycStepLockedException();
         }
         PhotoFileRequest photoFileRequest = saveIdentityCheckRequest.photo();
-        requireFutureVkycSlot(saveIdentityCheckRequest.vkycSlotAt());
+        if (!isPlainPathInOwnFolder(photoFileRequest.storagePath(), caretakerEntity.getProfileId())) {
+            throw new PhotoPathNotOwnedException();
+        }
 
         FileEntity photoFileEntity = fileRepository
                 .findByOwnerIdAndKind(caretakerEntity.getProfileId(), FileKind.CARETAKER_PHOTO)
@@ -173,7 +176,6 @@ public class CaretakerService implements ICaretakerService {
         if (!submitted || !videoPending) {
             throw new KycStepLockedException();
         }
-        requireFutureVkycSlot(vkycBookingRequest.vkycSlotAt());
 
         caretakerEntity.setVkycSlotAt(vkycBookingRequest.vkycSlotAt());
 
@@ -207,9 +209,24 @@ public class CaretakerService implements ICaretakerService {
                 .orElse(null);
     }
 
-    private void requireFutureVkycSlot(ZonedDateTime vkycSlotAt) {
-        if (!vkycSlotAt.isAfter(ZonedDateTime.now(clock))) {
-            throw new FieldValidationException(VKYC_SLOT_AT_FIELD, VKYC_SLOT_IN_PAST_MESSAGE);
+    /**
+     * The app may upload only under {@code <its user id>/} in caretaker-photos (the bucket's policy), so a reported
+     * path is the caller's photo only if it is a plain path below that folder: no {@code ..} or empty segment, and
+     * no backslash or percent sign that storage or a client could read as another separator or an encoded one, and
+     * no control character.
+     */
+    private static boolean isPlainPathInOwnFolder(String storagePath, UUID profileId) {
+        String ownFolderPrefix = profileId + STORAGE_PATH_SEPARATOR;
+        if (!storagePath.startsWith(ownFolderPrefix) || containsCharacterStorageCouldMisread(storagePath)) {
+            return false;
         }
+        return Arrays.stream(storagePath.split(STORAGE_PATH_SEPARATOR, KEEP_EMPTY_SEGMENTS))
+                .noneMatch(pathSegment -> pathSegment.isEmpty() || pathSegment.equals(PARENT_DIRECTORY));
+    }
+
+    private static boolean containsCharacterStorageCouldMisread(String storagePath) {
+        return storagePath.contains(BACKSLASH)
+                || storagePath.contains(PERCENT)
+                || CONTROL_CHARACTER.matcher(storagePath).find();
     }
 }

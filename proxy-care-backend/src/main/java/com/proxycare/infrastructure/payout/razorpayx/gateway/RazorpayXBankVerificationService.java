@@ -1,6 +1,7 @@
 package com.proxycare.infrastructure.payout.razorpayx.gateway;
 
 import com.proxycare.common.exception.ErrorCode;
+import com.proxycare.infrastructure.payout.exception.BankVerificationRejectedException;
 import com.proxycare.infrastructure.payout.exception.WebhookSignatureInvalidException;
 import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;
 import com.proxycare.infrastructure.payout.model.BankVerification;
@@ -13,10 +14,12 @@ import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValid
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXWebhookEvent;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXWebhookPayloadEntry;
 import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXException;
+import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXRequestRejectedException;
 import com.proxycare.infrastructure.payout.razorpayx.mapper.RazorpayXMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -38,8 +41,11 @@ import tools.jackson.databind.json.JsonMapper;
 public class RazorpayXBankVerificationService implements IBankVerificationService {
 
     private static final int VALIDATIONS_PAGE_SIZE = 100;
-    // A bound on the reconciliation scan, so a vendor that ignores skip can't loop forever.
-    private static final int MAX_VALIDATION_PAGES = 100;
+    // A bound on the reconciliation scan, so a vendor that ignores skip can't loop forever, and so the scan fits in
+    // one claim on the attempt (maxAttemptDuration). An attempt beyond it is retried, never sent again.
+    private static final int MAX_VALIDATION_PAGES = 20;
+    // Contact, fund account, validation.
+    private static final int CALLS_PER_TEST_DEPOSIT = 3;
     private static final String VALIDATION_PAYLOAD_KEY = "fund_account.validation";
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
@@ -61,6 +67,14 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
 
     @Override
     public BankVerification requestVerification(BankVerificationCommand bankVerificationCommand) {
+        try {
+            return sendTestDeposit(bankVerificationCommand);
+        } catch (RazorpayXRequestRejectedException razorpayXRequestRejectedException) {
+            throw new BankVerificationRejectedException(razorpayXRequestRejectedException);
+        }
+    }
+
+    private BankVerification sendTestDeposit(BankVerificationCommand bankVerificationCommand) {
         RazorpayXContactResponse razorpayXContactResponse = razorpayXClient.createContact(
                 razorpayXMapper.toRazorpayXContactRequest(bankVerificationCommand.caretakerId()));
         RazorpayXFundAccountResponse razorpayXFundAccountResponse = razorpayXClient.createFundAccount(
@@ -98,6 +112,12 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
         }
         // Not knowing is not "not found": an empty answer here could send a second Rs 1.
         throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR);
+    }
+
+    @Override
+    public Duration maxAttemptDuration() {
+        Duration maxCallDuration = razorpayXProperties.connectTimeout().plus(razorpayXProperties.readTimeout());
+        return maxCallDuration.multipliedBy(MAX_VALIDATION_PAGES + CALLS_PER_TEST_DEPOSIT);
     }
 
     @Override

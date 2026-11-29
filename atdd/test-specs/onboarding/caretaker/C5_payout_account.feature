@@ -6,7 +6,7 @@ Feature: Caretaker payout account (Screen C5)
 
   # Source: proxy-care-api-context.md §5 "C5 Payout account"; PRD §2.1 Account & Payout Setup
   # Inputs: account holder name*, account number*, re-enter account number*, IFSC*
-  #         (auto-fills bank, branch, PIN). Action: Submit for review -> C6.
+  #         (auto-fills bank and branch). Action: Submit for review -> C6.
   # A Rs 1 test deposit confirms the account. States: IFSC invalid, numbers mismatch.
   # DECISION (2026-11-28): Submit for review sets the onboarding status to SUBMITTED at once and the
   #           ₹1 test deposit runs in the background. Its result (confirming, confirmed, failed,
@@ -24,7 +24,7 @@ Feature: Caretaker payout account (Screen C5)
     And I should see the field "Account number" marked as required
     And I should see the field "Re-enter account number" marked as required
     And I should see the field "IFSC" marked as required
-    And the "Bank", "Branch" and "PIN" fields should be read-only and empty
+    And the "Bank" and "Branch" fields should be read-only and empty
     And I should see a note that ₹1 will be sent to confirm the account
     And the "Submit for review" button should be disabled
 
@@ -42,7 +42,6 @@ Feature: Caretaker payout account (Screen C5)
     And I enter "HDFC0001234" in "IFSC"
     Then "Bank" should be filled with "HDFC Bank"
     And "Branch" should be filled with the branch for "HDFC0001234"
-    And "PIN" should be filled with the branch PIN code
     When I tap "Submit for review"
     Then my onboarding status should become "SUBMITTED"
     And I should see the "Under review" screen
@@ -65,7 +64,7 @@ Feature: Caretaker payout account (Screen C5)
     When I enter "<ifsc>" in "IFSC"
     And I move focus out of the "IFSC" input
     Then I should see the inline error "<error>" under "IFSC"
-    And the "Bank", "Branch" and "PIN" fields should stay empty
+    And the "Bank" and "Branch" fields should stay empty
     And the "Submit for review" button should be disabled
 
     Examples:

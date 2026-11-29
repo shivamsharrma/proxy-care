@@ -22,6 +22,7 @@ class AdminCaretakerControllerTest extends IntegrationTest {
 
     private static final String ADMIN_PHONE = "+919811111111";
     private static final String CARETAKER_PHONE = "+919988776655";
+    private static final String USER_PHONE = "+919822222222";
     private static final String KYC_DECISION_PATH = "/api/v1/admin/caretakers/{caretakerId}/kyc-decision";
 
     private final UUID adminId = UUID.randomUUID();
@@ -167,6 +168,22 @@ class AdminCaretakerControllerTest extends IntegrationTest {
 
         assertApiError(mockMvc.perform(post(KYC_DECISION_PATH, caretakerId)
                         .header("Authorization", "Bearer " + testTokens.forUser(caretakerProfileId, CARETAKER_PHONE))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"decision": "APPROVED"}
+                                """)), 403, "ACCESS_DENIED");
+
+        assertThat(testDb.caretakerOf(caretakerProfileId).videoVerificationStatus()).isEqualTo("PENDING");
+    }
+
+    @Test
+    void aUserOnlyAccountIsAccessDenied() throws Exception {
+        UUID caretakerId = insertSubmittedCaretaker("VERIFIED");
+        UUID userId = UUID.randomUUID();
+        testDb.insertProfile(userId, USER_PHONE, "USER");
+
+        assertApiError(mockMvc.perform(post(KYC_DECISION_PATH, caretakerId)
+                        .header("Authorization", "Bearer " + testTokens.forUser(userId, USER_PHONE))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"decision": "APPROVED"}

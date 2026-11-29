@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * PUT /api/v1/caretakers/me/basic-information (C2_basic_information.feature): a valid form is saved straight onto
@@ -132,6 +134,56 @@ class CaretakerControllerBasicInformationTest extends CaretakerControllerTestBas
         assertApiError(putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody("anita@example.com")
                         .replace(" Anita Sharma ", "Anita 2")), 400, "VALIDATION_FAILED")
                 .andExpect(jsonPath("$.fieldErrors.fullName").exists());
+    }
+
+    // Scenario Outline: Boundary ages are accepted
+    @ParameterizedTest
+    @ValueSource(ints = {18, 19, 70})
+    void boundaryAgesAreAccepted(int age) throws Exception {
+        insertOnboardingCaretakerAt(2);
+
+        putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody("anita@example.com")
+                        .replace("\"age\": 30", "\"age\": " + age))
+                .andExpect(status().isOk());
+
+        assertThat(caretakerRow().kycStep()).isEqualTo(3);
+    }
+
+    // Scenario Outline: Invalid email formats are rejected
+    @ParameterizedTest
+    @ValueSource(strings = {"anita", "anita@", "anita@example", "@example.com", "anita@@example.com",
+            "anita example@mail.com"})
+    void invalidEmailFormatsAreRejected(String email) throws Exception {
+        insertOnboardingCaretakerAt(2);
+
+        assertApiError(putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody(email)), 400, "VALIDATION_FAILED")
+                .andExpect(jsonPath("$.fieldErrors.email").value("must be a valid email address"));
+
+        assertThat(caretakerRow().kycStep()).isEqualTo(2);
+    }
+
+    // Scenario Outline: Valid email formats are accepted
+    @ParameterizedTest
+    @ValueSource(strings = {"anita.d@example.com", "anita+care@example.co.in", "ANITA_D@Example.org"})
+    void validEmailFormatsAreAccepted(String email) throws Exception {
+        insertOnboardingCaretakerAt(2);
+
+        putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody(email)).andExpect(status().isOk());
+
+        assertThat(caretakerRow().kycStep()).isEqualTo(3);
+    }
+
+    // Scenario Outline: Invalid full name values are rejected
+    @ParameterizedTest
+    @ValueSource(strings = {"A", "Anita123", "Anita#D"})
+    void invalidFullNameValuesAreRejected(String fullName) throws Exception {
+        insertOnboardingCaretakerAt(2);
+
+        assertApiError(putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody("anita@example.com")
+                        .replace(" Anita Sharma ", fullName)), 400, "VALIDATION_FAILED")
+                .andExpect(jsonPath("$.fieldErrors.fullName").exists());
+
+        assertThat(caretakerRow().kycStep()).isEqualTo(2);
     }
 
     @Test

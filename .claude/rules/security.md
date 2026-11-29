@@ -27,7 +27,9 @@
   codes, live location, OTPs, identity documents, bank details, tokens —
   never in logs, analytics, crash reports, error messages, event payloads
   (ids only), or URLs. Log chosen fields only; on the client use the
-  redacting logger.
+  redacting logger. An IFSC code alone is not PII (it names a public bank
+  branch), so `GET /api/v1/ifsc/{ifsc}` may carry it; account numbers and
+  holder names still are.
 - **Mobile:** no cleartext traffic except the documented local-debug
   exception; backups disabled; deep links validated before navigation.
 - **Dependencies:** no new package without checking maintenance, licence and

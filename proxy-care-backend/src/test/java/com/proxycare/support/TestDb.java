@@ -240,7 +240,7 @@ public class TestDb {
                 """
                 select id, status, failure_reason, account_holder_name, account_number_encrypted, account_last4,
                        ifsc, bank_name, bank_branch, razorpayx_contact_id, razorpayx_fund_account_id,
-                       razorpayx_validation_id, vendor_requested_at, next_check_at
+                       razorpayx_validation_id, vendor_requested_at, vendor_request_started_at, next_check_at
                 from bank_verification_requests where caretaker_id = ? order by created_at, id
                 """,
                 (resultSet, rowNumber) -> new BankVerificationRequestRow(
@@ -257,8 +257,37 @@ public class TestDb {
                         resultSet.getString("razorpayx_fund_account_id"),
                         resultSet.getString("razorpayx_validation_id"),
                         toZonedDateTime(resultSet.getObject("vendor_requested_at", OffsetDateTime.class)),
+                        toZonedDateTime(resultSet.getObject("vendor_request_started_at", OffsetDateTime.class)),
                         toZonedDateTime(resultSet.getObject("next_check_at", OffsetDateTime.class))),
                 caretakerId);
+    }
+
+    /** Marks an attempt as if an earlier job run had started asking the vendor and died before committing. */
+    public void markVendorRequestStarted(UUID bankVerificationRequestId, ZonedDateTime vendorRequestStartedAt) {
+        jdbcTemplate.update(
+                "update bank_verification_requests set vendor_request_started_at = ? where id = ?",
+                vendorRequestStartedAt.toOffsetDateTime(),
+                bankVerificationRequestId);
+    }
+
+    /**
+     * Inserts a PENDING attempt for a caretaker (caretakers.id) due at {@code nextCheckAt}, storing
+     * {@code accountNumberEncrypted} as given (e.g. a value no key decrypts). Returns its id.
+     */
+    public UUID insertPendingBankVerificationRequest(
+            UUID caretakerId, String accountNumberEncrypted, ZonedDateTime nextCheckAt) {
+        return jdbcTemplate.queryForObject(
+                """
+                insert into bank_verification_requests (caretaker_id, status, account_holder_name,
+                                                        account_number_encrypted, account_last4, ifsc, bank_name,
+                                                        bank_branch, next_check_at, created_at, updated_at, version)
+                values (?, 'PENDING', 'Anita Sharma', ?, '6789', 'HDFC0001234', 'HDFC Bank', 'Pune', ?, now(), now(), 0)
+                returning id
+                """,
+                UUID.class,
+                caretakerId,
+                accountNumberEncrypted,
+                nextCheckAt.toOffsetDateTime());
     }
 
     /** The storage path of the profile's caretaker photo file, or null when it has none. */
