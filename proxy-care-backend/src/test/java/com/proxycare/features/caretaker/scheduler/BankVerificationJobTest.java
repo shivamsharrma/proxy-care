@@ -5,17 +5,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.proxycare.common.exception.ErrorCode;
 import com.proxycare.features.caretaker.controller.CaretakerControllerTestBase;
+import com.proxycare.infrastructure.payout.model.BankVerification;
+import com.proxycare.infrastructure.payout.model.ValidationStatus;
 import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXBankAccountRequest;
 import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXContactRequest;
 import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXFundAccountRequest;
 import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXValidationRequest;
 import com.proxycare.support.BankVerificationRequestRow;
 import com.proxycare.support.FakeRazorpayXClient;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * BankVerificationJob, called directly (scheduling is off in tests). It sends the Rs 1 for each due PENDING attempt
@@ -28,6 +35,18 @@ class BankVerificationJobTest extends CaretakerControllerTestBase {
     private static final Duration POLL_INTERVAL = Duration.ofMinutes(10);
     // application-test.yml: proxycare.razorpayx.account-number
     private static final String BUSINESS_ACCOUNT_NUMBER = "0000000000000000";
+    // Not base64, so no key decrypts it: loading the attempt fails.
+    private static final String UNDECRYPTABLE_ACCOUNT_NUMBER = "not-a-ciphertext";
+
+    // A deposit a second, overlapping run reports for the same attempt.
+    private static final BankVerification SECOND_BANK_VERIFICATION = new BankVerification(
+            "cont_second", "fa_second", "fav_second", ValidationStatus.IN_PROGRESS, null, null, null);
+
+    @Autowired
+    private DataSource dataSource;
+
+    @Autowired
+    private BankVerificationAttemptStore bankVerificationAttemptStore;
 
     @Test
     void aNewAttemptSendsTheTestDepositTaggedWithItsId() throws Exception {
@@ -175,6 +194,7 @@ class BankVerificationJobTest extends CaretakerControllerTestBase {
     @Test
     void aDepositAlreadySentForTheAttemptIsFoundInsteadOfSentAgain() throws Exception {
         submitPayoutAccount();
+        testDb.markVendorRequestStarted(latestAttempt().id(), ZonedDateTime.now(mutableClock));
         String earlierValidationId = fakeRazorpayXClient.addValidationTaggedWith(latestAttempt().id());
 
         bankVerificationJob.processDueAttempts();
@@ -190,6 +210,7 @@ class BankVerificationJobTest extends CaretakerControllerTestBase {
     @Test
     void theEarlierDepositIsFoundBeyondTheFirstPage() throws Exception {
         submitPayoutAccount();
+        testDb.markVendorRequestStarted(latestAttempt().id(), ZonedDateTime.now(mutableClock));
         String earlierValidationId = fakeRazorpayXClient.addValidationTaggedWith(latestAttempt().id());
         fakeRazorpayXClient.addUntaggedValidations(150);
 
@@ -197,6 +218,132 @@ class BankVerificationJobTest extends CaretakerControllerTestBase {
 
         assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).isEmpty();
         assertThat(latestAttempt().razorpayxValidationId()).isEqualTo(earlierValidationId);
+    }
+
+    // A first send has nothing to look for: no earlier run started asking the vendor.
+    @Test
+    void aNewAttemptIsSentWithoutLookingForAnEarlierDeposit() throws Exception {
+        submitPayoutAccount();
+
+        bankVerificationJob.processDueAttempts();
+
+        assertThat(fakeRazorpayXClient.listValidationsCalls()).isZero();
+        assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).hasSize(1);
+    }
+
+    // The marker is committed before the vendor is called, so a send that failed midway is looked up next time.
+    @Test
+    void aSendThatMayHaveReachedTheVendorIsLookedUpBeforeSendingAgain() throws Exception {
+        submitPayoutAccount();
+        fakeRazorpayXClient.failWith(ErrorCode.EXTERNAL_SERVICE_UNAVAILABLE);
+
+        bankVerificationJob.processDueAttempts();
+
+        assertThat(latestAttempt().vendorRequestStartedAt()).isEqualTo(ZonedDateTime.now(mutableClock));
+        fakeRazorpayXClient.failWith(null);
+        mutableClock.advance(POLL_INTERVAL);
+        bankVerificationJob.processDueAttempts();
+
+        assertThat(fakeRazorpayXClient.listValidationsCalls()).isEqualTo(1);
+        assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).hasSize(1);
+        assertThat(latestAttempt().razorpayxValidationId()).isNotNull();
+    }
+
+    // C6 Bank check failed: a request RazorpayX refuses (4xx) never succeeds on retry, so the caretaker can resubmit.
+    @Test
+    void aRequestTheVendorRejectsFailsTheAttemptAsDepositFailed() throws Exception {
+        submitPayoutAccount();
+        fakeRazorpayXClient.rejectRequests();
+
+        bankVerificationJob.processDueAttempts();
+
+        BankVerificationRequestRow bankVerificationRequestRow = latestAttempt();
+        assertThat(bankVerificationRequestRow.status()).isEqualTo("FAILED");
+        assertThat(bankVerificationRequestRow.failureReason()).isEqualTo("DEPOSIT_FAILED");
+        assertThat(caretakerRow().bankVerificationStatus()).isEqualTo("FAILED");
+        putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andExpect(status().isOk());
+    }
+
+    @Test
+    void anAttemptThatCannotBeProcessedDoesNotHoldUpTheOthers() throws Exception {
+        insertOnboardingCaretakerAt(4);
+        UUID unreadableAttemptId = testDb.insertPendingBankVerificationRequest(
+                caretakerRow().id(), UNDECRYPTABLE_ACCOUNT_NUMBER, ZonedDateTime.now(mutableClock).minusMinutes(1));
+        UUID otherCaretakerId = submitPayoutAccountAsAnotherCaretaker();
+
+        bankVerificationJob.processDueAttempts();
+
+        assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).singleElement()
+                .satisfies(razorpayXValidationRequest -> assertThat(razorpayXValidationRequest.notes()).containsEntry(
+                        "bank_verification_request_id", latestAttemptOf(otherCaretakerId).id().toString()));
+        BankVerificationRequestRow unreadableAttempt = latestAttempt();
+        assertThat(unreadableAttempt.id()).isEqualTo(unreadableAttemptId);
+        assertThat(unreadableAttempt.status()).isEqualTo("PENDING");
+        assertThat(unreadableAttempt.nextCheckAt()).isEqualTo(ZonedDateTime.now(mutableClock).plus(POLL_INTERVAL));
+    }
+
+    // Several app instances run the job: an attempt another instance holds is left to it.
+    @Test
+    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void aDueAttemptLockedByAnotherInstanceIsSkipped() throws Exception {
+        submitPayoutAccount();
+        UUID otherCaretakerId = submitPayoutAccountAsAnotherCaretaker();
+        UUID lockedAttemptId = latestAttempt().id();
+
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement preparedStatement = connection.prepareStatement(
+                    "select id from bank_verification_requests where id = ? for update")) {
+                preparedStatement.setObject(1, lockedAttemptId);
+                preparedStatement.executeQuery().close();
+            }
+
+            bankVerificationJob.processDueAttempts();
+
+            connection.rollback();
+        }
+
+        assertThat(latestAttempt().vendorRequestedAt()).isNull();
+        assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).singleElement()
+                .satisfies(razorpayXValidationRequest -> assertThat(razorpayXValidationRequest.notes()).containsEntry(
+                        "bank_verification_request_id", latestAttemptOf(otherCaretakerId).id().toString()));
+        bankVerificationJob.processDueAttempts();
+        assertThat(latestAttempt().vendorRequestedAt()).isNotNull();
+    }
+
+    // A run whose claim ran out while its vendor calls were in flight must not replace the deposit already recorded.
+    @Test
+    void aSecondRecordedDepositNeverReplacesTheFirst() throws Exception {
+        submitPayoutAccount();
+        bankVerificationJob.processDueAttempts();
+        BankVerificationRequestRow firstRecordedAttempt = latestAttempt();
+        mutableClock.advance(POLL_INTERVAL);
+
+        bankVerificationAttemptStore.recordRequestedVerification(firstRecordedAttempt.id(), SECOND_BANK_VERIFICATION);
+
+        BankVerificationRequestRow bankVerificationRequestRow = latestAttempt();
+        assertThat(bankVerificationRequestRow.razorpayxValidationId())
+                .isEqualTo(firstRecordedAttempt.razorpayxValidationId());
+        assertThat(bankVerificationRequestRow.razorpayxContactId()).isEqualTo(firstRecordedAttempt.razorpayxContactId());
+        assertThat(bankVerificationRequestRow.razorpayxFundAccountId())
+                .isEqualTo(firstRecordedAttempt.razorpayxFundAccountId());
+        assertThat(bankVerificationRequestRow.vendorRequestedAt()).isEqualTo(firstRecordedAttempt.vendorRequestedAt());
+        assertThat(bankVerificationRequestRow.nextCheckAt()).isEqualTo(firstRecordedAttempt.nextCheckAt());
+    }
+
+    @Test
+    void aDepositRecordedAfterTheAttemptWasDecidedIsIgnored() throws Exception {
+        submitPayoutAccount();
+        fakeRazorpayXClient.rejectRequests();
+        bankVerificationJob.processDueAttempts();
+        UUID decidedAttemptId = latestAttempt().id();
+
+        bankVerificationAttemptStore.recordRequestedVerification(decidedAttemptId, SECOND_BANK_VERIFICATION);
+
+        BankVerificationRequestRow bankVerificationRequestRow = latestAttempt();
+        assertThat(bankVerificationRequestRow.status()).isEqualTo("FAILED");
+        assertThat(bankVerificationRequestRow.razorpayxValidationId()).isNull();
+        assertThat(bankVerificationRequestRow.vendorRequestedAt()).isNull();
     }
 
     @Test
@@ -265,5 +412,18 @@ class BankVerificationJobTest extends CaretakerControllerTestBase {
 
     private BankVerificationRequestRow latestAttempt() {
         return testDb.bankVerificationRequestsOf(caretakerRow().id()).getLast();
+    }
+
+    private BankVerificationRequestRow latestAttemptOf(UUID profileId) {
+        return testDb.bankVerificationRequestsOf(testDb.caretakerOf(profileId).id()).getLast();
+    }
+
+    /** Another caretaker's attempt, due now. Returns that caretaker's profile id. */
+    private UUID submitPayoutAccountAsAnotherCaretaker() throws Exception {
+        UUID otherCaretakerId = UUID.randomUUID();
+        insertCaretakerProfile(otherCaretakerId, OTHER_PHONE);
+        testDb.insertOnboardingCaretaker(otherCaretakerId, 4);
+        putAs(otherCaretakerId, OTHER_PHONE, PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andExpect(status().isOk());
+        return otherCaretakerId;
     }
 }

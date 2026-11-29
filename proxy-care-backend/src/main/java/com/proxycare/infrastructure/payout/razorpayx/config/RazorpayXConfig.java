@@ -3,13 +3,17 @@ package com.proxycare.infrastructure.payout.razorpayx.config;
 import com.proxycare.common.exception.ErrorCode;
 import com.proxycare.infrastructure.payout.NameMatchPolicy;
 import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXException;
+import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXRequestRejectedException;
 import com.proxycare.infrastructure.payout.razorpayx.gateway.RazorpayXClient;
 import java.net.http.HttpClient;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -50,8 +54,19 @@ public class RazorpayXConfig {
             return response;
         } catch (ResourceAccessException exception) {
             throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_UNAVAILABLE, exception);
+        } catch (HttpClientErrorException httpClientErrorException) {
+            if (isRetryableClientError(httpClientErrorException.getStatusCode())) {
+                throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR, httpClientErrorException);
+            }
+            throw new RazorpayXRequestRejectedException(httpClientErrorException);
         } catch (RestClientException exception) {
             throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR, exception);
         }
+    }
+
+    // Rate limiting and request timeouts are 4xx too, but a later try can succeed.
+    private static boolean isRetryableClientError(HttpStatusCode httpStatusCode) {
+        return httpStatusCode.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS)
+                || httpStatusCode.isSameCodeAs(HttpStatus.REQUEST_TIMEOUT);
     }
 }

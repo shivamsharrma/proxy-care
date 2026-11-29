@@ -2,6 +2,7 @@ package com.proxycare.infrastructure.payout.gateway;
 
 import com.proxycare.infrastructure.payout.model.BankVerification;
 import com.proxycare.infrastructure.payout.model.BankVerificationCommand;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,11 +16,19 @@ public interface IBankVerificationService {
     /**
      * Sends the test deposit for the attempt in the command, tagged with its {@code verificationRequestId}. Sends
      * money: call {@link #findVerificationByRequestId} first whenever an earlier call may have reached the vendor.
+     * BankVerificationRejectedException when the verifier refuses the request itself (nothing was sent, and sending
+     * it again won't help, so the attempt has failed); any other SystemException is worth retrying.
      */
     BankVerification requestVerification(BankVerificationCommand bankVerificationCommand);
 
     /** The deposit already sent for this attempt, if any; how a retry avoids sending a second Rs 1. */
     Optional<BankVerification> findVerificationByRequestId(UUID verificationRequestId);
+
+    /**
+     * The longest one attempt's vendor calls can take before every call has answered or timed out: looking up an
+     * earlier deposit, then sending the test deposit. A claim on an attempt must outlast it.
+     */
+    Duration maxAttemptDuration();
 
     /** The current state of a deposit sent earlier. */
     BankVerification fetchVerification(String validationId);

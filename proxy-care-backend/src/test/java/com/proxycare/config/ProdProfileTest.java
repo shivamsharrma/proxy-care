@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.proxycare.ProxyCareApplication;
 import com.proxycare.support.IntegrationTest;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -76,6 +78,31 @@ class ProdProfileTest extends IntegrationTest {
     }
 
     @Test
+    void startupFailsWithABankAccountEncryptionKeyOfTheWrongLength() {
+        // Clearly fake: base64 of "only-16-bytes-ok", a 16-byte key.
+        String wrongLengthKey = "b25seS0xNi1ieXRlcy1vaw==";
+
+        assertThatThrownBy(() -> start(List.of(SUPABASE_URL, "--BANK_ACCOUNT_ENCRYPTION_KEY=" + wrongLengthKey),
+                        BANK_ACCOUNT_ENCRYPTION_KEY).close())
+                .hasStackTraceContaining("must be the base64 of a 32-byte key")
+                .satisfies(throwable -> assertThat(stackTraceOf(throwable)).doesNotContain(wrongLengthKey));
+    }
+
+    @Test
+    void startupFailsWithoutTheRazorpayKeyId() {
+        assertThatThrownBy(() -> startWithout("--RAZORPAY_KEY_ID=rzp_test_fake").close())
+                .hasStackTraceContaining("proxycare.razorpayx")
+                .hasStackTraceContaining("keyId");
+    }
+
+    @Test
+    void startupFailsWithoutTheRazorpayKeySecret() {
+        assertThatThrownBy(() -> startWithout("--RAZORPAY_KEY_SECRET=test-key-secret").close())
+                .hasStackTraceContaining("proxycare.razorpayx")
+                .hasStackTraceContaining("keySecret");
+    }
+
+    @Test
     void startupFailsWithoutTheRazorpayXAccountNumber() {
         assertThatThrownBy(() -> startWithout("--RAZORPAYX_ACCOUNT_NUMBER=0000000000000000").close())
                 .hasStackTraceContaining("proxycare.razorpayx")
@@ -93,6 +120,13 @@ class ProdProfileTest extends IntegrationTest {
     void startupFailsWithoutTheNameMatchThreshold() {
         assertThatThrownBy(() -> startWithout("--RAZORPAYX_NAME_MATCH_THRESHOLD=70").close())
                 .hasStackTraceContaining("RAZORPAYX_NAME_MATCH_THRESHOLD");
+    }
+
+    // A claim reserves an attempt for one poll interval; a shorter one could let a second run send another Rs 1.
+    @Test
+    void startupFailsWithAPollIntervalShorterThanOneAttemptsVendorCalls() {
+        assertThatThrownBy(() -> start(List.of(SUPABASE_URL, "--proxycare.bank-verification.poll-interval=1m")).close())
+                .hasStackTraceContaining("proxycare.bank-verification.poll-interval");
     }
 
     /** Starts with the Supabase URL and every required setting except {@code missingSetting}. */
@@ -121,6 +155,12 @@ class ProdProfileTest extends IntegrationTest {
                 // Component scanning would otherwise pick up @TestConfiguration classes from the test classpath.
                 .initializers(ctx -> ctx.getBeanFactory().registerSingleton("excludeTestConfig", new ExcludeTestConfig()))
                 .run(args.toArray(String[]::new));
+    }
+
+    private static String stackTraceOf(Throwable throwable) {
+        StringWriter stringWriter = new StringWriter();
+        throwable.printStackTrace(new PrintWriter(stringWriter));
+        return stringWriter.toString();
     }
 
     private static int get(ConfigurableApplicationContext app, String path) throws Exception {

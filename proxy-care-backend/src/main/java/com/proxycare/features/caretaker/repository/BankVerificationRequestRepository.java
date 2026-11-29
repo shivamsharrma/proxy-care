@@ -5,6 +5,7 @@ import java.time.ZonedDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,15 +16,20 @@ public interface BankVerificationRequestRepository extends JpaRepository<BankVer
     Optional<BankVerificationRequestEntity> findByRazorpayxValidationId(String razorpayxValidationId);
 
     /**
-     * Locks the most overdue attempt in {@code status} for the rest of the transaction. SKIP LOCKED leaves rows
-     * another job instance holds, so two instances never work on the same attempt.
+     * Locks the most overdue attempt in {@code status} for the rest of the transaction and returns its id. SKIP
+     * LOCKED leaves rows another job instance holds, so two instances never claim the same attempt. Only the id is
+     * read, so a row that can't be loaded (e.g. undecryptable) can still be claimed and pushed back.
      */
     @Query(value = """
-            select * from bank_verification_requests
+            select id from bank_verification_requests
             where status = :status and next_check_at <= :now
             order by next_check_at
             limit 1
             for update skip locked
             """, nativeQuery = true)
-    Optional<BankVerificationRequestEntity> lockNextDue(@Param("status") String status, @Param("now") ZonedDateTime now);
+    Optional<UUID> lockNextDueId(@Param("status") String status, @Param("now") ZonedDateTime now);
+
+    @Modifying
+    @Query("update BankVerificationRequestEntity b set b.nextCheckAt = :nextCheckAt where b.id = :id")
+    void updateNextCheckAt(@Param("id") UUID id, @Param("nextCheckAt") ZonedDateTime nextCheckAt);
 }

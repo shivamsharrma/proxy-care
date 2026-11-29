@@ -10,6 +10,7 @@ import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValid
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValidationResponse;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValidationResults;
 import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXException;
+import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXRequestRejectedException;
 import com.proxycare.infrastructure.payout.razorpayx.gateway.RazorpayXClient;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,7 +23,8 @@ import java.util.UUID;
 /**
  * RazorpayX in tests, in memory: it keeps what was sent and the validations it holds, newest first like the list
  * endpoint. A new validation starts as {@code created}; a test then completes or fails it. {@link #failWith} makes
- * every call throw like an unreachable or failing vendor.
+ * every call throw like an unreachable or failing vendor; {@link #rejectRequests} makes the create calls throw what
+ * RazorpayXConfig throws for a 4xx answer.
  */
 public class FakeRazorpayXClient implements RazorpayXClient {
 
@@ -39,11 +41,14 @@ public class FakeRazorpayXClient implements RazorpayXClient {
     private final Map<String, String> contactIdsByFundAccountId = new HashMap<>();
     private final Map<String, RazorpayXValidationResponse> razorpayXValidationResponses = new LinkedHashMap<>();
     private ErrorCode failureErrorCode;
+    private boolean rejectingRequests;
+    private int listValidationsCalls;
     private int sequence;
 
     @Override
     public synchronized RazorpayXContactResponse createContact(RazorpayXContactRequest razorpayXContactRequest) {
         throwIfFailing();
+        throwIfRejecting();
         razorpayXContactRequests.add(razorpayXContactRequest);
         return new RazorpayXContactResponse("cont_" + razorpayXContactRequest.referenceId());
     }
@@ -52,6 +57,7 @@ public class FakeRazorpayXClient implements RazorpayXClient {
     public synchronized RazorpayXFundAccountResponse createFundAccount(
             RazorpayXFundAccountRequest razorpayXFundAccountRequest) {
         throwIfFailing();
+        throwIfRejecting();
         razorpayXFundAccountRequests.add(razorpayXFundAccountRequest);
         String fundAccountId = "fa_" + nextSequence();
         contactIdsByFundAccountId.put(fundAccountId, razorpayXFundAccountRequest.contactId());
@@ -62,6 +68,7 @@ public class FakeRazorpayXClient implements RazorpayXClient {
     public synchronized RazorpayXValidationResponse createValidation(
             RazorpayXValidationRequest razorpayXValidationRequest) {
         throwIfFailing();
+        throwIfRejecting();
         razorpayXValidationRequests.add(razorpayXValidationRequest);
         String fundAccountId = razorpayXValidationRequest.fundAccount().id();
         RazorpayXValidationResponse razorpayXValidationResponse = new RazorpayXValidationResponse(
@@ -88,6 +95,7 @@ public class FakeRazorpayXClient implements RazorpayXClient {
     public synchronized Optional<RazorpayXValidationCollectionResponse> listValidations(
             String accountNumber, int count, int skip) {
         throwIfFailing();
+        listValidationsCalls++;
         List<RazorpayXValidationResponse> newestFirst = new ArrayList<>(razorpayXValidationResponses.values()).reversed();
         List<RazorpayXValidationResponse> page = newestFirst.stream().skip(skip).limit(count).toList();
         return Optional.of(new RazorpayXValidationCollectionResponse(page));
@@ -128,6 +136,15 @@ public class FakeRazorpayXClient implements RazorpayXClient {
         failureErrorCode = errorCode;
     }
 
+    public synchronized void rejectRequests() {
+        rejectingRequests = true;
+    }
+
+    /** How often the validations were listed, i.e. looked through for a deposit an earlier run sent. */
+    public synchronized int listValidationsCalls() {
+        return listValidationsCalls;
+    }
+
     public synchronized List<RazorpayXContactRequest> razorpayXContactRequests() {
         return List.copyOf(razorpayXContactRequests);
     }
@@ -147,6 +164,8 @@ public class FakeRazorpayXClient implements RazorpayXClient {
         contactIdsByFundAccountId.clear();
         razorpayXValidationResponses.clear();
         failureErrorCode = null;
+        rejectingRequests = false;
+        listValidationsCalls = 0;
         sequence = 0;
     }
 
@@ -163,6 +182,12 @@ public class FakeRazorpayXClient implements RazorpayXClient {
     private int nextSequence() {
         sequence++;
         return sequence;
+    }
+
+    private void throwIfRejecting() {
+        if (rejectingRequests) {
+            throw new RazorpayXRequestRejectedException(null);
+        }
     }
 
     private void throwIfFailing() {

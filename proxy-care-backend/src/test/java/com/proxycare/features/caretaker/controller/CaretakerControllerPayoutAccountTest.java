@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import com.proxycare.common.exception.ErrorCode;
 import com.proxycare.support.BankVerificationRequestRow;
 import com.proxycare.support.CaretakerRow;
@@ -15,10 +16,17 @@ import com.proxycare.support.FakeIfscDirectory;
 import com.proxycare.support.FakeRazorpayXClient;
 import java.time.Duration;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * PUT and GET /api/v1/caretakers/me/payout-account (C5: payout account). A submit stores a new PENDING attempt with
@@ -97,6 +105,60 @@ class CaretakerControllerPayoutAccountTest extends CaretakerControllerTestBase {
         assertApiError(putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody()), 409, "KYC_STEP_LOCKED");
 
         assertThat(attempts()).hasSize(1);
+    }
+
+    // C5 Scenario: Submitting twice sends a single test deposit — two taps at the same moment.
+    @Test
+    void twoSubmitsAtOnceStoreOneAttempt() throws Exception {
+        insertOnboardingCaretakerAt(4);
+        CountDownLatch startLatch = new CountDownLatch(1);
+        ExecutorService executorService = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<MvcResult>> mvcResultFutures = new ArrayList<>();
+            for (int index = 0; index < 2; index++) {
+                mvcResultFutures.add(executorService.submit(() -> {
+                    startLatch.await();
+                    return putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andReturn();
+                }));
+            }
+            startLatch.countDown();
+            List<MvcResult> mvcResults = new ArrayList<>();
+            for (Future<MvcResult> mvcResultFuture : mvcResultFutures) {
+                mvcResults.add(mvcResultFuture.get(30, TimeUnit.SECONDS));
+            }
+
+            assertThat(mvcResults).extracting(mvcResult -> mvcResult.getResponse().getStatus())
+                    .containsExactlyInAnyOrder(200, 409);
+            MvcResult conflictMvcResult = mvcResults.stream()
+                    .filter(mvcResult -> mvcResult.getResponse().getStatus() == 409)
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(JsonPath.<String>read(conflictMvcResult.getResponse().getContentAsString(), "$.code"))
+                    .isIn("KYC_STEP_LOCKED", "CONCURRENT_MODIFICATION");
+        } finally {
+            executorService.shutdownNow();
+        }
+
+        assertThat(attempts()).hasSize(1);
+        assertThat(caretakerRow().onboardingStatus()).isEqualTo("SUBMITTED");
+    }
+
+    @Test
+    void neverSubmitsForSomeoneElse() throws Exception {
+        UUID otherCaretakerId = UUID.randomUUID();
+        insertCaretakerProfile(otherCaretakerId, OTHER_PHONE);
+        testDb.insertOnboardingCaretaker(otherCaretakerId, 4);
+        putAs(otherCaretakerId, OTHER_PHONE, PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andExpect(status().isOk());
+        UUID otherCaretakerRowId = testDb.caretakerOf(otherCaretakerId).id();
+        List<BankVerificationRequestRow> otherAttemptsBefore = testDb.bankVerificationRequestsOf(otherCaretakerRowId);
+        insertOnboardingCaretakerAt(4);
+
+        putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody("123456789012", FakeIfscDirectory.KNOWN_IFSC))
+                .andExpect(status().isOk());
+
+        assertThat(testDb.bankVerificationRequestsOf(otherCaretakerRowId)).isEqualTo(otherAttemptsBefore);
+        assertThat(attempts()).singleElement()
+                .extracting(BankVerificationRequestRow::accountLast4).isEqualTo("9012");
     }
 
     @Test
@@ -270,6 +332,14 @@ class CaretakerControllerPayoutAccountTest extends CaretakerControllerTestBase {
         insertCaretakerProfile(caretakerId, PHONE);
 
         assertApiError(getAsCaretaker(PAYOUT_ACCOUNT_PATH), 404, "CARETAKER_NOT_FOUND");
+    }
+
+    @Test
+    void getByAUserOnlyAccountIsAccessDenied() throws Exception {
+        testDb.insertProfile(caretakerId, PHONE, "USER");
+        testDb.insertOnboardingCaretaker(caretakerId, 4);
+
+        assertApiError(getAsCaretaker(PAYOUT_ACCOUNT_PATH), 403, "ACCESS_DENIED");
     }
 
     @Test

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.proxycare.common.exception.ErrorCode;
+import com.proxycare.infrastructure.payout.exception.BankVerificationRejectedException;
 import com.proxycare.infrastructure.payout.exception.WebhookSignatureInvalidException;
 import com.proxycare.infrastructure.payout.model.AccountStatus;
 import com.proxycare.infrastructure.payout.model.BankVerification;
@@ -83,6 +84,18 @@ class RazorpayXBankVerificationServiceTest {
         assertThat(razorpayXException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
     }
 
+    @Test
+    void aRequestRazorpayXRefusesIsARejectedBankVerification() {
+        fakeRazorpayXClient.rejectRequests();
+
+        BankVerificationRejectedException bankVerificationRejectedException = assertThrows(
+                BankVerificationRejectedException.class,
+                () -> razorpayXBankVerificationService.requestVerification(BANK_VERIFICATION_COMMAND));
+
+        assertThat(bankVerificationRejectedException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
+        assertThat(fakeRazorpayXClient.razorpayXValidationRequests()).isEmpty();
+    }
+
     // ---- findVerificationByRequestId ----
 
     @Test
@@ -148,6 +161,14 @@ class RazorpayXBankVerificationServiceTest {
     }
 
     // ---- fetchVerification ----
+
+    // ---- maxAttemptDuration ----
+
+    // Every call may wait the connect and the read timeout: 20 list pages for the lookup, then 3 calls to send.
+    @Test
+    void anAttemptTakesAtMostTheLookupAndTheSendAtTheirTimeouts() {
+        assertThat(razorpayXBankVerificationService.maxAttemptDuration()).isEqualTo(Duration.ofSeconds(2 * 23));
+    }
 
     @Test
     void fetchVerificationReturnsTheCurrentState() {

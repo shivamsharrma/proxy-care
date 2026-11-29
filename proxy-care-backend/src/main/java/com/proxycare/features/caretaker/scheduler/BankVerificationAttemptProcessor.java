@@ -1,50 +1,41 @@
 package com.proxycare.features.caretaker.scheduler;
 
 import com.proxycare.common.exception.SystemException;
-import com.proxycare.features.caretaker.config.BankVerificationJobProperties;
 import com.proxycare.features.caretaker.entity.BankVerificationRequestEntity;
-import com.proxycare.features.caretaker.enums.BankVerificationStatus;
-import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
-import com.proxycare.features.caretaker.service.BankVerificationOutcomeRecorder;
+import com.proxycare.infrastructure.payout.exception.BankVerificationRejectedException;
 import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;
 import com.proxycare.infrastructure.payout.model.BankVerification;
 import com.proxycare.infrastructure.payout.model.BankVerificationCommand;
-import java.time.Clock;
-import java.time.ZonedDateTime;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Moves one due PENDING penny-drop attempt forward, in its own transaction, for BankVerificationJob. The attempt's
- * row stays locked (FOR UPDATE SKIP LOCKED) through the vendor calls, so no other job instance touches it.
+ * Moves one claimed penny-drop attempt forward for BankVerificationJob: sends the Rs 1 once, or checks one already
+ * sent. The vendor is called outside any transaction; BankVerificationAttemptStore commits the steps around it.
  * <p>
- * Never two deposits for one attempt: before sending, it always looks for a deposit already tagged with the
- * attempt's id, because a run that sent one may have died before committing {@code vendor_requested_at}.
+ * Never two deposits for one attempt: {@code vendor_request_started_at} is committed before the first send. Only
+ * when it is already set (a run that may have sent a deposit died before committing {@code vendor_requested_at}) is
+ * the deposit looked up at the vendor before sending.
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class BankVerificationAttemptProcessor {
 
-    private final BankVerificationRequestRepository bankVerificationRequestRepository;
+    private final BankVerificationAttemptStore bankVerificationAttemptStore;
     private final IBankVerificationService bankVerificationService;
-    private final BankVerificationOutcomeRecorder bankVerificationOutcomeRecorder;
-    private final BankVerificationJobProperties bankVerificationJobProperties;
-    private final Clock clock;
 
-    /** Handles the most overdue attempt; false when none is due. */
-    @Transactional
-    public boolean processNextDueAttempt() {
-        Optional<BankVerificationRequestEntity> dueBankVerificationRequestEntity = bankVerificationRequestRepository
-                .lockNextDue(BankVerificationStatus.PENDING.name(), ZonedDateTime.now(clock));
-        if (dueBankVerificationRequestEntity.isEmpty()) {
-            return false;
+    public void processAttempt(UUID bankVerificationRequestId) {
+        Optional<BankVerificationRequestEntity> pendingBankVerificationRequestEntity =
+                bankVerificationAttemptStore.findPendingAttempt(bankVerificationRequestId);
+        if (pendingBankVerificationRequestEntity.isEmpty()) {
+            return;
         }
 
-        BankVerificationRequestEntity bankVerificationRequestEntity = dueBankVerificationRequestEntity.get();
+        BankVerificationRequestEntity bankVerificationRequestEntity = pendingBankVerificationRequestEntity.get();
         try {
             if (bankVerificationRequestEntity.getVendorRequestedAt() == null) {
                 requestVerificationOnce(bankVerificationRequestEntity);
@@ -52,37 +43,39 @@ public class BankVerificationAttemptProcessor {
                 checkVerification(bankVerificationRequestEntity);
             }
         } catch (SystemException systemException) {
-            // Ids and the code only: the vendor's exception text may hold request details.
+            // Ids and the code only: the vendor's exception text may hold request details. The claim already moved
+            // the attempt's next check, which is the retry.
             log.warn("Bank verification vendor call failed bankVerificationRequestId={} code={}",
-                    bankVerificationRequestEntity.getId(), systemException.getErrorCode());
-            bankVerificationRequestEntity.setNextCheckAt(ZonedDateTime.now(clock).plus(bankVerificationJobProperties.pollInterval()));
+                    bankVerificationRequestId, systemException.getErrorCode());
         }
-        bankVerificationRequestRepository.save(bankVerificationRequestEntity);
-        return true;
     }
 
     private void requestVerificationOnce(BankVerificationRequestEntity bankVerificationRequestEntity) {
-        BankVerification bankVerification = bankVerificationService
-                .findVerificationByRequestId(bankVerificationRequestEntity.getId())
-                .orElseGet(() -> bankVerificationService.requestVerification(
-                        buildBankVerificationCommand(bankVerificationRequestEntity)));
+        UUID bankVerificationRequestId = bankVerificationRequestEntity.getId();
+        boolean depositMayAlreadyBeSent = bankVerificationRequestEntity.getVendorRequestStartedAt() != null;
+        if (!depositMayAlreadyBeSent) {
+            bankVerificationAttemptStore.markVendorRequestStarted(bankVerificationRequestId);
+        }
 
-        ZonedDateTime now = ZonedDateTime.now(clock);
-        bankVerificationRequestEntity.setRazorpayxContactId(bankVerification.contactId());
-        bankVerificationRequestEntity.setRazorpayxFundAccountId(bankVerification.fundAccountId());
-        bankVerificationRequestEntity.setRazorpayxValidationId(bankVerification.validationId());
-        bankVerificationRequestEntity.setVendorRequestedAt(now);
-        bankVerificationRequestEntity.setNextCheckAt(now.plus(bankVerificationJobProperties.firstCheckDelay()));
-        bankVerificationOutcomeRecorder.recordOutcome(bankVerificationRequestEntity, bankVerification);
-        log.info("Bank verification requested bankVerificationRequestId={}", bankVerificationRequestEntity.getId());
+        Optional<BankVerification> earlierBankVerification = depositMayAlreadyBeSent
+                ? bankVerificationService.findVerificationByRequestId(bankVerificationRequestId)
+                : Optional.empty();
+        try {
+            BankVerification bankVerification = earlierBankVerification.orElseGet(() ->
+                    bankVerificationService.requestVerification(
+                            buildBankVerificationCommand(bankVerificationRequestEntity)));
+            bankVerificationAttemptStore.recordRequestedVerification(bankVerificationRequestId, bankVerification);
+            log.info("Bank verification requested bankVerificationRequestId={}", bankVerificationRequestId);
+        } catch (BankVerificationRejectedException bankVerificationRejectedException) {
+            bankVerificationAttemptStore.recordRejectedRequest(bankVerificationRequestId);
+            log.info("Bank verification request rejected bankVerificationRequestId={}", bankVerificationRequestId);
+        }
     }
 
     private void checkVerification(BankVerificationRequestEntity bankVerificationRequestEntity) {
         BankVerification bankVerification =
                 bankVerificationService.fetchVerification(bankVerificationRequestEntity.getRazorpayxValidationId());
-
-        bankVerificationRequestEntity.setNextCheckAt(ZonedDateTime.now(clock).plus(bankVerificationJobProperties.pollInterval()));
-        bankVerificationOutcomeRecorder.recordOutcome(bankVerificationRequestEntity, bankVerification);
+        bankVerificationAttemptStore.recordCheckedVerification(bankVerificationRequestEntity.getId(), bankVerification);
     }
 
     private static BankVerificationCommand buildBankVerificationCommand(

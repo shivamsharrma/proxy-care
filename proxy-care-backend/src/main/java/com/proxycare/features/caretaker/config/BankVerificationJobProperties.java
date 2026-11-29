@@ -13,7 +13,8 @@ import org.springframework.validation.annotation.Validated;
  * @param jobDelay        pause between job runs (ISO-8601, e.g. {@code PT15S}, since {@code @Scheduled} reads it)
  * @param firstCheckDelay after sending the Rs 1, when the job first checks the outcome itself
  * @param pollInterval    between later checks, and before retrying after a vendor failure; the webhook usually
- *                        answers first
+ *                        answers first. Also how long a claim reserves an attempt, so it must be longer than one
+ *                        attempt's vendor calls can take (BankVerificationPollIntervalCheck)
  * @param batchSize       most attempts handled per run
  */
 @Validated

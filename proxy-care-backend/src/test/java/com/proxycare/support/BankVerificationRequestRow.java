@@ -21,4 +21,5 @@ public record BankVerificationRequestRow(
         String razorpayxFundAccountId,
         String razorpayxValidationId,
         ZonedDateTime vendorRequestedAt,
+        ZonedDateTime vendorRequestStartedAt,
         ZonedDateTime nextCheckAt) {}

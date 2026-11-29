@@ -9,6 +9,8 @@ import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
@@ -112,6 +114,55 @@ class CaretakerControllerIdentityCheckTest extends CaretakerControllerTestBase {
                 .andExpect(jsonPath("$.fieldErrors.vkycSlotAt").exists());
     }
 
+    // The app uploads to caretaker-photos under <auth uid>/; a path outside the caller's folder is never recorded.
+    @Test
+    void aPhotoInAnotherCaretakersFolderIsRejected() throws Exception {
+        insertOnboardingCaretakerAt(3);
+
+        assertPhotoPathNotOwned(UUID.randomUUID() + "/photo.jpg");
+    }
+
+    @Test
+    void aPhotoOutsideAnyFolderIsRejected() throws Exception {
+        insertOnboardingCaretakerAt(3);
+
+        assertPhotoPathNotOwned("photo.jpg");
+    }
+
+    @Test
+    void aPhotoPathClimbingOutOfTheCallersFolderIsRejected() throws Exception {
+        insertOnboardingCaretakerAt(3);
+
+        assertPhotoPathNotOwned(caretakerId + "/../" + UUID.randomUUID() + "/x.jpg");
+    }
+
+    // %s is the caller's id.
+    @ParameterizedTest
+    @ValueSource(strings = {"%s/", "/%s/photo.jpg", "%s//photo.jpg", "%s/a/../photo.jpg", "%s\\photo.jpg",
+            "%s/%%2e%%2e/photo.jpg", "%sphoto.jpg", "%s/photo\0.jpg", "%s/photo\n.jpg"})
+    void aPhotoPathThatIsNotAPlainPathInTheCallersFolderIsRejected(String storagePathPattern) throws Exception {
+        insertOnboardingCaretakerAt(3);
+
+        assertPhotoPathNotOwned(storagePathPattern.formatted(caretakerId));
+    }
+
+    @Test
+    void neverChangesSomeoneElsesPhoto() throws Exception {
+        UUID otherCaretakerId = UUID.randomUUID();
+        insertCaretakerProfile(otherCaretakerId, OTHER_PHONE);
+        testDb.insertOnboardingCaretaker(otherCaretakerId, 3);
+        String otherPhotoPath = otherCaretakerId + "/photo.jpg";
+        putAs(otherCaretakerId, OTHER_PHONE, IDENTITY_CHECK_PATH, identityCheckBody(otherPhotoPath, futureSlot()))
+                .andExpect(status().isOk());
+        insertOnboardingCaretakerAt(3);
+
+        putAsCaretaker(IDENTITY_CHECK_PATH, identityCheckBody(photoPath(), futureSlot())).andExpect(status().isOk());
+
+        assertThat(testDb.caretakerPhotoStoragePathOf(otherCaretakerId)).isEqualTo(otherPhotoPath);
+        assertThat(testDb.caretakerPhotoStoragePathOf(caretakerId)).isEqualTo(photoPath());
+        assertThat(testDb.count("files")).isEqualTo(2);
+    }
+
     @Test
     void identityCheckIsLockedUntilBasicInformationIsSaved() throws Exception {
         insertOnboardingCaretakerAt(2);
@@ -180,6 +231,20 @@ class CaretakerControllerIdentityCheckTest extends CaretakerControllerTestBase {
                 .andExpect(jsonPath("$.fieldErrors.vkycSlotAt").value("must be in the future"));
     }
 
+    // C6 Rescheduling to a time that has passed: the call stays at the time booked before.
+    @Test
+    void rebookingIntoThePastKeepsTheBookedTime() throws Exception {
+        insertSubmittedCaretaker("PENDING");
+        ZonedDateTime bookedVkycSlotAt = futureSlot();
+        putAsCaretaker(VKYC_BOOKING_PATH, vkycBookingBody(bookedVkycSlotAt)).andExpect(status().isOk());
+
+        assertApiError(putAsCaretaker(VKYC_BOOKING_PATH,
+                        vkycBookingBody(ZonedDateTime.now(mutableClock).minus(Duration.ofHours(1)))),
+                        400, "VALIDATION_FAILED");
+
+        assertThat(readZonedDateTime(getAsCaretaker(ONBOARDING_PATH), "$.vkycSlotAt")).isEqualTo(bookedVkycSlotAt);
+    }
+
     @Test
     void rebookingWithoutACallTimeIsRejected() throws Exception {
         insertSubmittedCaretaker("PENDING");
@@ -242,6 +307,18 @@ class CaretakerControllerIdentityCheckTest extends CaretakerControllerTestBase {
     private void insertSubmittedCaretaker(String videoVerificationStatus) {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", videoVerificationStatus, "PENDING", 4);
+    }
+
+    private void assertPhotoPathNotOwned(String storagePath) throws Exception {
+        assertApiError(putAsCaretaker(IDENTITY_CHECK_PATH, identityCheckBody(jsonEscaped(storagePath), futureSlot())),
+                400, "PHOTO_PATH_NOT_OWNED");
+
+        assertThat(testDb.count("files")).isZero();
+        assertThat(caretakerRow().kycStep()).isEqualTo(3);
+    }
+
+    private static String jsonEscaped(String text) {
+        return text.replace("\\", "\\\\").replace("\0", "\\u0000").replace("\n", "\\n");
     }
 
     private String photoPath() {

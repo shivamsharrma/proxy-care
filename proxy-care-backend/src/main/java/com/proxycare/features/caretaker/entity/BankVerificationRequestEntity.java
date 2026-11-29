@@ -65,6 +65,8 @@ public class BankVerificationRequestEntity extends BaseEntity {
 
     private ZonedDateTime vendorRequestedAt;
 
+    private ZonedDateTime vendorRequestStartedAt;
+
     @Column(nullable = false)
     private ZonedDateTime nextCheckAt;
 }

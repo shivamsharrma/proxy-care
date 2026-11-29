@@ -10,6 +10,7 @@ import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXFundAc
 import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXValidationRequest;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValidationResponse;
 import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXException;
+import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXRequestRejectedException;
 import com.proxycare.infrastructure.payout.razorpayx.gateway.RazorpayXClient;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -114,6 +115,42 @@ class RazorpayXClientTest {
         RazorpayXException razorpayXException =
                 assertThrows(RazorpayXException.class, () -> razorpayXClient.fetchValidation("fav_1"));
 
+        assertThat(razorpayXException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
+    }
+
+    // RazorpayX answers 400 BAD_REQUEST_ERROR when it refuses the request itself; sending it again won't change that.
+    @Test
+    void aBadRequestIsARejectedRequest() {
+        answer("/v1/fund_accounts", 400, "{\"error\": {\"code\": \"BAD_REQUEST_ERROR\"}}");
+
+        RazorpayXRequestRejectedException razorpayXRequestRejectedException = assertThrows(
+                RazorpayXRequestRejectedException.class,
+                () -> razorpayXClient.createFundAccount(new RazorpayXFundAccountRequest(
+                        "cont_1", "bank_account",
+                        new RazorpayXBankAccountRequest("Anita Sharma", "HDFC0001234", "50100123456789"))));
+
+        assertThat(razorpayXRequestRejectedException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
+    }
+
+    @Test
+    void tooManyRequestsIsARetryableExternalServiceError() {
+        answer("/v1/fund_accounts/validations/fav_1", 429, "{\"error\": {\"code\": \"BAD_REQUEST_ERROR\"}}");
+
+        RazorpayXException razorpayXException =
+                assertThrows(RazorpayXException.class, () -> razorpayXClient.fetchValidation("fav_1"));
+
+        assertThat(razorpayXException).isNotInstanceOf(RazorpayXRequestRejectedException.class);
+        assertThat(razorpayXException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
+    }
+
+    @Test
+    void aServerErrorIsARetryableExternalServiceError() {
+        answer("/v1/fund_accounts/validations/fav_1", 500, "{\"error\": {\"code\": \"SERVER_ERROR\"}}");
+
+        RazorpayXException razorpayXException =
+                assertThrows(RazorpayXException.class, () -> razorpayXClient.fetchValidation("fav_1"));
+
+        assertThat(razorpayXException).isNotInstanceOf(RazorpayXRequestRejectedException.class);
         assertThat(razorpayXException.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_SERVICE_ERROR);
     }
 
