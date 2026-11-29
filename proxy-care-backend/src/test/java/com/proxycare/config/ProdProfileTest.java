@@ -33,6 +33,16 @@ class ProdProfileTest extends IntegrationTest {
     PostgreSQLContainer postgreSQLContainer;
 
     private static final String SUPABASE_URL = "--SUPABASE_URL=https://test.supabase.co";
+    // Clearly fake: base64 of "test-only-bank-account-key-32b!!".
+    private static final String BANK_ACCOUNT_ENCRYPTION_KEY =
+            "--BANK_ACCOUNT_ENCRYPTION_KEY=dGVzdC1vbmx5LWJhbmstYWNjb3VudC1rZXktMzJiISE=";
+    // The bank verification (RazorpayX) settings the app needs to start; all clearly fake.
+    private static final List<String> RAZORPAYX_SETTINGS = List.of(
+            "--RAZORPAY_KEY_ID=rzp_test_fake",
+            "--RAZORPAY_KEY_SECRET=test-key-secret",
+            "--RAZORPAYX_ACCOUNT_NUMBER=0000000000000000",
+            "--RAZORPAYX_WEBHOOK_SECRET=test-razorpayx-webhook-secret",
+            "--RAZORPAYX_NAME_MATCH_THRESHOLD=70");
 
     @Test
     void swaggerAndApiDocsAreDisabled() throws Exception {
@@ -51,15 +61,50 @@ class ProdProfileTest extends IntegrationTest {
                 .hasMessageContaining("supabaseUrl");
     }
 
-    /** Vendor keys (Razorpay, Google, Uber) are optional until their features are built. */
+    /** Google, Uber and the Razorpay payment webhook stay optional until their features are built. */
     @Test
-    void startupSucceedsWithoutVendorKeys() {
+    void startupSucceedsWithOnlyTheRequiredSettings() {
         try (ConfigurableApplicationContext app = start(List.of(SUPABASE_URL))) {
             assertThat(app.isRunning()).isTrue();
         }
     }
 
+    @Test
+    void startupFailsWithoutTheBankAccountEncryptionKey() {
+        assertThatThrownBy(() -> startWithout(BANK_ACCOUNT_ENCRYPTION_KEY).close())
+                .hasStackTraceContaining("bankAccountEncryptionKey");
+    }
+
+    @Test
+    void startupFailsWithoutTheRazorpayXAccountNumber() {
+        assertThatThrownBy(() -> startWithout("--RAZORPAYX_ACCOUNT_NUMBER=0000000000000000").close())
+                .hasStackTraceContaining("proxycare.razorpayx")
+                .hasStackTraceContaining("accountNumber");
+    }
+
+    @Test
+    void startupFailsWithoutTheRazorpayXWebhookSecret() {
+        assertThatThrownBy(() -> startWithout("--RAZORPAYX_WEBHOOK_SECRET=test-razorpayx-webhook-secret").close())
+                .hasStackTraceContaining("proxycare.razorpayx")
+                .hasStackTraceContaining("webhookSecret");
+    }
+
+    @Test
+    void startupFailsWithoutTheNameMatchThreshold() {
+        assertThatThrownBy(() -> startWithout("--RAZORPAYX_NAME_MATCH_THRESHOLD=70").close())
+                .hasStackTraceContaining("RAZORPAYX_NAME_MATCH_THRESHOLD");
+    }
+
+    /** Starts with the Supabase URL and every required setting except {@code missingSetting}. */
+    private ConfigurableApplicationContext startWithout(String missingSetting) {
+        return start(List.of(SUPABASE_URL), missingSetting);
+    }
+
     private ConfigurableApplicationContext start(List<String> extraArgs) {
+        return start(extraArgs, null);
+    }
+
+    private ConfigurableApplicationContext start(List<String> extraArgs, String missingSetting) {
         List<String> args = new ArrayList<>(List.of(
                 "--DB_URL=" + postgreSQLContainer.getJdbcUrl(),
                 "--DB_USER=" + postgreSQLContainer.getUsername(),
@@ -67,6 +112,9 @@ class ProdProfileTest extends IntegrationTest {
                 // The shared DB also holds test migrations; let Flyway resolve them.
                 "--spring.flyway.locations=classpath:db/migration,classpath:db/testmigration",
                 "--server.port=0"));
+        args.add(BANK_ACCOUNT_ENCRYPTION_KEY);
+        args.addAll(RAZORPAYX_SETTINGS);
+        args.remove(missingSetting);
         args.addAll(extraArgs);
         return new SpringApplicationBuilder(ProxyCareApplication.class)
                 .profiles("prod")

@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class TestDb {
 
     private static final String PATIENT_ROW_SELECT = """
-            select id, user_id, relation, full_name, age, sex, mobile_country_code, mobile_number,
+            select id, user_id, relation, full_name, age, sex, mobile,
                    address, mobility_category, health_notes, deleted_at
             from patients""";
 
@@ -168,8 +169,7 @@ public class TestDb {
                 resultSet.getString("full_name"),
                 resultSet.getObject("age", Integer.class),
                 resultSet.getString("sex"),
-                resultSet.getString("mobile_country_code"),
-                resultSet.getString("mobile_number"),
+                resultSet.getString("mobile"),
                 resultSet.getString("address"),
                 resultSet.getString("mobility_category"),
                 resultSet.getString("health_notes"),
@@ -232,6 +232,44 @@ public class TestDb {
                         resultSet.getString("rejected_reason")),
                 profileId);
         return caretakerRows.isEmpty() ? null : caretakerRows.get(0);
+    }
+
+    /** The stored penny-drop attempts of a caretaker (caretakers.id), oldest first. */
+    public List<BankVerificationRequestRow> bankVerificationRequestsOf(UUID caretakerId) {
+        return jdbcTemplate.query(
+                """
+                select id, status, failure_reason, account_holder_name, account_number_encrypted, account_last4,
+                       ifsc, bank_name, bank_branch, razorpayx_contact_id, razorpayx_fund_account_id,
+                       razorpayx_validation_id, vendor_requested_at, next_check_at
+                from bank_verification_requests where caretaker_id = ? order by created_at, id
+                """,
+                (resultSet, rowNumber) -> new BankVerificationRequestRow(
+                        resultSet.getObject("id", UUID.class),
+                        resultSet.getString("status"),
+                        resultSet.getString("failure_reason"),
+                        resultSet.getString("account_holder_name"),
+                        resultSet.getString("account_number_encrypted"),
+                        resultSet.getString("account_last4"),
+                        resultSet.getString("ifsc"),
+                        resultSet.getString("bank_name"),
+                        resultSet.getString("bank_branch"),
+                        resultSet.getString("razorpayx_contact_id"),
+                        resultSet.getString("razorpayx_fund_account_id"),
+                        resultSet.getString("razorpayx_validation_id"),
+                        toZonedDateTime(resultSet.getObject("vendor_requested_at", OffsetDateTime.class)),
+                        toZonedDateTime(resultSet.getObject("next_check_at", OffsetDateTime.class))),
+                caretakerId);
+    }
+
+    /** The storage path of the profile's caretaker photo file, or null when it has none. */
+    public String caretakerPhotoStoragePathOf(UUID ownerId) {
+        List<String> storagePaths = jdbcTemplate.queryForList(
+                "select storage_path from files where owner_id = ? and kind = 'CARETAKER_PHOTO'", String.class, ownerId);
+        return storagePaths.isEmpty() ? null : storagePaths.get(0);
+    }
+
+    private static ZonedDateTime toZonedDateTime(OffsetDateTime offsetDateTime) {
+        return offsetDateTime == null ? null : offsetDateTime.atZoneSameInstant(ZoneOffset.UTC);
     }
 
     /** Row count of a table; {@code table} is a literal from test code, e.g. "auth.users". */

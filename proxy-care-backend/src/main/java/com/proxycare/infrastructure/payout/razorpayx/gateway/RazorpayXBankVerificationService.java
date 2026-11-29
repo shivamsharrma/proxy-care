@@ -6,11 +6,6 @@ import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;
 import com.proxycare.infrastructure.payout.model.BankVerification;
 import com.proxycare.infrastructure.payout.model.BankVerificationCommand;
 import com.proxycare.infrastructure.payout.razorpayx.config.RazorpayXProperties;
-import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXBankAccountRequest;
-import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXContactRequest;
-import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXFundAccountReference;
-import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXFundAccountRequest;
-import com.proxycare.infrastructure.payout.razorpayx.dto.request.RazorpayXValidationRequest;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXContactResponse;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXFundAccountResponse;
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXValidationCollectionResponse;
@@ -19,7 +14,6 @@ import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXWebho
 import com.proxycare.infrastructure.payout.razorpayx.dto.response.RazorpayXWebhookPayloadEntry;
 import com.proxycare.infrastructure.payout.razorpayx.exception.RazorpayXException;
 import com.proxycare.infrastructure.payout.razorpayx.mapper.RazorpayXMapper;
-import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -29,51 +23,37 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The only class that calls RazorpayX. A validation has no idempotency key, so each one carries our attempt id in
+ * A RazorpayX validation has no idempotency key, so each one carries our attempt id in
  * {@code notes.bank_verification_request_id}, and {@link #findVerificationByRequestId} finds it again by listing.
  * Contacts and fund accounts are deduplicated by RazorpayX itself (same fields return the existing one).
  */
 @Component
 public class RazorpayXBankVerificationService implements IBankVerificationService {
 
-    private static final String CONTACTS_PATH = "/v1/contacts";
-    private static final String FUND_ACCOUNTS_PATH = "/v1/fund_accounts";
-    private static final String VALIDATIONS_PATH = "/v1/fund_accounts/validations";
-    private static final String VALIDATION_PATH = "/v1/fund_accounts/validations/{validationId}";
-    private static final String VALIDATIONS_PAGE_PATH =
-            "/v1/fund_accounts/validations?account_number={accountNumber}&count={count}&skip={skip}";
-    private static final String CONTACT_NAME_PREFIX = "Caretaker ";
-    private static final String ACCOUNT_TYPE_BANK_ACCOUNT = "bank_account";
-    private static final long TEST_DEPOSIT_PAISE = 100L;
-    private static final String CURRENCY_INR = "INR";
-    private static final String REQUEST_ID_NOTE = "bank_verification_request_id";
     private static final int VALIDATIONS_PAGE_SIZE = 100;
     // A bound on the reconciliation scan, so a vendor that ignores skip can't loop forever.
     private static final int MAX_VALIDATION_PAGES = 100;
     private static final String VALIDATION_PAYLOAD_KEY = "fund_account.validation";
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
-    private final RestClient restClient;
+    private final RazorpayXClient razorpayXClient;
     private final RazorpayXProperties razorpayXProperties;
     private final RazorpayXMapper razorpayXMapper;
     private final JsonMapper jsonMapper;
 
     public RazorpayXBankVerificationService(
-            RazorpayXProperties razorpayXProperties, RazorpayXMapper razorpayXMapper, JsonMapper jsonMapper) {
-        this.restClient = buildRestClient(razorpayXProperties);
+            RazorpayXClient razorpayXClient,
+            RazorpayXProperties razorpayXProperties,
+            RazorpayXMapper razorpayXMapper,
+            JsonMapper jsonMapper) {
+        this.razorpayXClient = razorpayXClient;
         this.razorpayXProperties = razorpayXProperties;
         this.razorpayXMapper = razorpayXMapper;
         this.jsonMapper = jsonMapper;
@@ -81,35 +61,30 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
 
     @Override
     public BankVerification requestVerification(BankVerificationCommand bankVerificationCommand) {
-        RazorpayXContactResponse razorpayXContactResponse = post(
-                CONTACTS_PATH, buildContactRequest(bankVerificationCommand.caretakerId()), RazorpayXContactResponse.class);
-        RazorpayXFundAccountResponse razorpayXFundAccountResponse = post(
-                FUND_ACCOUNTS_PATH,
-                buildFundAccountRequest(razorpayXContactResponse.id(), bankVerificationCommand),
-                RazorpayXFundAccountResponse.class);
-        RazorpayXValidationResponse razorpayXValidationResponse = post(
-                VALIDATIONS_PATH,
-                buildValidationRequest(razorpayXFundAccountResponse.id(), bankVerificationCommand.verificationRequestId()),
-                RazorpayXValidationResponse.class);
+        RazorpayXContactResponse razorpayXContactResponse = razorpayXClient.createContact(
+                razorpayXMapper.toRazorpayXContactRequest(bankVerificationCommand.caretakerId()));
+        RazorpayXFundAccountResponse razorpayXFundAccountResponse = razorpayXClient.createFundAccount(
+                razorpayXMapper.toRazorpayXFundAccountRequest(razorpayXContactResponse.id(), bankVerificationCommand));
+        RazorpayXValidationResponse razorpayXValidationResponse = razorpayXClient.createValidation(
+                razorpayXMapper.toRazorpayXValidationRequest(
+                        razorpayXProperties.accountNumber(),
+                        razorpayXFundAccountResponse.id(),
+                        bankVerificationCommand.verificationRequestId()));
         if (razorpayXValidationResponse.id() == null) {
             throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR);
         }
 
-        BankVerification bankVerification = razorpayXMapper.toBankVerification(razorpayXValidationResponse);
-        return new BankVerification(
-                razorpayXContactResponse.id(),
-                razorpayXFundAccountResponse.id(),
-                bankVerification.validationId(),
-                bankVerification.validationStatus(),
-                bankVerification.accountStatus(),
-                bankVerification.registeredName(),
-                bankVerification.nameMatchScore());
+        return razorpayXMapper.toBankVerification(
+                razorpayXContactResponse.id(), razorpayXFundAccountResponse.id(), razorpayXValidationResponse);
     }
 
     @Override
     public Optional<BankVerification> findVerificationByRequestId(UUID verificationRequestId) {
         for (int page = 0; page < MAX_VALIDATION_PAGES; page++) {
-            List<RazorpayXValidationResponse> razorpayXValidationResponses = fetchValidationsPage(page);
+            List<RazorpayXValidationResponse> razorpayXValidationResponses = razorpayXClient.listValidations(
+                            razorpayXProperties.accountNumber(), VALIDATIONS_PAGE_SIZE, page * VALIDATIONS_PAGE_SIZE)
+                    .map(RazorpayXValidationCollectionResponse::items)
+                    .orElseGet(List::of);
             Optional<RazorpayXValidationResponse> matchingValidationResponse = razorpayXValidationResponses.stream()
                     .filter(razorpayXValidationResponse ->
                             isTaggedWith(razorpayXValidationResponse, verificationRequestId))
@@ -127,13 +102,7 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
 
     @Override
     public BankVerification fetchVerification(String validationId) {
-        RazorpayXValidationResponse razorpayXValidationResponse = callRazorpayX(() -> restClient.get()
-                .uri(VALIDATION_PATH, validationId)
-                .retrieve()
-                .body(RazorpayXValidationResponse.class));
-        if (razorpayXValidationResponse == null) {
-            throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR);
-        }
+        RazorpayXValidationResponse razorpayXValidationResponse = razorpayXClient.fetchValidation(validationId);
         return razorpayXMapper.toBankVerification(razorpayXValidationResponse);
     }
 
@@ -150,32 +119,6 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
             return Optional.empty();
         }
         return Optional.of(razorpayXMapper.toBankVerification(validationPayloadEntry.entity()));
-    }
-
-    private List<RazorpayXValidationResponse> fetchValidationsPage(int page) {
-        RazorpayXValidationCollectionResponse razorpayXValidationCollectionResponse = callRazorpayX(() -> restClient
-                .get()
-                .uri(VALIDATIONS_PAGE_PATH,
-                        razorpayXProperties.accountNumber(), VALIDATIONS_PAGE_SIZE, page * VALIDATIONS_PAGE_SIZE)
-                .retrieve()
-                .body(RazorpayXValidationCollectionResponse.class));
-        if (razorpayXValidationCollectionResponse == null || razorpayXValidationCollectionResponse.items() == null) {
-            return List.of();
-        }
-        return razorpayXValidationCollectionResponse.items();
-    }
-
-    private <T> T post(String path, Object requestBody, Class<T> responseType) {
-        T responseBody = callRazorpayX(() -> restClient.post()
-                .uri(path)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(requestBody)
-                .retrieve()
-                .body(responseType));
-        if (responseBody == null) {
-            throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR);
-        }
-        return responseBody;
     }
 
     // The cause is dropped on purpose: Jackson's message quotes the body, which holds the registered name.
@@ -210,53 +153,6 @@ public class RazorpayXBankVerificationService implements IBankVerificationServic
 
     private static boolean isTaggedWith(RazorpayXValidationResponse razorpayXValidationResponse, UUID verificationRequestId) {
         return razorpayXValidationResponse.notes() instanceof Map<?, ?> notes
-                && verificationRequestId.toString().equals(notes.get(REQUEST_ID_NOTE));
-    }
-
-    // Only our ids go into the contact: no name, phone or email of the caretaker (one contact per caretaker).
-    private static RazorpayXContactRequest buildContactRequest(UUID caretakerId) {
-        return new RazorpayXContactRequest(CONTACT_NAME_PREFIX + caretakerId, caretakerId.toString());
-    }
-
-    private static RazorpayXFundAccountRequest buildFundAccountRequest(
-            String contactId, BankVerificationCommand bankVerificationCommand) {
-        RazorpayXBankAccountRequest razorpayXBankAccountRequest = new RazorpayXBankAccountRequest(
-                bankVerificationCommand.accountHolderName(),
-                bankVerificationCommand.ifsc(),
-                bankVerificationCommand.accountNumber());
-        return new RazorpayXFundAccountRequest(contactId, ACCOUNT_TYPE_BANK_ACCOUNT, razorpayXBankAccountRequest);
-    }
-
-    private RazorpayXValidationRequest buildValidationRequest(String fundAccountId, UUID verificationRequestId) {
-        return new RazorpayXValidationRequest(
-                razorpayXProperties.accountNumber(),
-                new RazorpayXFundAccountReference(fundAccountId),
-                TEST_DEPOSIT_PAISE,
-                CURRENCY_INR,
-                Map.of(REQUEST_ID_NOTE, verificationRequestId.toString()));
-    }
-
-    private static <T> T callRazorpayX(Supplier<T> razorpayXCall) {
-        try {
-            return razorpayXCall.get();
-        } catch (ResourceAccessException resourceAccessException) {
-            throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_UNAVAILABLE, resourceAccessException);
-        } catch (RestClientException restClientException) {
-            throw new RazorpayXException(ErrorCode.EXTERNAL_SERVICE_ERROR, restClientException);
-        }
-    }
-
-    private static RestClient buildRestClient(RazorpayXProperties razorpayXProperties) {
-        HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(razorpayXProperties.connectTimeout())
-                .build();
-        JdkClientHttpRequestFactory jdkClientHttpRequestFactory = new JdkClientHttpRequestFactory(httpClient);
-        jdkClientHttpRequestFactory.setReadTimeout(razorpayXProperties.readTimeout());
-        return RestClient.builder()
-                .baseUrl(razorpayXProperties.baseUrl())
-                .requestFactory(jdkClientHttpRequestFactory)
-                .defaultHeaders(httpHeaders ->
-                        httpHeaders.setBasicAuth(razorpayXProperties.keyId(), razorpayXProperties.keySecret()))
-                .build();
+                && verificationRequestId.toString().equals(notes.get(RazorpayXMapper.REQUEST_ID_NOTE));
     }
 }

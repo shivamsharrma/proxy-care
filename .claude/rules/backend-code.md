@@ -59,6 +59,13 @@ or event (`security.md` → PII).
 - Mappers never modify an object in place: no `@MappingTarget`, no
   `update<Entity>(request, entity)` methods. A mapper only returns new objects;
   the service changes existing entities through their setters.
+- Build methods go in the mapper: a method that builds a new object from others
+  (a vendor request DTO, a command, a model, a response) is a `to<Type>(…)`
+  mapper method, never a `build<Type>` helper in a service, gateway or job.
+  MapStruct where it is field mapping (`constant = …` for fixed values); a
+  `default` method when it joins, computes or fills a map
+  (`RazorpayXMapper.toRazorpayXValidationRequest`). The fixed values it uses
+  are constants on the mapper.
 - Features talk to each other through a service interface or events
   (`backend-events.md`), never through another feature's repository or tables.
 - `@Transactional` lives on service methods; `readOnly = true` for reads.
@@ -164,6 +171,8 @@ Principle in `security.md` → Never trust the client; roles in `auth-and-rls.md
 ## Testing
 `testing.md` → Server and Commands. Step-by-step for a new
 feature or vendor: the `build-backend-feature` skill.
-- **Caretaker feature (decision 2026-11-28):** write no tests for
-  `features/caretaker` (or its payout and bank code) until the user explicitly
-  asks; implement first. The existing caretaker tests are not the source of truth.
+- **Caretaker feature (decision 2026-11-29):** the tests for `features/caretaker`,
+  `features/bank` and `infrastructure/payout` were rewritten from the code, which
+  is their source of truth. Vendors are replaced in the shared `TestConfig` by
+  in-memory fakes (`FakeIfscDirectory`, `FakeRazorpayXClient`), reset before
+  every test; the real gateways get plain unit tests against a local `HttpServer`.

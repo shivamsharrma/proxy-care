@@ -44,8 +44,7 @@ class PatientsConstraintTest extends IntegrationTest {
         List<PatientRow> patientRows = testDb.patientsOf(appUserId);
         assertThat(patientRows).singleElement().satisfies(patientRow -> {
             assertThat(patientRow.id()).isEqualTo(patientId);
-            assertThat(patientRow.mobileCountryCode()).isNull();
-            assertThat(patientRow.mobileNumber()).isNull();
+            assertThat(patientRow.mobile()).isNull();
             assertThat(patientRow.healthNotes()).isNull();
         });
     }

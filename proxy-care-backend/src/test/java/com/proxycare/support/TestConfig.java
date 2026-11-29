@@ -36,6 +36,20 @@ public class TestConfig {
         return new MutableClock();
     }
 
+    /** The IFSC directory in tests; IntegrationTest resets it before every test. */
+    @Bean
+    @Primary
+    FakeIfscDirectory fakeIfscDirectory() {
+        return new FakeIfscDirectory();
+    }
+
+    /** RazorpayX in tests: the real gateway runs against this in-memory client; reset before every test. */
+    @Bean
+    @Primary
+    FakeRazorpayXClient fakeRazorpayXClient() {
+        return new FakeRazorpayXClient();
+    }
+
     @Bean
     TestTokens testTokens(MutableClock mutableClock) {
         return new TestTokens(mutableClock);

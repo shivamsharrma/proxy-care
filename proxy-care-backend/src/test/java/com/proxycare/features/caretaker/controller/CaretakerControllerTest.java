@@ -8,66 +8,53 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.proxycare.support.IntegrationTest;
+import com.proxycare.support.FakeRazorpayXClient;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * C1_kyc_checklist.feature (Screen C1, onboarding checklist): GET /api/v1/caretakers/me/onboarding. The client draws the
- * checklist from the steps and routes on the statuses: IN_PROGRESS to the checklist, SUBMITTED to Under review,
+ * GET /api/v1/caretakers/me and GET /api/v1/caretakers/me/onboarding (C1_kyc_checklist.feature). The client draws
+ * the checklist from the steps and routes on the statuses: IN_PROGRESS to the checklist, SUBMITTED to Under review,
  * ACTIVE to Home.
  */
-class CaretakerControllerTest extends IntegrationTest {
+class CaretakerControllerTest extends CaretakerControllerTestBase {
 
-    private static final String PHONE = "+919988776655";
-    private static final String OTHER_PHONE = "+919800000000";
-    private static final String KYC_PATH = "/api/v1/caretakers/me/onboarding";
-    private static final String PROFILE_PATH = "/api/v1/profile/me";
-
-    private final UUID caretakerId = UUID.randomUUID();
+    // ---- GET /me/onboarding ----
 
     // Scenario: New caretaker sees the MVP checklist after OTP verification
     @Test
     void newCaretakerSeesTheMvpChecklistAfterOtpVerification() throws Exception {
         testDb.insertAuthUser(caretakerId);
-        putProfileAsCaretaker().andExpect(status().isOk());
+        mockMvc.perform(put("/api/v1/profile/me")
+                        .header("Authorization", callerToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"role": "CARETAKER", "preferredLanguage": "EN"}
+                                """))
+                .andExpect(status().isOk());
 
-        ResultActions onboardingProgress = getOnboardingProgress()
+        ResultActions onboardingProgress = getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.videoVerificationStatus").value("PENDING"))
                 .andExpect(jsonPath("$.bankVerificationStatus").value(nullValue()))
+                .andExpect(jsonPath("$.bankFailureReason").value(nullValue()))
                 .andExpect(jsonPath("$.stepNumber").value(2))
                 .andExpect(jsonPath("$.totalSteps").value(4))
-                .andExpect(jsonPath("$.rejectedReason").value(nullValue()));
-        assertStepStates(onboardingProgress, "DONE", "CURRENT", "TODO", "TODO");
-    }
-
-    // Scenario Outline: Checklist reflects saved progress when resuming | basic info saved partially | Step 2 of 4
-    // The partial draft itself is stored by B2; here the row is seeded at step 2 only.
-    @Test
-    void resumingWithBasicInfoSavedPartiallyIsStepTwoOfFour() throws Exception {
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 2);
-
-        ResultActions onboardingProgress = getOnboardingProgress()
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.stepNumber").value(2))
-                .andExpect(jsonPath("$.totalSteps").value(4));
+                .andExpect(jsonPath("$.rejectedReason").value(nullValue()))
+                .andExpect(jsonPath("$.vkycSlotAt").value(nullValue()));
         assertStepStates(onboardingProgress, "DONE", "CURRENT", "TODO", "TODO");
     }
 
     // Scenario Outline: Checklist reflects saved progress when resuming | basic info completed | Step 3 of 4
     @Test
     void resumingWithBasicInfoCompletedIsStepThreeOfFour() throws Exception {
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 3);
+        insertOnboardingCaretakerAt(3);
 
-        ResultActions onboardingProgress = getOnboardingProgress()
+        ResultActions onboardingProgress = getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(3))
@@ -78,58 +65,25 @@ class CaretakerControllerTest extends IntegrationTest {
     // Scenario Outline: Checklist reflects saved progress when resuming | photo taken and call booked | Step 4 of 4
     @Test
     void resumingWithPhotoTakenAndCallBookedIsStepFourOfFour() throws Exception {
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 4);
+        insertOnboardingCaretakerAt(4);
 
-        ResultActions onboardingProgress = getOnboardingProgress()
+        ResultActions onboardingProgress = getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.stepNumber").value(4))
-                .andExpect(jsonPath("$.totalSteps").value(4));
+                .andExpect(jsonPath("$.stepNumber").value(4));
         assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "CURRENT");
     }
 
-    // Scenario: Completed steps show as Done
-    @Test
-    void completedBasicInformationShowsAsDoneAndPhotoAndVideoKycAsCurrent() throws Exception {
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 3);
-
-        getOnboardingProgress()
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.steps[1].step").value("BASIC_INFORMATION"))
-                .andExpect(jsonPath("$.steps[1].state").value("DONE"))
-                .andExpect(jsonPath("$.steps[2].step").value("PHOTO_AND_VIDEO_KYC"))
-                .andExpect(jsonPath("$.steps[2].state").value("CURRENT"));
-    }
-
-    // Scenario: Submitted caretaker is not shown the checklist (the client routes SUBMITTED to Under review)
-    // User decision 2026-11-28: once SUBMITTED or COMPLETED, every step is Done and the progress is step 4 of 4.
-    @Test
-    void submittedCaretakerIsReturnedWithOnboardingSubmitted() throws Exception {
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 4);
-
-        ResultActions onboardingProgress = getOnboardingProgress()
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
-                .andExpect(jsonPath("$.videoVerificationStatus").value("PENDING"))
-                .andExpect(jsonPath("$.bankVerificationStatus").value("PENDING"))
-                .andExpect(jsonPath("$.stepNumber").value(4))
-                .andExpect(jsonPath("$.totalSteps").value(4));
-        assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
-    }
-
-    // User decision 2026-11-28: the all-Done checklist follows onboarding_status, not the stored kyc_step.
+    // Scenario: Submitted caretaker is not shown the checklist (the client routes SUBMITTED to Under review).
+    // Once SUBMITTED, every step is Done at step 4 of 4, whatever kyc_step holds.
     @Test
     void submittedCaretakerSeesEveryStepDoneWhateverTheStoredStep() throws Exception {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 3);
 
-        ResultActions onboardingProgress = getOnboardingProgress()
+        ResultActions onboardingProgress = getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
+                .andExpect(jsonPath("$.bankVerificationStatus").value("PENDING"))
                 .andExpect(jsonPath("$.stepNumber").value(4))
                 .andExpect(jsonPath("$.totalSteps").value(4));
         assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
@@ -141,15 +95,37 @@ class CaretakerControllerTest extends IntegrationTest {
         insertCaretakerProfile(caretakerId, PHONE);
         testDb.insertCaretaker(caretakerId, "ACTIVE", "COMPLETED", "APPROVED", "VERIFIED", 4);
 
-        ResultActions onboardingProgress = getOnboardingProgress()
+        ResultActions onboardingProgress = getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.onboardingStatus").value("COMPLETED"))
                 .andExpect(jsonPath("$.videoVerificationStatus").value("APPROVED"))
                 .andExpect(jsonPath("$.bankVerificationStatus").value("VERIFIED"))
-                .andExpect(jsonPath("$.stepNumber").value(4))
-                .andExpect(jsonPath("$.totalSteps").value(4));
+                .andExpect(jsonPath("$.stepNumber").value(4));
         assertStepStates(onboardingProgress, "DONE", "DONE", "DONE", "DONE");
+    }
+
+    @Test
+    void failedBankVerificationShowsTheLatestAttemptsReason() throws Exception {
+        insertOnboardingCaretakerAt(4);
+        putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andExpect(status().isOk());
+        recordLatestValidationOutcome(FakeRazorpayXClient.ACCOUNT_STATUS_ACTIVE, "Someone Else", 10.0);
+
+        getAsCaretaker(ONBOARDING_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bankVerificationStatus").value("FAILED"))
+                .andExpect(jsonPath("$.bankFailureReason").value("NAME_MISMATCH"));
+    }
+
+    @Test
+    void pendingBankVerificationHasNoFailureReason() throws Exception {
+        insertOnboardingCaretakerAt(4);
+        putAsCaretaker(PAYOUT_ACCOUNT_PATH, payoutAccountBody()).andExpect(status().isOk());
+
+        getAsCaretaker(ONBOARDING_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bankVerificationStatus").value("PENDING"))
+                .andExpect(jsonPath("$.bankFailureReason").value(nullValue()));
     }
 
     @Test
@@ -157,47 +133,80 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertProfile(caretakerId, PHONE, "USER", "CARETAKER");
         testDb.insertOnboardingCaretaker(caretakerId, 3);
 
-        getOnboardingProgress()
+        getAsCaretaker(ONBOARDING_PATH)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stepNumber").value(3));
     }
 
+    // ---- GET /me ----
+
+    @Test
+    void caretakerWithNothingSavedHasNoBasicInformation() throws Exception {
+        insertOnboardingCaretakerAt(2);
+
+        getAsCaretaker(CARETAKER_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(caretakerRow().id().toString()))
+                .andExpect(jsonPath("$.fullName").value(nullValue()))
+                .andExpect(jsonPath("$.email").value(nullValue()))
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.kycStep").value(2));
+    }
+
+    @Test
+    void caretakerCreatedAtSignInHasTheSignedInPhoneAsContactNumber() throws Exception {
+        testDb.insertAuthUser(caretakerId);
+        mockMvc.perform(put("/api/v1/profile/me")
+                        .header("Authorization", callerToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"role": "CARETAKER", "preferredLanguage": "EN"}
+                                """))
+                .andExpect(status().isOk());
+
+        getAsCaretaker(CARETAKER_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contactNumber").value(PHONE));
+    }
+
+    @Test
+    void savedBasicInformationIsReturned() throws Exception {
+        insertOnboardingCaretakerAt(2);
+        putAsCaretaker(BASIC_INFORMATION_PATH, basicInformationBody("anita@example.com")).andExpect(status().isOk());
+
+        getAsCaretaker(CARETAKER_PATH)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Anita Sharma"))
+                .andExpect(jsonPath("$.sex").value("FEMALE"))
+                .andExpect(jsonPath("$.age").value(30))
+                .andExpect(jsonPath("$.email").value("anita@example.com"))
+                .andExpect(jsonPath("$.residentialAddress").value("12 MG Road, Pune"))
+                .andExpect(jsonPath("$.occupation").value("Nurse"))
+                .andExpect(jsonPath("$.maritalStatus").value("SINGLE"))
+                .andExpect(jsonPath("$.kycStep").value(3));
+    }
+
     // ---- Access control ----
 
-    // Profiles that held the CARETAKER role before B1 have no row until their next PUT /profile/me.
+    // A profile that held the CARETAKER role before caretakers rows existed has none until its next PUT /profile/me.
     @Test
     void caretakerWithoutACaretakerRowIsCaretakerNotFound() throws Exception {
         insertCaretakerProfile(caretakerId, PHONE);
 
-        assertApiError(getOnboardingProgress(), 404, "CARETAKER_NOT_FOUND");
+        assertApiError(getAsCaretaker(ONBOARDING_PATH), 404, "CARETAKER_NOT_FOUND");
+        assertApiError(getAsCaretaker(CARETAKER_PATH), 404, "CARETAKER_NOT_FOUND");
     }
 
     @Test
-    void neverReturnsSomeoneElsesProgress() throws Exception {
+    void neverReturnsSomeoneElsesCaretaker() throws Exception {
         UUID someoneElsesId = UUID.randomUUID();
         insertCaretakerProfile(someoneElsesId, OTHER_PHONE);
         testDb.insertCaretaker(someoneElsesId, "ACTIVE", "COMPLETED", "APPROVED", "VERIFIED", 4);
         insertCaretakerProfile(caretakerId, PHONE);
 
-        assertApiError(getOnboardingProgress(), 404, "CARETAKER_NOT_FOUND");
-    }
-
-    @Test
-    void twoCaretakersEachSeeOnlyTheirOwnProgress() throws Exception {
-        UUID otherCaretakerId = UUID.randomUUID();
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 2);
-        insertCaretakerProfile(otherCaretakerId, OTHER_PHONE);
-        testDb.insertCaretaker(otherCaretakerId, "PENDING", "SUBMITTED", "PENDING", "PENDING", 4);
-
-        getOnboardingProgressAs(caretakerId, PHONE)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.stepNumber").value(2));
-        getOnboardingProgressAs(otherCaretakerId, OTHER_PHONE)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.onboardingStatus").value("SUBMITTED"))
-                .andExpect(jsonPath("$.stepNumber").value(4));
+        assertApiError(getAsCaretaker(ONBOARDING_PATH), 404, "CARETAKER_NOT_FOUND");
+        assertApiError(getAsCaretaker(CARETAKER_PATH), 404, "CARETAKER_NOT_FOUND");
     }
 
     @Test
@@ -205,15 +214,13 @@ class CaretakerControllerTest extends IntegrationTest {
         UUID someoneElsesId = UUID.randomUUID();
         insertCaretakerProfile(someoneElsesId, OTHER_PHONE);
         testDb.insertCaretaker(someoneElsesId, "ACTIVE", "COMPLETED", "APPROVED", "VERIFIED", 4);
-        insertCaretakerProfile(caretakerId, PHONE);
-        testDb.insertOnboardingCaretaker(caretakerId, 2);
+        insertOnboardingCaretakerAt(2);
 
-        mockMvc.perform(get(KYC_PATH)
+        mockMvc.perform(get(ONBOARDING_PATH)
                         .param("profileId", someoneElsesId.toString())
                         .param("caretakerId", someoneElsesId.toString())
                         .header("Authorization", callerToken()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.onboardingStatus").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.stepNumber").value(2));
     }
@@ -224,7 +231,8 @@ class CaretakerControllerTest extends IntegrationTest {
         testDb.insertProfile(caretakerId, PHONE, "USER");
         testDb.insertOnboardingCaretaker(caretakerId, 2);
 
-        assertApiError(getOnboardingProgress(), 403, "ACCESS_DENIED");
+        assertApiError(getAsCaretaker(ONBOARDING_PATH), 403, "ACCESS_DENIED");
+        assertApiError(getAsCaretaker(CARETAKER_PATH), 403, "ACCESS_DENIED");
     }
 
     // Signed in but no profiles row yet (no role chosen), so the caller has no CARETAKER role.
@@ -232,16 +240,13 @@ class CaretakerControllerTest extends IntegrationTest {
     void getWithoutAProfileIsAccessDenied() throws Exception {
         testDb.insertAuthUser(caretakerId);
 
-        assertApiError(getOnboardingProgress(), 403, "ACCESS_DENIED");
+        assertApiError(getAsCaretaker(ONBOARDING_PATH), 403, "ACCESS_DENIED");
     }
 
     @Test
     void getNeedsAToken() throws Exception {
-        assertApiError(mockMvc.perform(get(KYC_PATH)), 401, "UNAUTHENTICATED");
-    }
-
-    private void insertCaretakerProfile(UUID profileId, String phone) {
-        testDb.insertProfile(profileId, phone, "CARETAKER");
+        assertApiError(mockMvc.perform(get(ONBOARDING_PATH)), 401, "UNAUTHENTICATED");
+        assertApiError(mockMvc.perform(get(CARETAKER_PATH)), 401, "UNAUTHENTICATED");
     }
 
     private static void assertStepStates(
@@ -261,26 +266,5 @@ class CaretakerControllerTest extends IntegrationTest {
                 .andExpect(jsonPath("$.steps[2].state").value(photoAndVideoKycState))
                 .andExpect(jsonPath("$.steps[3].step").value("PAYOUT_ACCOUNT"))
                 .andExpect(jsonPath("$.steps[3].state").value(payoutAccountState));
-    }
-
-    private ResultActions putProfileAsCaretaker() throws Exception {
-        return mockMvc.perform(put(PROFILE_PATH)
-                .header("Authorization", callerToken())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"role": "CARETAKER", "preferredLanguage": "EN"}
-                        """));
-    }
-
-    private ResultActions getOnboardingProgress() throws Exception {
-        return getOnboardingProgressAs(caretakerId, PHONE);
-    }
-
-    private ResultActions getOnboardingProgressAs(UUID profileId, String phone) throws Exception {
-        return mockMvc.perform(get(KYC_PATH).header("Authorization", "Bearer " + testTokens.forUser(profileId, phone)));
-    }
-
-    private String callerToken() {
-        return "Bearer " + testTokens.forUser(caretakerId, PHONE);
     }
 }
