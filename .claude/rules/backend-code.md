@@ -36,7 +36,10 @@ or event (`security.md` → PII).
   controller parameter, so `GlobalExceptionHandler` turns violations into 400
   `VALIDATION_FAILED`. No hand-written validator classes and no `Validator`
   calls in services; a service throws only for rules that need data (a taken
-  email, a locked step). A field with a fixed set of
+  email, a locked step). Sole exception (2026-11-30): the admin KYC decision's
+  "reason required when REJECTED" rule throws `FieldValidationException` from
+  `AdminCaretakerService`, so the error stays on `fieldErrors.reason`; don't
+  copy it for new rules. A field with a fixed set of
   values is an enum (`@NotNull Role role`, `@NotNull PreferredLanguage
   preferredLanguage`), never a `String` + `@Pattern`.
 - Service methods return the response DTO (`ProfileResponse`), never a
