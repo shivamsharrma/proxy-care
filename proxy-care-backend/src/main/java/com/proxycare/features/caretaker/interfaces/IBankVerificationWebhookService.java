@@ -1,4 +1,4 @@
-package com.proxycare.features.caretaker.service;
+package com.proxycare.features.caretaker.interfaces;
 
 /** Penny-drop outcomes pushed by RazorpayX. */
 public interface IBankVerificationWebhookService {

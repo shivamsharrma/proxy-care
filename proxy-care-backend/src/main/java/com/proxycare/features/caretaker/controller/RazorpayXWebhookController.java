@@ -1,6 +1,6 @@
 package com.proxycare.features.caretaker.controller;
 
-import com.proxycare.features.caretaker.service.IBankVerificationWebhookService;
+import com.proxycare.features.caretaker.interfaces.IBankVerificationWebhookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

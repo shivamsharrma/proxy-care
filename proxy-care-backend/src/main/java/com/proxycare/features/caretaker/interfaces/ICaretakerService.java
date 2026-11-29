@@ -1,4 +1,4 @@
-package com.proxycare.features.caretaker.service;
+package com.proxycare.features.caretaker.interfaces;
 
 import com.proxycare.features.caretaker.dto.request.SaveBasicInformationRequest;
 import com.proxycare.features.caretaker.dto.request.SaveIdentityCheckRequest;

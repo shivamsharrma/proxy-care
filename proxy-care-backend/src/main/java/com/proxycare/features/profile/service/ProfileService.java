@@ -3,7 +3,7 @@ package com.proxycare.features.profile.service;
 import com.proxycare.common.security.authorization.Role;
 import com.proxycare.common.security.identity.AuthenticatedUser;
 import com.proxycare.common.security.identity.ISecurityIdentityProvider;
-import com.proxycare.features.caretaker.service.ICaretakerService;
+import com.proxycare.features.caretaker.interfaces.ICaretakerService;
 import com.proxycare.features.profile.dto.request.ProfileUpdateRequest;
 import com.proxycare.features.profile.dto.response.ProfileResponse;
 import com.proxycare.features.profile.entity.ProfileEntity;

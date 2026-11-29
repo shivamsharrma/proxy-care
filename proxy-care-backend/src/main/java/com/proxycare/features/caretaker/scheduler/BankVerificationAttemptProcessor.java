@@ -1,10 +1,11 @@
-package com.proxycare.features.caretaker.service;
+package com.proxycare.features.caretaker.scheduler;
 
 import com.proxycare.common.exception.SystemException;
 import com.proxycare.features.caretaker.config.BankVerificationJobProperties;
 import com.proxycare.features.caretaker.entity.BankVerificationRequestEntity;
 import com.proxycare.features.caretaker.enums.BankVerificationStatus;
 import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
+import com.proxycare.features.caretaker.service.BankVerificationOutcomeRecorder;
 import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;
 import com.proxycare.infrastructure.payout.model.BankVerification;
 import com.proxycare.infrastructure.payout.model.BankVerificationCommand;

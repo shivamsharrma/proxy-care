@@ -10,9 +10,14 @@ file doesn't settle. Personal data never goes in an error message, log line
 or event (`security.md` → PII).
 
 ## Layout (`com.proxycare`)
-- `features/<feature>/`: `controller`, `dto/request`, `dto/response`, `service`,
-  `repository`, `entity`, `mapper`, `event`, `listener`, `exception`, `enums`,
-  `constants`. Create only the sub-packages the feature needs.
+- `features/<feature>/`: `controller`, `dto/request`, `dto/response`,
+  `interfaces` (the `I<Feature>Service` contracts), `service` (their
+  implementations and helpers), `scheduler` (`@Scheduled` jobs and the
+  per-run workers only they use), `repository`, `entity`, `mapper`, `event`,
+  `listener`, `exception`, `enums`, `constants`. Create only the sub-packages
+  the feature needs (`caretaker` shows the full shape). `profile`, `user` and
+  `bank` still keep their interfaces in `service`; move them when you next
+  touch those features.
 - `infrastructure/<capability>/`: the interface features depend on (business
   terms, no vendor names), its `model/` and `exception/`, and one sub-package
   per vendor (`razorpay/`) holding config, gateway, mapper and vendor DTOs.

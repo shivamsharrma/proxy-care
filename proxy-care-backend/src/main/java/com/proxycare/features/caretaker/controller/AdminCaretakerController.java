@@ -2,7 +2,7 @@ package com.proxycare.features.caretaker.controller;
 
 import com.proxycare.features.caretaker.dto.request.KycDecisionRequest;
 import com.proxycare.features.caretaker.dto.response.CaretakerResponse;
-import com.proxycare.features.caretaker.service.IAdminCaretakerService;
+import com.proxycare.features.caretaker.interfaces.IAdminCaretakerService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

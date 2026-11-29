@@ -1,4 +1,4 @@
-package com.proxycare.features.caretaker.service;
+package com.proxycare.features.caretaker.interfaces;
 
 import com.proxycare.features.caretaker.dto.request.KycDecisionRequest;
 import com.proxycare.features.caretaker.dto.response.CaretakerResponse;

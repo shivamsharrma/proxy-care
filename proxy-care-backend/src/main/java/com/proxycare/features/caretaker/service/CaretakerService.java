@@ -17,6 +17,7 @@ import com.proxycare.features.caretaker.enums.*;
 import com.proxycare.features.caretaker.exception.CaretakerNotFoundException;
 import com.proxycare.features.caretaker.exception.EmailAlreadyInUseException;
 import com.proxycare.features.caretaker.exception.KycStepLockedException;
+import com.proxycare.features.caretaker.interfaces.ICaretakerService;
 import com.proxycare.features.caretaker.mapper.CaretakerMapper;
 import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
 import com.proxycare.features.caretaker.repository.CaretakerRepository;

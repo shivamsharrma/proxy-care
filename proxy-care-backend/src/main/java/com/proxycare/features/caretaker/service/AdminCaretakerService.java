@@ -9,6 +9,7 @@ import com.proxycare.features.caretaker.enums.OnboardingStatus;
 import com.proxycare.features.caretaker.enums.VideoVerificationStatus;
 import com.proxycare.features.caretaker.exception.CaretakerNotFoundException;
 import com.proxycare.features.caretaker.exception.KycNotSubmittedException;
+import com.proxycare.features.caretaker.interfaces.IAdminCaretakerService;
 import com.proxycare.features.caretaker.mapper.CaretakerMapper;
 import com.proxycare.features.caretaker.repository.CaretakerRepository;
 import java.util.UUID;

@@ -2,6 +2,7 @@ package com.proxycare.features.caretaker.service;
 
 import com.proxycare.features.caretaker.entity.WebhookEventEntity;
 import com.proxycare.features.caretaker.enums.WebhookProvider;
+import com.proxycare.features.caretaker.interfaces.IBankVerificationWebhookService;
 import com.proxycare.features.caretaker.repository.BankVerificationRequestRepository;
 import com.proxycare.features.caretaker.repository.WebhookEventRepository;
 import com.proxycare.infrastructure.payout.gateway.IBankVerificationService;

@@ -1,4 +1,4 @@
-package com.proxycare.features.caretaker.service;
+package com.proxycare.features.caretaker.scheduler;
 
 import com.proxycare.features.caretaker.config.BankVerificationJobProperties;
 import lombok.RequiredArgsConstructor;
