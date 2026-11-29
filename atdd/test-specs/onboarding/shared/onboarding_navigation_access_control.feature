@@ -39,7 +39,7 @@ Feature: Onboarding navigation, routing and access control
     Then I should see the "KYC checklist" screen
     When I complete "Basic information" and tap "Save and continue"
     Then I should see the "Photo & identity check" screen
-    When I take a photo, pick a slot and tap "Book call"
+    When I take a photo, choose a call time and tap "Book call"
     Then I should see the "Payout account" screen
     When I enter valid bank details and tap "Submit for review"
     Then I should see the "Under review" screen
