@@ -1,0 +1,25 @@
+import '../../../shared/models/result.dart';
+import 'error_mapper.dart';
+import '../reporting/error_reporter.dart';
+import '../failure/failure.dart';
+
+/// Runs a repository operation and returns its [Result]:
+///
+/// * a value becomes a [Success];
+/// * an [Exception] is mapped by [ErrorMapper];
+///   unexpected ones are also sent to [errorReporter];
+/// * an [Error] is a programming error and is rethrown to the global handlers.
+Future<Result<T>> guardResult<T>(
+  Future<T> Function() action, {
+  required ErrorReporter errorReporter,
+}) async {
+  try {
+    return Success(await action());
+  } on Exception catch (error, stackTrace) {
+    final failure = ErrorMapper.map(error);
+    if (failure is UnexpectedFailure || failure is ServerFailure) {
+      errorReporter.report(error, stackTrace, context: 'repository');
+    }
+    return Failure(failure);
+  }
+}

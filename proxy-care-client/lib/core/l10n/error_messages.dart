@@ -1,5 +1,5 @@
-import '../error/failure.dart';
-import '../error/user_error_kind.dart';
+import '../error/failure/failure.dart';
+import '../error/failure/user_error_kind.dart';
 import 'generated/app_localizations.dart';
 
 /// User-facing error messages, from localization resources only.

@@ -1,4 +1,4 @@
-import '../../core/error/failure.dart';
+import '../../core/error/failure/failure.dart';
 
 /// The outcome of an operation that can fail in an expected way: a
 /// [Success] holding a value or a [Failure] holding an [AppFailure].
@@ -10,8 +10,8 @@ import '../../core/error/failure.dart';
 /// switch (result) {
 ///   case Success(:final value):
 ///     // use value
-///   case Failure(failure: ValidationFailure(:final invalidFields)):
-///     // mark invalidFields with localized copy
+///   case Failure(failure: ValidationFailure(:final fieldErrors)):
+///     // mark fieldErrors.keys with localized copy
 ///   case Failure(:final failure):
 ///     // show a generic state for failure
 /// }

@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:json_annotation/json_annotation.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../error/app_exception.dart';
+import '../error/mapping/error_mapper.dart';
 
-/// Turns a response body that does not match its DTO into a
-/// `ServerException.invalidResponse`.
+/// Turns a response body that does not match its DTO into a `DioException`,
+/// which `ErrorMapper` maps to `ServerFailure.invalidResponse`.
 ///
 /// Pass it as `errorLogger` when creating a Retrofit API class:
 /// `PatientApi(dio, errorLogger: ref.watch(parseErrorLoggerProvider))`.
@@ -30,10 +29,12 @@ final class InvalidResponseLogger implements ParseErrorLogger {
     RequestOptions options, {
     Response<dynamic>? response,
   }) {
-    if (error is TypeError || error is FormatException || error is CheckedFromJsonException) {
-      throw ServerException.invalidResponse(
-        statusCode: response?.statusCode,
-        cause: error,
+    if (ErrorMapper.isInvalidResponsePayload(error)) {
+      throw DioException(
+        requestOptions: options,
+        response: response,
+        error: error,
+        stackTrace: stackTrace,
       );
     }
   }

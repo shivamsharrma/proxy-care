@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../error/error_reporter.dart';
+import '../error/reporting/error_reporter.dart';
 import '../platform/app_platform.dart';
 
 /// Whether the user lets the app show notifications.

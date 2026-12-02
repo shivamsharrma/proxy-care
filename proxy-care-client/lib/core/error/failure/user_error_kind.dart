@@ -46,9 +46,6 @@ enum UserErrorKind {
 
   /// The message category for [failure], or null for a cancelled operation
   /// (nothing to tell the user).
-  ///
-  /// A feature [DomainFailure] shows the business-rule message unless the
-  /// feature gives it a dedicated one.
   static UserErrorKind? of(AppFailure failure) => switch (failure) {
     NetworkFailure(isTimeout: true) => timeout,
     NetworkFailure() => network,
@@ -58,7 +55,6 @@ enum UserErrorKind {
     ValidationFailure() => validation,
     ConflictFailure() => conflict,
     BusinessRuleFailure() => businessRule,
-    DomainFailure() => businessRule,
     RateLimitedFailure() => rateLimited,
     ServerFailure() => server,
     ServiceUnavailableFailure() => serviceUnavailable,

@@ -8,8 +8,8 @@ import 'core/di/bootstrap.dart';
 import 'core/di/config_providers.dart';
 import 'core/di/error_providers.dart';
 import 'core/di/router_providers.dart';
-import 'core/error/error_reporter.dart';
-import 'core/error/global_error_handlers.dart';
+import 'core/error/reporting/error_reporter.dart';
+import 'core/error/reporting/global_error_handlers.dart';
 
 void main() {
   ErrorReporter? reporter;
@@ -36,6 +36,6 @@ void main() {
         ),
       );
     },
-    reporter: () => reporter,
+    errorReporter: () => reporter,
   );
 }

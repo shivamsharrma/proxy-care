@@ -31,7 +31,7 @@ guide to adding a feature is in [docs/feature-guide.md](docs/feature-guide.md).
 Arrows point from the code that depends to the code it depends on.
 
 - **Domain depends on nothing outside itself**, except the pure-Dart
-  contracts `core/error/failure.dart`, `core/error/error_reporter.dart`,
+  contracts `core/error/failure/failure.dart`, `core/error/reporting/error_reporter.dart`,
   `core/config` and `shared/models`.
 - **Data depends on domain.** It implements domain repository interfaces and
   uses core infrastructure (Dio, secure storage).
@@ -50,7 +50,7 @@ Arrows point from the code that depends to the code it depends on.
 | Domain imports no Dio, Riverpod, secure storage or `json_annotation` | Yes |
 | Domain imports nothing from `data/` or `presentation/` | Yes |
 | Types the domain uses (`shared/models`, `core/config`, `AppFailure`, `ErrorReporter`) are pure Dart | Yes |
-| Infrastructure exceptions (`AppException`, `ErrorMapper`, `guardResult`, `decodeResponse`) are used only by core and data, never by domain, presentation or shared | Yes |
+| `ErrorMapper` and `guardResult` (which know Dio) are used only by core and data, never by domain, presentation or shared | Yes |
 | Data imports nothing from `presentation/` | Yes |
 | Presentation imports nothing from `data/` and no Dio | Yes |
 | `core/` and `shared/` import no feature | Yes |
@@ -81,7 +81,7 @@ lib/
 │   ├── di/                  Core providers, root container, bootstrap
 │   ├── auth/                Authentication session and state, Supabase
 │   │                        adapter, authorization, biometric gate
-│   ├── error/               Exceptions, failures, error mapper, repository
+│   ├── error/               Failures, error mapper, repository
 │   │                        guard, crash reporter, global error handlers
 │   ├── l10n/                ARB strings, generated localizations, error
 │   │                        messages
@@ -268,9 +268,8 @@ Build a feature from the inside out (walkthrough:
    - `dto/`: request and response classes matching the API exactly, using
      `json_serializable` (or Freezed with JSON).
    - `mappers/`: explicit conversion between DTOs and entities.
-   - `datasources/`: talk to Dio or storage; return DTOs; parse bodies with
-     `decodeResponse`; let transport errors propagate (Dio exceptions or
-     `AppException`s).
+   - `datasources/`: talk to Dio or storage; return DTOs; let transport
+     errors propagate (`DioException`s).
    - `repositories/`: `AuthRepositoryImpl implements AuthRepository`; wrap
      each operation in `guardResult`, which maps infrastructure errors to an
      `AppFailure` and returns a `Result` (see [Errors](#errors)).
@@ -326,13 +325,11 @@ Rules:
 
 ## Errors
 
-Three kinds of error, each with its own type and its own layer:
+One kind of error, with its own type:
 
 | Kind | Type | Produced by | Seen by |
 | --- | --- | --- | --- |
-| Infrastructure exception | `AppException` (sealed): `NetworkException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ValidationException` (field errors), `ServerException` (incl. `invalidResponse`), `TimeoutException`, `CancelledException`, `UnknownException` | `ErrorMapper` from Dio errors, HTTP statuses, the backend's `ApiError` bodies and serialization errors | Core and data only |
-| Application failure | `AppFailure` (sealed): `NetworkFailure` (incl. timeouts), `UnauthorizedFailure`, `ForbiddenFailure`, `NotFoundFailure`, `ValidationFailure`, `ConflictFailure`, `BusinessRuleFailure`, `RateLimitedFailure`, `ServiceUnavailableFailure`, `ServerFailure`, `CancelledFailure`, `UnexpectedFailure` | Repositories, from an `AppException` (`toFailure()`) | Domain and presentation |
-| Domain failure | subclasses of `DomainFailure` (an `AppFailure`) | Features, for business rules | Domain and presentation |
+| Application failure | `AppFailure` (sealed): `NetworkFailure` (incl. timeouts), `UnauthorizedFailure`, `ForbiddenFailure`, `NotFoundFailure`, `ValidationFailure`, `ConflictFailure`, `BusinessRuleFailure`, `RateLimitedFailure`, `ServiceUnavailableFailure`, `ServerFailure`, `CancelledFailure`, `UnexpectedFailure` | `ErrorMapper`, from Dio errors, HTTP statuses and the backend's `ApiError` bodies (repositories call it through `guardResult`) | Domain and presentation |
 
 Programming errors (`Error`: `TypeError`, `StateError`, failed asserts) are
 none of these. They are not caught by repositories; they reach the global
@@ -342,7 +339,6 @@ The flow end to end:
 
 ```text
 Dio / storage / JSON error
-  → ErrorMapper → AppException            (core, data sources)
   → guardResult → Result.failure(AppFailure)   (repository)
   → controller state (AsyncValue / sealed state)  (presentation)
   → AppLocalizations.failureMessage(failure) → localized text  (widget)
@@ -365,25 +361,21 @@ Anything uncaught (framework, platform, zone)
 @override
 Future<Result<Profile>> getProfile() => guardResult(
   () async => (await _remote.fetchProfile()).toEntity(),
-  mapper: _errorMapper,      // errorMapperProvider
   reporter: _errorReporter,  // errorReporterProvider
 );
 ```
 
 - Every public repository method returns `Future<Result<T>>` and never throws
-  an `AppException` or a Dio type.
-- `guardResult` catches `Exception`s only. It maps them with `ErrorMapper`,
-  converts them with `toFailure()`, and reports unknown failures,
-  unreadable responses and 5xx failures to the `ErrorReporter`. An
-  `AppFailure` thrown inside the action passes through; an `Error` is
+  a Dio type.
+- `guardResult` catches `Exception`s only. It maps them with `ErrorMapper`
+  and reports `UnexpectedFailure`s and `ServerFailure`s (5xx, unreadable
+  responses and statuses with no specific failure) to the `ErrorReporter`.
+  An `AppFailure` thrown inside the action passes through; an `Error` is
   rethrown.
-- Data sources decode bodies inside `decodeResponse(() => Dto.fromJson(json))`,
-  which turns a payload of the wrong shape into
-  `ServerException.invalidResponse`. Outside that call a `TypeError` stays a
-  bug.
-- A repository that needs a domain failure checks the backend code before
-  returning, for example
-  `Failure(failure: ServerFailure(code: 'SLOT_TAKEN')) => const Failure(SlotUnavailable())`.
+- A response body of the wrong shape becomes `ServerFailure.invalidResponse`
+  (see `InvalidResponseLogger`). Elsewhere a `TypeError` stays a bug.
+- A screen that needs a specific business rule checks `failure.code` on a
+  `BusinessRuleFailure`.
 
 ### Backend errors
 
@@ -401,14 +393,10 @@ with null members omitted:
 }
 ```
 
-`BackendErrorParser.parse` reads `code`, `message` (parsed only),
-`fieldErrors` (field → one message, `Map<String, String>`) and
-`meta.traceId`; JSON text is read too, and it never throws (an unrelated
-body gives an empty `BackendError`, a malformed member is skipped).
-`traceId` is kept as `AppException.traceId`, for logs and support. An
-endpoint with a different structure passes its own `ErrorBodyParser` to
-`ErrorMapper` (or to one `fromResponse` call); the default is never guessed
-per response. The codes are `BackendErrorCode`, named exactly as the
+`ApiError.tryParse` reads `code`, `message`, `fieldErrors` (field → one
+message) and `meta` (`traceId`, `timestamp`); any other body (an HTML page,
+an empty body) gives null and the HTTP status alone classifies the error.
+`traceId` is kept as `AppFailure.traceId`, for logs and support. The codes are `ApiErrorCode`, named exactly as the
 backend's `ErrorCode` (`VALIDATION_FAILED`, `MALFORMED_REQUEST`,
 `INVALID_PARAMETER`, `UNAUTHENTICATED`, `ACCESS_DENIED`,
 `RESOURCE_NOT_FOUND`, `PROFILE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`,
@@ -426,21 +414,21 @@ never sends 412, 428 or 429; a version clash is 409
 `CONCURRENT_MODIFICATION`. The client's handling of those statuses and
 headers is kept but not enforced by the backend today.
 
-| Status | Exception → failure |
+| Status | Failure |
 | --- | --- |
-| any 4xx with field errors | `ValidationException` → `ValidationFailure` |
-| 400 | `ValidationException` → `ValidationFailure` |
-| 422 (any code) | `ServerException` → `BusinessRuleFailure` |
-| 401 | `UnauthorizedException` → `UnauthorizedFailure` |
-| 403 | `ForbiddenException` → `ForbiddenFailure` |
-| 404, 410 | `NotFoundException` → `NotFoundFailure` |
-| 408, 504 | `TimeoutException` → `NetworkFailure(isTimeout: true)` |
-| 409, 412 | `ServerException` → `ConflictFailure` (reload, then retry; the backend sends only 409) |
-| 428 | `ServerException` → `ServerFailure` (not sent by the backend today) |
-| 429 | `ServerException` → `RateLimitedFailure` (not sent by the backend today) |
-| 503 | `ServerException` → `ServiceUnavailableFailure` |
-| other 4xx | `ServerException` → `ServerFailure` (`ServiceUnavailableFailure` for `EXTERNAL_SERVICE_UNAVAILABLE`) |
-| other 5xx | `ServerException` → `ServerFailure` (`ServiceUnavailableFailure` for `EXTERNAL_SERVICE_UNAVAILABLE`) |
+| any 4xx with field errors | `ValidationFailure` |
+| 400 | `ValidationFailure` |
+| 422 (any code) | `BusinessRuleFailure` |
+| 401 | `UnauthorizedFailure` |
+| 403 | `ForbiddenFailure` |
+| 404, 410 | `NotFoundFailure` |
+| 408, 504 | `NetworkFailure(isTimeout: true)` |
+| 409, 412 | `ConflictFailure` (reload, then retry; the backend sends only 409) |
+| 428 | `ServerFailure` (not sent by the backend today) |
+| 429 | `RateLimitedFailure` (not sent by the backend today) |
+| 503 | `ServiceUnavailableFailure` |
+| other 4xx | `ServerFailure` (`ServiceUnavailableFailure` for `EXTERNAL_SERVICE_UNAVAILABLE`) |
+| other 5xx | `ServerFailure` (`ServiceUnavailableFailure` for `EXTERNAL_SERVICE_UNAVAILABLE`) |
 
 ### Presentation: user-facing messages
 
@@ -448,11 +436,9 @@ All user-facing text lives in ARB files (`lib/core/l10n/arb/`, English for
 now). `UserErrorKind.of(failure)` (pure Dart) picks the message category;
 `AppLocalizations.failureMessage(failure)` returns its localized text, and
 `fieldErrorMessage(failure, field)` the localized validation message for a
-rejected form field (`ValidationFailure.invalidFields` carries field names
-only, never the backend's field text). Screens never show
-`AppFailure.message`, backend messages, exception text or stack traces. A
-cancelled operation has no message. Feature `DomainFailure`s show the
-business-rule message unless the feature adds its own string.
+rejected form field (`ValidationFailure.fieldErrors` carries the backend's
+field messages). Screens never show `AppFailure.message`, exception text or
+stack traces. A cancelled operation has no message.
 
 ### Crash reporting
 
@@ -534,7 +520,7 @@ final profileApiProvider = Provider<ProfileApi>(
 
 Run `make gen` after adding or changing an API interface. DTOs use
 `json_serializable`; a body that does not match its DTO is a
-`ServerException.invalidResponse`: `InvalidResponseLogger` (the
+`ServerFailure.invalidResponse`: `InvalidResponseLogger` (the
 `errorLogger` above) converts the `TypeError` or `FormatException` raised
 while decoding, and `ErrorMapper` maps the one raised by Dio's own cast of
 the response body.
@@ -568,7 +554,7 @@ were added (checked against Dio's source and by `dio_factory_test.dart`):
 
 A retry (5) runs through the whole chain again, so it gets a fresh token
 and its own log line with the same correlation ID. Errors leave the chain
-as `DioException`s; `guardResult` maps them to `AppException`s with
+as `DioException`s; `guardResult` maps them to `AppFailure`s with
 `ErrorMapper` (see [Errors](#errors)).
 
 ### Retries
@@ -577,8 +563,7 @@ GET only: connection errors, timeouts and HTTP 502, 503, 504; at most 3
 retries, 0.5 s / 1 s / 2 s apart (`NetworkConfig`). Never: other methods
 (the backend does not enforce idempotency keys, so a repeated write could
 happen twice), cancelled requests and every other status. A `Retry-After`
-header is not honoured; `ErrorMapper` still puts it on the exception as
-`ServerException.retryAfter` for the screen. The 401 is not retried or
+header is not honoured (the backend sends none). The 401 is not retried or
 refreshed by the app: the Supabase SDK refreshes tokens before they expire.
 
 ### Responses

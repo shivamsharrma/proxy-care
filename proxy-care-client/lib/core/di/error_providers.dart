@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../error/crash_reporter.dart';
-import '../error/error_mapper.dart';
-import '../error/error_reporter.dart';
-import '../error/logger_error_reporter.dart';
+import '../error/reporting/crash_reporter.dart';
+import '../error/reporting/error_reporter.dart';
+import '../error/reporting/logger_error_reporter.dart';
 import 'observability_providers.dart';
 
 /// Destination for errors that nothing else handled.
@@ -22,8 +21,3 @@ final errorReporterProvider = Provider<ErrorReporter>(
 final crashReporterProvider = Provider<CrashReporter>(
   (ref) => const NoopCrashReporter(),
 );
-
-/// Translates infrastructure errors (Dio, HTTP status, backend error bodies,
-/// serialization) into `AppException`s. Data sources and repositories read
-/// it; see `guardResult`.
-final errorMapperProvider = Provider<ErrorMapper>((ref) => const ErrorMapper());
