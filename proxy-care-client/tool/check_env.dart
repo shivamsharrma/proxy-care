@@ -42,6 +42,8 @@ void main(List<String> arguments) {
       featureFlags: read(Env.featureFlagsKey),
       supabaseUrl: read(Env.supabaseUrlKey),
       supabasePublishableKey: read(Env.supabasePublishableKeyKey),
+      termsUrl: read(Env.termsUrlKey),
+      privacyUrl: read(Env.privacyUrlKey),
       // Files are used for real builds, so they must name the environment.
       requireExplicitEnvironment: true,
     );

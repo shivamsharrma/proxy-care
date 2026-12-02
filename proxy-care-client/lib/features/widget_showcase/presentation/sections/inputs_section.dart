@@ -18,6 +18,8 @@ class _InputsSectionState extends State<InputsSection> {
   final _disabled = TextEditingController(text: 'Not editable');
   final _invalid = TextEditingController(text: '98765');
   final _mobile = TextEditingController();
+  final _readOnly = TextEditingController(text: '+91 9988776655');
+  final _ifsc = TextEditingController(text: 'HDFC0001234');
   String? _mobileError;
   String _otp = '';
 
@@ -27,6 +29,8 @@ class _InputsSectionState extends State<InputsSection> {
     _disabled.dispose();
     _invalid.dispose();
     _mobile.dispose();
+    _readOnly.dispose();
+    _ifsc.dispose();
     super.dispose();
   }
 
@@ -46,8 +50,7 @@ class _InputsSectionState extends State<InputsSection> {
       title: 'Input fields',
       description:
           'PcTextField states and input types, and the 6-digit PcOtpInput. '
-          'Tap a field to see its focused state. PcTextField has no '
-          'read-only mode, so none is shown.',
+          'Tap a field to see its focused state.',
       specimens: [
         ShowcaseSpecimen(
           label: 'PcTextField · states',
@@ -93,6 +96,21 @@ class _InputsSectionState extends State<InputsSection> {
             error: _mobileError,
             helper: 'We send the code to this number',
             onChanged: _validateMobile,
+          ),
+        ),
+        ShowcaseSpecimen(
+          label: 'PcTextField · read-only, trailing, no paste',
+          note: 'Read-only shows no keyboard; trailing holds a 20px control; the last field blocks paste.',
+          child: ShowcaseColumn(
+            children: [
+              PcTextField(label: 'Contact number', controller: _readOnly, readOnly: true),
+              PcTextField(
+                label: 'IFSC',
+                controller: _ifsc,
+                trailing: const CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const PcTextField(label: 'Re-enter account number', allowPaste: false, obscureText: true),
+            ],
           ),
         ),
         const ShowcaseSpecimen(

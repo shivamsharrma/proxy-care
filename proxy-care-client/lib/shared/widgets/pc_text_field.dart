@@ -13,6 +13,10 @@ import '../../core/theme/tokens/pc_states.dart';
 /// Error state follows the page's recommended spec: 2px `color-error-500`
 /// border, label and message in `color-error-500`, the message replacing
 /// the helper, and a 20px error icon trailing.
+///
+/// A [readOnly] field shows its value without a keyboard (a verified
+/// contact number); [trailing] holds a small status control such as a
+/// loading indicator; [allowPaste] false removes paste (a re-enter field).
 class PcTextField extends StatelessWidget {
   /// Creates a text field.
   const PcTextField({
@@ -31,6 +35,9 @@ class PcTextField extends StatelessWidget {
     this.inputFormatters,
     this.autofillHints,
     this.obscureText = false,
+    this.readOnly = false,
+    this.trailing,
+    this.allowPaste = true,
     this.onChanged,
     this.onSubmitted,
   });
@@ -77,6 +84,19 @@ class PcTextField extends StatelessWidget {
   /// Hides the text (passwords).
   final bool obscureText;
 
+  /// Shows the value without letting it change: no keyboard, no cursor.
+  /// Unlike a disabled field it keeps full contrast and stays readable by
+  /// screen readers.
+  final bool readOnly;
+
+  /// A 20px control at the end of the field (for example a progress
+  /// indicator). The error icon replaces it while [error] is set.
+  final Widget? trailing;
+
+  /// False removes paste from the context menu and the keyboard shortcut,
+  /// so the value must be typed.
+  final bool allowPaste;
+
   /// Called on every change.
   final ValueChanged<String>? onChanged;
 
@@ -108,10 +128,13 @@ class PcTextField extends StatelessWidget {
       return colors.textMuted;
     }
 
-    return TextField(
+    final field = TextField(
       controller: controller,
       focusNode: focusNode,
       enabled: enabled,
+      readOnly: readOnly,
+      showCursor: readOnly ? false : null,
+      contextMenuBuilder: allowPaste ? _defaultContextMenu : _contextMenuWithoutPaste,
       keyboardType: multiline ? TextInputType.multiline : keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
@@ -147,7 +170,7 @@ class PcTextField extends StatelessWidget {
                 size: PcSizes.iconMd,
                 color: colors.errorTone.accent,
               )
-            : null,
+            : _trailing(),
         contentPadding: EdgeInsets.symmetric(
           horizontal: PcSpacing.space4,
           vertical: verticalPadding,
@@ -160,5 +183,30 @@ class PcTextField extends StatelessWidget {
         disabledBorder: border(disabledColor, PcBorders.thin),
       ),
     );
+    if (allowPaste) return field;
+    return Actions(
+      actions: {PasteTextIntent: DoNothingAction(consumesKey: false)},
+      child: field,
+    );
   }
+
+  Widget? _trailing() {
+    final trailing = this.trailing;
+    if (trailing == null) return null;
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: SizedBox.square(dimension: PcSizes.iconMd, child: trailing),
+    );
+  }
+
+  static Widget _defaultContextMenu(BuildContext context, EditableTextState state) => AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
+
+  static Widget _contextMenuWithoutPaste(BuildContext context, EditableTextState state) => AdaptiveTextSelectionToolbar.buttonItems(
+    anchors: state.contextMenuAnchors,
+    buttonItems: [
+      for (final item in state.contextMenuButtonItems)
+        if (item.type != ContextMenuButtonType.paste) item,
+    ],
+  );
 }

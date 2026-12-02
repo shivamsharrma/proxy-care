@@ -19,6 +19,8 @@ final class IndiaDisplayFormatters {
     this.zone = ServiceTimeZone.india,
   }) : _date = DateFormat('d MMM y', language),
        _time = DateFormat('h:mm a', language),
+       _shortDay = DateFormat('EEE, d MMM', language),
+       _weekday = DateFormat('EEE', language),
        _number = NumberFormat.decimalPattern('${language}_IN'),
        _language = language;
 
@@ -31,6 +33,8 @@ final class IndiaDisplayFormatters {
 
   final DateFormat _date;
   final DateFormat _time;
+  final DateFormat _shortDay;
+  final DateFormat _weekday;
   final NumberFormat _number;
   final String _language;
 
@@ -42,6 +46,16 @@ final class IndiaDisplayFormatters {
 
   /// The time of an [instant] in [zone]: `10:30 AM IST`.
   String timeInZone(DateTime instant) => '${_time.format(zone.toWallClock(instant))} ${zone.name}';
+
+  /// The clock time of an [instant] in [zone], without the zone name:
+  /// `10:30 AM`. Only where the screen already says the zone.
+  String clockTimeInZone(DateTime instant) => _time.format(zone.toWallClock(instant));
+
+  /// A civil date with its weekday: `Fri, 4 Dec`.
+  String shortCivilDate(DateTime date) => _shortDay.format(date);
+
+  /// The short weekday of a civil date: `Fri`.
+  String weekdayOf(DateTime date) => _weekday.format(date);
 
   /// Date and time of an [instant] in [zone]: `15 Nov 2026, 10:30 AM IST`.
   String dateTimeInZone(DateTime instant) => '${dateInZone(instant)}, ${timeInZone(instant)}';

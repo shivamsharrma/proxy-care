@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../router/app_router.dart';
 import '../router/notification_navigator.dart';
+import '../router/route_guard_contribution.dart';
 import '../router/route_guards.dart';
 import '../router/route_module.dart';
 import '../router/router_options.dart';
@@ -22,6 +23,12 @@ final routeModulesProvider = Provider<List<RouteModule>>((ref) => const []);
 /// App-wide router settings (redirect destinations, deep links, fallbacks).
 final routerOptionsProvider = Provider<RouterOptions>(
   (ref) => const RouterOptions(),
+);
+
+/// Guards a feature adds after the core guards (for example onboarding
+/// progress). None by default; `main.dart` overrides it per app.
+final routeGuardContributionProvider = Provider<RouteGuardContribution>(
+  (ref) => RouteGuardContribution.none,
 );
 
 /// Feature availability for `AuthenticatedAccess.feature`: the
@@ -58,17 +65,19 @@ final routeRegistryProvider = Provider<RouteRegistry>(
 );
 
 /// The app's single router. Re-runs its guards whenever the
-/// authentication state changes.
+/// authentication state or an extra guard's inputs change.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(authenticationStateProvider, (_, _) => refresh.value++);
+  final contribution = ref.watch(routeGuardContributionProvider);
   final router = createAppRouter(
     registry: ref.watch(routeRegistryProvider),
     options: ref.watch(routerOptionsProvider),
     authentication: () => ref.read(authenticationStateProvider),
     authorizer: ref.watch(routeAuthorizerProvider),
     navigatorKey: ref.watch(rootNavigatorKeyProvider),
-    refreshListenable: refresh,
+    refreshListenable: Listenable.merge([refresh, ?contribution.refresh]),
+    extraGuards: contribution.guards,
   );
   ref.onDispose(() {
     router.dispose();
