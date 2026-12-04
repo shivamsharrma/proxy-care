@@ -50,7 +50,7 @@ Imports: `core/theme/theme.dart` (tokens and theme) and
 | --- | --- |
 | Button: Filled, Tonal, Outlined, Text, Destructive filled / text; sizes 64 / 56 / 48 / 52 / 44 / 40; states hover, focus, pressed, disabled (+ reason caption), loading | `PcButton` (`PcButtonVariant`, `PcButtonSize`; `size: null` = density screen action) |
 | Icon button: Standard, Filled, Tonal, On-map, Info (44) | `PcIconButton` (required `semanticLabel`) |
-| Text field: outlined input, textarea; default / focus / filled / error / disabled | `PcTextField` (`multiline`) |
+| Text field: outlined input, textarea; default / focus / filled / error / disabled; read-only, trailing control, paste blocked | `PcTextField` (`multiline`, `readOnly`, `trailing`, `allowPaste`) |
 | OTP input: 6 cells, active, error | `PcOtpInput` |
 | Chip: choice, time slot, language toggle | `PcChoiceChip` (`PcChipType`) |
 | Segmented button | `PcSegmentedButton<T>` |
@@ -59,7 +59,10 @@ Imports: `core/theme/theme.dart` (tokens and theme) and
 | Switch 52×32 | `PcSwitch` |
 | Card: surface, stat tile, role card, attention, expandable, key–value summary | `PcCard` (`PcCardVariant`), `PcStatTile`, `PcRoleCard`, `PcExpandableCard`, `PcSummary` |
 | Status card | `PcBanner.status` with a `trailing` control |
-| List group: rows, dividers, icon wells, group header | `PcListGroup`, `PcListRow`, `PcIconWell`, `PcSectionLabel` |
+| List group: rows, dividers, icon wells, group header, checklist row | `PcListGroup`, `PcListRow`, `PcChecklistRow` (`PcChecklistState`), `PcIconWell`, `PcSectionLabel` |
+| Status timeline (Under review) | `PcTimeline` (`PcTimelineEntry`, `PcTimelineState`) |
+| Loading placeholder (skeleton) | `PcSkeleton`, `PcSkeleton.line` |
+| Caretaker profile photo frame 96×120 | `PcPortraitPhotoFrame` |
 | Badge: status (4 tones), tag, count | `PcStatusBadge`, `PcTag`, `PcCountBadge` |
 | Banner: note, status banner (4 tones) | `PcBanner.note`, `PcBanner.status` |
 | Notification: snackbar, heads-up, tooltip / info tip | `showPcSnackBar` + `PcSnackBarContent`, `PcHeadsUpNotification`, `PcInfoTip` |
@@ -87,13 +90,8 @@ dependency or decision first:
 - **Select field** (TextField page: 12px side padding). It needs a decision on
   the picker (Material `DropdownMenu` vs a bottom-sheet list), which the spec
   does not show.
-- **Checklist row** (ListGroup page: 24px native checkbox). Material's checkbox
-  is 18px; matching 24px needs a custom checkbox, deferred to the checklist
-  feature.
 - **Top app bar greeting block and earnings pill.** They are tab-root content
   for the Home and Earnings features.
-- **Caretaker profile photo frame** (96×120 dashed placeholder). It needs the
-  camera / upload flow.
 - **Search / loading illustration** (concentric circles). It belongs to the
   matching screen.
 - **Custom icon set.** The spec describes a custom outline set; the MVP
@@ -142,3 +140,6 @@ what the right-hand column says, and nothing else is assumed.
 | A34 | Motion | No durations or curves in the spec | Components change state without custom animations (framework defaults only). |
 | A35 | "Still open" items in the Decisions log (badge wrap on H-CArrive, C-Review button order, 22px call icons, large pickup code) | Open design calls | Not encoded: they are screen-level. `PcIconButton` always uses the specified 24px icon. |
 | A36 | Section 4: "When a border goes 1px → 2px on select/focus, padding drops by 1px so content doesn't shift" | This is CSS's box model (border outside the padding). Flutter shapes paint their border inside the box. | Card and selection-card padding is the spec padding plus the 1px base border, at every border width. Content sits exactly where the CSS puts it and never moves. |
+| A37 | ListGroup page: checklist row "24px native checkbox" | A checkbox implies the user ticks steps; KYC steps are done by completing a screen | `PcChecklistRow` shows a 24px state icon (Material `check_circle` / `radio_button_checked` / `radio_button_unchecked`) plus a status badge, so the state is also in words. Provisional (OQ-4). |
+| A38 | Skeleton, timeline, read-only field, paste-blocked field | Not specified | `PcSkeleton`: static `color-surface-container` blocks, no shimmer (A34). `PcTimeline`: 24px state icons joined by a 2px connector (`color-primary-500` below a done step, `color-outline-variant` otherwise), `list-title` / `list-meta` text. `PcTextField.readOnly`: normal contrast, no cursor or keyboard. `allowPaste: false`: paste removed from the context menu and the shortcut. Provisional (OQ-4). |
+| A39 | Portrait photo frame "96×120 dashed" | Radius, dash and icon missing | `radius-lg`, the empty state's 4/4 dashes in `color-outline-variant`, a 32px `person_outline` in `color-outline`; a photo is cropped to fill inside a 1px `color-border`. |

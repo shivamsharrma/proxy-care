@@ -26,6 +26,8 @@ dependencies:
   retrofit: ^4.10.0
   uuid: ^4.6.0
   dio_smart_retry: ^7.0.1
+  camera: ^0.12.2
+  permission_handler: ^13.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -14,7 +14,8 @@ import 'router_placeholder.dart';
 ///
 /// [authentication] is read on every redirect, and [refreshListenable]
 /// must fire when it changes so the guards run again (for example when a
-/// session expires on a protected route).
+/// session expires on a protected route). [extraGuards] run after the core
+/// guards, in order.
 GoRouter createAppRouter({
   required RouteRegistry registry,
   required RouterOptions options,
@@ -23,6 +24,7 @@ GoRouter createAppRouter({
   required GlobalKey<NavigatorState> navigatorKey,
   Listenable? refreshListenable,
   List<NavigatorObserver>? observers,
+  List<RouteGuard> extraGuards = const [],
 }) {
   final destinations = options.destinations;
   for (final location in [
@@ -38,6 +40,7 @@ GoRouter createAppRouter({
     DeepLinkGuard(policy: options.deepLinks, destinations: destinations),
     AuthenticationGuard(destinations),
     AuthorizationGuard(authorizer: authorizer, destinations: destinations),
+    ...extraGuards,
   ]);
 
   return GoRouter(

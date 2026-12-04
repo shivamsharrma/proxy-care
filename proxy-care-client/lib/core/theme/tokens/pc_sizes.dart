@@ -109,6 +109,12 @@ abstract final class PcSizes {
   /// Checklist row minimum height.
   static const double checklistRow = 56;
 
+  /// Checklist and timeline state icon (ListGroup page: 24px).
+  static const double stateIcon = 24;
+
+  /// Timeline connector width.
+  static const double timelineConnector = 2;
+
   /// `size-badge`: status badge, family app.
   static const double badge = 28;
 
@@ -175,6 +181,12 @@ abstract final class PcSizes {
 
   /// `size-avatar-lg`.
   static const double avatarLg = 48;
+
+  /// Caretaker profile photo frame width.
+  static const double portraitFrameWidth = 96;
+
+  /// Caretaker profile photo frame height.
+  static const double portraitFrameHeight = 120;
 
   // Navigation and progress.
 

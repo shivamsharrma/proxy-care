@@ -5,5 +5,7 @@
   "ENABLE_LOGGING": "false",
   "FEATURE_FLAGS": "",
   "SUPABASE_URL": "",
-  "SUPABASE_PUBLISHABLE_KEY": ""
+  "SUPABASE_PUBLISHABLE_KEY": "",
+  "TERMS_URL": "",
+  "PRIVACY_URL": ""
 }

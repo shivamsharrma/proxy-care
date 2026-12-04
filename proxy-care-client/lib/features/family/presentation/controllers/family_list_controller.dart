@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../onboarding/domain/entities/onboarding_destination.dart';
+import '../../domain/entities/patient.dart';
+import '../../family_providers.dart';
+import '../../../../core/utils/no_automatic_retry.dart';
+
+/// The family members shown on Family linked (06), in the order added.
+/// Loaded each time the screen opens; retry with `ref.invalidate`.
+final familyListProvider = AsyncNotifierProvider.autoDispose<FamilyListController, List<Patient>>(
+  FamilyListController.new,
+  retry: noAutomaticRetry,
+);
+
+/// Loads the linked family members and finishes onboarding.
+final class FamilyListController extends AsyncNotifier<List<Patient>> {
+  @override
+  Future<List<Patient>> build() async {
+    final saved = (await ref.read(userProfileRepositoryProvider).load()).getOrThrow();
+    return saved?.patients ?? const [];
+  }
+
+  /// "Book a caretaker": onboarding is complete (a profile with at least
+  /// one family member), so the person continues at Home.
+  void finishOnboarding() => ref.read(familyOnboardingRecorderProvider).reached(OnboardingDestination.userHome);
+}

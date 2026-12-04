@@ -3,8 +3,14 @@
 Localization with Flutter's ARB tooling (`flutter gen-l10n`, configured in
 `l10n.yaml`).
 
-- `arb/app_en.arb`: every user-facing string. English only for now; add
-  `app_<locale>.arb` to add a language.
+- `arb/app_en.arb`: every user-facing string (the template).
+- `arb/app_hi.arb`: Hindi. **Draft:** written by the developer from the
+  English placeholder copy and not yet reviewed by a Hindi speaker (plan
+  OQ-8); review it before release.
+- `locale_preference.dart`: the language the user picked on Welcome, kept
+  on the device (`SecureKeyValueStore`); read through `appLanguageProvider`
+  (`core/di/locale_providers.dart`), which `main.dart` loads before the
+  first frame.
 - `generated/`: output of `flutter gen-l10n` (`make gen`). Committed and
   checked by CI; never edit by hand.
 - `error_messages.dart`: the central failure → message mapping
@@ -13,10 +19,11 @@ Localization with Flutter's ARB tooling (`flutter gen-l10n`, configured in
 
 ## Locales
 
-English (`en`) is the only and initial locale. `MaterialApp` uses
-`AppLocalizations.supportedLocales`, so a device in any other language
-falls back to English. Dates and numbers are formatted for India by
-`IndiaDisplayFormatters` (`core/formatting`), not by the ARB files.
+English (`en`) and Hindi (`hi`). The app always sets `MaterialApp.locale`
+from the user's choice (`AppLanguage`, `shared/models`), English until one
+is made, so the device language does not decide it. Dates and numbers are
+formatted for India by `IndiaDisplayFormatters` (`core/formatting`), not
+by the ARB files.
 
 To add a language: add `arb/app_<code>.arb` with every key of
 `app_en.arb`, run `make gen`, and commit the generated files.

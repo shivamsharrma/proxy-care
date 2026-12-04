@@ -59,6 +59,11 @@ final class Redactor {
     'instruction',
     'report',
     'patient',
+    'occupation',
+    'marital',
+    'contact',
+    'storagepath',
+    'photo',
   ];
 
   /// Additional name fragments.
