@@ -796,11 +796,15 @@
   },
   "caretakerPhotoRetake": "Retake",
   "@caretakerPhotoRetake": {
-    "description": "Button that discards a captured photo and opens the camera again (C4)."
+    "description": "Button on the camera screen that discards a captured photo and shows the live camera again (C4)."
   },
   "caretakerPhotoUse": "Use photo",
   "@caretakerPhotoUse": {
-    "description": "Button that confirms a captured photo (C4)."
+    "description": "Button on the camera screen that confirms a captured photo (C4)."
+  },
+  "caretakerPhotoCancel": "Cancel",
+  "@caretakerPhotoCancel": {
+    "description": "Button on the camera screen that closes the camera without a photo (C4)."
   },
   "caretakerPhotoReplace": "Retake photo",
   "@caretakerPhotoReplace": {
@@ -814,9 +818,9 @@
   "@caretakerPhotoOpenSettings": {
     "description": "Action that opens the app's system settings (C4)."
   },
-  "caretakerPhotoCameraUnavailable": "The camera can't be opened in this version of the app yet.",
+  "caretakerPhotoCameraUnavailable": "The camera couldn't be opened. Check that this device has a camera and no other app is using it.",
   "@caretakerPhotoCameraUnavailable": {
-    "description": "Message while no camera is available in the build (C4)."
+    "description": "Message when the device has no camera or the camera could not be opened (C4)."
   },
   "caretakerPhotoUploadFailed": "Photo upload failed. Please try again.",
   "@caretakerPhotoUploadFailed": {

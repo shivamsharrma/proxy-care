@@ -19,7 +19,8 @@ import '../widgets/caretaker_labels.dart';
 import '../widgets/vkyc_time_picker_sheet.dart';
 
 /// C4 Photo & identity check (Caretaker app): a camera-only profile photo
-/// in the 96×120 portrait frame (take, retake before confirming, replace)
+/// in the 96×120 portrait frame (taken, retaken and confirmed on the live
+/// camera screen; replaced with Retake photo)
 /// and the video KYC call time. Book call uploads the photo, books the
 /// call and opens Payout account. Back returns to the checklist.
 class PhotoIdentityScreen extends ConsumerWidget {
@@ -96,17 +97,18 @@ class PhotoIdentityScreen extends ConsumerWidget {
 }
 
 /// The portrait frame, the guidance and the camera actions.
-class _PhotoSection extends StatelessWidget {
+class _PhotoSection extends ConsumerWidget {
   const _PhotoSection({required this.state, required this.controller});
 
   final PhotoIdentityState state;
   final PhotoIdentityController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final canOpenSettings = ref.watch(cameraPermissionProvider).canOpenSettings;
     final colors = context.pc.colors;
-    final shown = state.capture ?? state.photo;
+    final shown = state.photo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,7 +131,7 @@ class _PhotoSection extends StatelessWidget {
         ),
         if (state.cameraProblem case final problem?) ...[
           const SizedBox(height: PcSpacing.space4),
-          _CameraProblemNote(problem: problem, onOpenSettings: controller.openSettings),
+          _CameraProblemNote(problem: problem, onOpenSettings: canOpenSettings ? controller.openSettings : null),
         ],
       ],
     );
@@ -150,15 +152,6 @@ class _PhotoActions extends StatelessWidget {
       identifier: id,
       child: PcButton(label: label, variant: variant, fullWidth: true, onPressed: enabled ? onPressed : null),
     );
-    if (state.capture != null) {
-      return Column(
-        children: [
-          button('photoIdentity.usePhoto', l10n.caretakerPhotoUse, PcButtonVariant.tonal, () async => controller.confirmPhoto()),
-          const SizedBox(height: PcSpacing.space2),
-          button('photoIdentity.retake', l10n.caretakerPhotoRetake, PcButtonVariant.text, controller.takePhoto),
-        ],
-      );
-    }
     final hasPhoto = state.photo != null;
     return button(
       hasPhoto ? 'photoIdentity.replacePhoto' : 'photoIdentity.takePhoto',
@@ -169,12 +162,15 @@ class _PhotoActions extends StatelessWidget {
   }
 }
 
-/// Why the camera did not open; for a refused permission, Open settings.
+/// Why the camera did not open; for a refused permission, Open settings
+/// where the device has settings to open (not in a browser).
 class _CameraProblemNote extends StatelessWidget {
   const _CameraProblemNote({required this.problem, required this.onOpenSettings});
 
   final CameraProblem problem;
-  final Future<void> Function() onOpenSettings;
+
+  /// Null where there are no settings to open (a browser).
+  final Future<void> Function()? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -182,14 +178,17 @@ class _CameraProblemNote extends StatelessWidget {
     if (problem == CameraProblem.unavailable) {
       return PcBanner.note(message: l10n.caretakerPhotoCameraUnavailable, tone: PcTone.warning, icon: const Icon(Icons.no_photography_outlined), live: true);
     }
+    final denied = PcBanner.note(message: l10n.caretakerPhotoPermissionDenied, tone: PcTone.warning, icon: const Icon(Icons.no_photography_outlined), live: true);
+    final openSettings = onOpenSettings;
+    if (openSettings == null) return denied;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PcBanner.note(message: l10n.caretakerPhotoPermissionDenied, tone: PcTone.warning, icon: const Icon(Icons.no_photography_outlined), live: true),
+        denied,
         const SizedBox(height: PcSpacing.space2),
         Semantics(
           identifier: 'photoIdentity.openSettings',
-          child: PcButton(label: l10n.caretakerPhotoOpenSettings, variant: PcButtonVariant.text, onPressed: onOpenSettings),
+          child: PcButton(label: l10n.caretakerPhotoOpenSettings, variant: PcButtonVariant.text, onPressed: openSettings),
         ),
       ],
     );

@@ -36,9 +36,9 @@ The Caretaker app's KYC onboarding and the P1 Home entry. Specs:
 
 ## Placeholders and provisional decisions
 
-- Camera and camera permission are placeholders until `image_picker` and
-  `permission_handler` are approved: the camera reports "unavailable" and
-  C4 says so. No iOS/Android manifest changes yet.
+- C4 takes the photo with a live camera only (`core/media`, package
+  `camera`); there is no gallery or file-picker path. Camera permission uses
+  `permission_handler` on Android/iOS and the browser prompt on web.
 - Home (P1) is a placeholder until `service-booking`.
 - A rejected application shows the reason, with no Reschedule, no Go to
   home and no Update bank details (OQ-3). No re-apply.

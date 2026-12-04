@@ -40,29 +40,24 @@ final class PhotoCaptureCancelled extends PhotoCaptureResult {
   const PhotoCaptureCancelled();
 }
 
-/// This build or device has no camera to open.
+/// This device has no camera, or the camera could not be opened.
 final class PhotoCaptureUnavailable extends PhotoCaptureResult {
   /// Creates the result.
   const PhotoCaptureUnavailable();
+}
+
+/// The camera refused access: the browser's camera prompt was refused, or
+/// the operating system blocks the camera.
+final class PhotoCaptureDenied extends PhotoCaptureResult {
+  /// Creates the result.
+  const PhotoCaptureDenied();
 }
 
 /// Takes a photo with the device camera. Camera only: never the gallery.
 /// Pure Dart interface; the caller asks for camera permission first
 /// (`CameraPermission`).
 abstract interface class PhotoCapture {
-  /// Opens the camera and returns the photo taken, if any.
+  /// Opens the camera and returns the photo the person took and confirmed,
+  /// if any.
   Future<PhotoCaptureResult> takePhoto();
-}
-
-/// Has no camera until a camera package is approved.
-///
-/// TODO(OQ-15): replace with an `image_picker` implementation
-/// (`ImageSource.camera` only, JPEG, max width 1080, quality 80) once the
-/// package is approved (security.md, Dependencies).
-final class UnavailablePhotoCapture implements PhotoCapture {
-  /// Creates the capture.
-  const UnavailablePhotoCapture();
-
-  @override
-  Future<PhotoCaptureResult> takePhoto() async => const PhotoCaptureUnavailable();
 }

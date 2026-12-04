@@ -1124,17 +1124,23 @@ abstract class AppLocalizations {
   /// **'Take photo'**
   String get caretakerPhotoTake;
 
-  /// Button that discards a captured photo and opens the camera again (C4).
+  /// Button on the camera screen that discards a captured photo and shows the live camera again (C4).
   ///
   /// In en, this message translates to:
   /// **'Retake'**
   String get caretakerPhotoRetake;
 
-  /// Button that confirms a captured photo (C4).
+  /// Button on the camera screen that confirms a captured photo (C4).
   ///
   /// In en, this message translates to:
   /// **'Use photo'**
   String get caretakerPhotoUse;
+
+  /// Button on the camera screen that closes the camera without a photo (C4).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get caretakerPhotoCancel;
 
   /// Button that replaces a confirmed photo (C4).
   ///
@@ -1154,10 +1160,10 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get caretakerPhotoOpenSettings;
 
-  /// Message while no camera is available in the build (C4).
+  /// Message when the device has no camera or the camera could not be opened (C4).
   ///
   /// In en, this message translates to:
-  /// **'The camera can\'t be opened in this version of the app yet.'**
+  /// **'The camera couldn\'t be opened. Check that this device has a camera and no other app is using it.'**
   String get caretakerPhotoCameraUnavailable;
 
   /// Error when the profile photo upload fails (C4).

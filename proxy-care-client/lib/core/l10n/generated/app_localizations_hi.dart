@@ -570,6 +570,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get caretakerPhotoUse => 'यह फ़ोटो इस्तेमाल करें';
 
   @override
+  String get caretakerPhotoCancel => 'रद्द करें';
+
+  @override
   String get caretakerPhotoReplace => 'फ़ोटो दोबारा लें';
 
   @override
@@ -579,7 +582,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get caretakerPhotoOpenSettings => 'सेटिंग खोलें';
 
   @override
-  String get caretakerPhotoCameraUnavailable => 'ऐप के इस संस्करण में अभी कैमरा नहीं खुल सकता।';
+  String get caretakerPhotoCameraUnavailable => 'कैमरा नहीं खुल सका। जाँचें कि इस डिवाइस में कैमरा है और कोई दूसरा ऐप उसे इस्तेमाल नहीं कर रहा है।';
 
   @override
   String get caretakerPhotoUploadFailed => 'फ़ोटो अपलोड नहीं हो सकी। कृपया फिर कोशिश करें।';

@@ -19,7 +19,7 @@ enum CameraProblem {
   /// Permission refused for good: only the settings can allow it.
   permissionPermanentlyDenied,
 
-  /// This build has no camera yet (package approval pending).
+  /// No camera, or it could not be opened.
   unavailable,
 }
 
@@ -30,7 +30,6 @@ enum CameraProblem {
 final class PhotoIdentityState {
   /// Creates the state.
   const PhotoIdentityState({
-    this.capture,
     this.photo,
     this.uploaded,
     this.callAt,
@@ -40,10 +39,8 @@ final class PhotoIdentityState {
     this.bookFailure,
   });
 
-  /// A photo just taken, waiting for "Use photo" or "Retake".
-  final CapturedPhoto? capture;
-
-  /// The confirmed photo shown in the frame.
+  /// The confirmed photo shown in the frame ("Use photo" on the camera
+  /// screen).
   final CapturedPhoto? photo;
 
   /// [photo] once uploaded, reused when booking is retried.
@@ -69,8 +66,6 @@ final class PhotoIdentityState {
   bool get canBook => photo != null && callAt != null && !isBooking;
 
   PhotoIdentityState _copy({
-    CapturedPhoto? capture,
-    bool clearCapture = false,
     CapturedPhoto? photo,
     UploadedPhoto? uploaded,
     bool clearUploaded = false,
@@ -80,7 +75,6 @@ final class PhotoIdentityState {
     bool? isBooking,
     AppFailure? bookFailure,
   }) => PhotoIdentityState(
-    capture: clearCapture ? null : capture ?? this.capture,
     photo: photo ?? this.photo,
     uploaded: clearUploaded ? null : uploaded ?? this.uploaded,
     callAt: callAt ?? this.callAt,
@@ -96,17 +90,16 @@ final photoIdentityProvider = NotifierProvider.autoDispose<PhotoIdentityControll
   PhotoIdentityController.new,
 );
 
-/// Takes and confirms the photo, holds the call time, and books once per
-/// tap.
+/// Takes the photo, holds the call time, and books once per tap.
 final class PhotoIdentityController extends Notifier<PhotoIdentityState> {
   @override
   PhotoIdentityState build() => const PhotoIdentityState();
 
-  /// "Take photo", "Retake" or "Retake photo": asks for camera permission,
-  /// then opens the camera. Any unconfirmed capture is discarded; a
-  /// cancelled camera keeps what was there.
+  /// "Take photo" or "Retake photo": asks for camera permission, then opens
+  /// the camera, where the person takes, retakes and confirms the photo. A
+  /// confirmed photo replaces an earlier one, which then needs uploading
+  /// again; a cancelled camera keeps what was there.
   Future<void> takePhoto() async {
-    state = state._copy(clearCapture: true);
     final permission = await ref.read(cameraPermissionProvider).request();
     if (!ref.mounted) return;
     final problem = switch (permission) {
@@ -121,17 +114,11 @@ final class PhotoIdentityController extends Notifier<PhotoIdentityState> {
     final result = await ref.read(photoCaptureProvider).takePhoto();
     if (!ref.mounted) return;
     state = switch (result) {
-      PhotoCaptured(:final photo) => state._copy(capture: photo),
+      PhotoCaptured(:final photo) => state._copy(photo: photo, clearUploaded: true),
       PhotoCaptureCancelled() => state._copy(),
+      PhotoCaptureDenied() => state._copy(cameraProblem: CameraProblem.permissionDenied),
       PhotoCaptureUnavailable() => state._copy(cameraProblem: CameraProblem.unavailable),
     };
-  }
-
-  /// "Use photo": the capture becomes the profile photo (replacing an
-  /// earlier one, which then needs uploading again).
-  void confirmPhoto() {
-    final capture = state.capture;
-    if (capture != null) state = state._copy(photo: capture, clearCapture: true, clearUploaded: true);
   }
 
   /// "Open settings" after the camera permission was refused.

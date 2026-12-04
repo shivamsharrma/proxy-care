@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.proxycare.proxy_care_client"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

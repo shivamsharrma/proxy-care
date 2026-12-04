@@ -2,6 +2,11 @@
     <!-- The API, Supabase Auth. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- The caretaker profile photo (C4): live camera only, no audio. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The permission alone would hide the apps from devices without a
+         camera in the store; the app copes without one. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Backups are off: the session in flutter_secure_storage is encrypted
          with an Android Keystore key that never leaves the device, so a

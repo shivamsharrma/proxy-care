@@ -570,6 +570,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caretakerPhotoUse => 'Use photo';
 
   @override
+  String get caretakerPhotoCancel => 'Cancel';
+
+  @override
   String get caretakerPhotoReplace => 'Retake photo';
 
   @override
@@ -579,7 +582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caretakerPhotoOpenSettings => 'Open settings';
 
   @override
-  String get caretakerPhotoCameraUnavailable => 'The camera can\'t be opened in this version of the app yet.';
+  String get caretakerPhotoCameraUnavailable => 'The camera couldn\'t be opened. Check that this device has a camera and no other app is using it.';
 
   @override
   String get caretakerPhotoUploadFailed => 'Photo upload failed. Please try again.';
