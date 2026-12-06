@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../config/app_variant.dart';
 import '../config/env.dart';
-import '../error/error_widget_builder.dart';
-import '../error/global_error_handlers.dart';
+import '../error/reporting/error_widget_builder.dart';
+import '../error/reporting/global_error_handlers.dart';
 import '../formatting/india_display_formatters.dart';
 import '../theme/font_licenses.dart';
 import 'app_container.dart';

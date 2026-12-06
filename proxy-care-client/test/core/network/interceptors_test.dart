@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/network/interceptors/logging_interceptor.dart';
 import 'package:proxy_care_client/core/network/network_config.dart';
 import 'package:proxy_care_client/core/network/public_endpoints.dart';
@@ -154,7 +154,7 @@ void main() {
 
       await expectLater(
         harness.client.get('/me'),
-        throwsA(isA<UnauthorizedException>()),
+        throwsA(isA<UnauthorizedFailure>()),
       );
       expect(harness.adapter.requests, hasLength(1));
     });
@@ -167,7 +167,7 @@ void main() {
 
       await expectLater(
         harness.client.get('/me'),
-        throwsA(isA<ForbiddenException>()),
+        throwsA(isA<ForbiddenFailure>()),
       );
       expect(harness.adapter.requests, hasLength(1));
     });
@@ -180,7 +180,7 @@ void main() {
 
       await expectLater(
         harness.client.get('/me'),
-        throwsA(isA<UnknownException>()),
+        throwsA(isA<UnexpectedFailure>()),
       );
       expect(harness.adapter.requests, isEmpty);
     });
@@ -196,7 +196,7 @@ void main() {
 
       await expectLater(
         harness.client.get('/visits'),
-        throwsA(isA<NetworkException>()),
+        throwsA(isA<NetworkFailure>()),
       );
 
       expect(harness.adapter.requests, hasLength(4), reason: '1 + 3 retries');
@@ -236,14 +236,12 @@ void main() {
       });
     }
 
-    test('a 503 after every retry becomes a ServerException', () async {
+    test('a 503 after every retry becomes a ServiceUnavailableFailure', () async {
       final harness = NetworkHarness()..adapter.fallback = _status(503);
 
       await expectLater(
         harness.client.get('/visits'),
-        throwsA(
-          isA<ServerException>().having((e) => e.statusCode, 'status', 503),
-        ),
+        throwsA(isA<ServiceUnavailableFailure>()),
       );
       expect(harness.adapter.requests, hasLength(4));
     });
@@ -254,7 +252,7 @@ void main() {
 
         await expectLater(
           harness.client.get('/visits'),
-          throwsA(isA<AppException>()),
+          throwsA(isA<AppFailure>()),
         );
         expect(harness.adapter.requests, hasLength(1));
       });
@@ -267,7 +265,7 @@ void main() {
 
       await expectLater(
         harness.client.get('/visits'),
-        throwsA(isA<CancelledException>()),
+        throwsA(isA<CancelledFailure>()),
       );
       expect(harness.adapter.requests, hasLength(1));
     });
@@ -291,28 +289,14 @@ void main() {
       expect(harness.adapter.requests, hasLength(2));
     });
 
-    test('a 429 is not retried and exposes its Retry-After', () async {
+    test('a 429 is not retried', () async {
       final harness = NetworkHarness(
-        responses: [
-          respondApiError(
-            null,
-            status: 429,
-            headers: {
-              'Retry-After': ['120'],
-            },
-          ),
-        ],
+        responses: [respondApiError('RATE_LIMITED', status: 429)],
       );
 
       await expectLater(
         harness.client.get('/visits'),
-        throwsA(
-          isA<ServerException>().having(
-            (e) => e.retryAfter,
-            'retryAfter',
-            const Duration(minutes: 2),
-          ),
-        ),
+        throwsA(isA<RateLimitedFailure>()),
       );
       expect(harness.adapter.requests, hasLength(1));
     });
@@ -323,7 +307,7 @@ void main() {
 
         await expectLater(
           harness.client.send(method, '/x'),
-          throwsA(isA<ServerException>()),
+          throwsA(isA<ServiceUnavailableFailure>()),
         );
         expect(harness.adapter.requests, hasLength(1));
       });
@@ -335,7 +319,7 @@ void main() {
 
         await expectLater(
           harness.client.send(method, '/x'),
-          throwsA(isA<NetworkException>()),
+          throwsA(isA<NetworkFailure>()),
         );
         expect(harness.adapter.requests, hasLength(1));
       });
@@ -462,7 +446,7 @@ void main() {
 
       await expectLater(
         harness.client.put('/users/me', body: const {}),
-        throwsA(isA<ValidationException>()),
+        throwsA(isA<ValidationFailure>()),
       );
 
       expect(harness.logs, isNotEmpty);
@@ -486,7 +470,7 @@ void main() {
 
       await expectLater(
         harness.client.post('/visits'),
-        throwsA(isA<TimeoutException>()),
+        throwsA(isA<NetworkFailure>().having((f) => f.isTimeout, 'isTimeout', isTrue)),
       );
 
       expect(harness.logs.single, contains('→ receiveTimeout'));

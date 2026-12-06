@@ -45,7 +45,7 @@ packages: add one only when these cannot express a test.
 | The router | `RouterHarness.pump`, `TestRouteModule`, `deliverPlatformLink`, `signedIn()` (`helpers/router_harness.dart`) |
 | Themed widgets | `pumpThemed` and `contrastRatio` (`helpers/pump_themed.dart`) |
 | Goldens | `goldenTest` (`helpers/golden.dart`) |
-| Assertions | `isSuccessWith`, `isFailureOf<F>`, `throwsAppException<E>` (`helpers/matchers.dart`) |
+| Assertions | `isSuccessWith`, `isFailureOf<F>`, `throwsAppFailure<F>`, `isInvalidResponseFailure` (`helpers/matchers.dart`) |
 | Logs and errors | `RecordingLogger`, `MockErrorReporter` (`mocks/core_mocks.dart`) |
 
 **Fake repositories.** When a feature adds a repository interface, its fake

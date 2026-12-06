@@ -1,3 +1,5 @@
+import 'package:proxy_care_client/core/error/api/api_error.dart';
+
 import 'fake_http_adapter.dart';
 
 /// The trace ID used by [apiErrorBody] unless a test gives its own.
@@ -45,4 +47,20 @@ FakeResponder respondApiError(
   ),
   status: status,
   headers: headers,
+);
+
+/// The [ApiError] a backend error body parses to, for building failures in
+/// tests.
+ApiError testApiError(
+  String code, {
+  String message = 'Backend message',
+  Map<String, String> fieldErrors = const {},
+}) => ApiError(
+  code: code,
+  message: message,
+  fieldErrors: fieldErrors,
+  meta: ResponseMeta(
+    traceId: testTraceId,
+    timestamp: DateTime.utc(2026, 11, 22, 9, 30),
+  ),
 );

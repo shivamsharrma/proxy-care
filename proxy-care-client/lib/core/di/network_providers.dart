@@ -27,7 +27,7 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 /// The `errorLogger` of every Retrofit API class: turns a body that does
-/// not match its DTO into `ServerException.invalidResponse`.
+/// not match its DTO into `ServerFailure.invalidResponse`.
 final parseErrorLoggerProvider = Provider<InvalidResponseLogger>(
   (ref) => const InvalidResponseLogger(),
 );

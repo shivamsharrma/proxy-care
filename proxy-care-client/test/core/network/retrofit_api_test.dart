@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
-import 'package:proxy_care_client/core/error/backend_error_code.dart';
-import 'package:proxy_care_client/core/error/error_mapper.dart';
-import 'package:proxy_care_client/core/error/repository_guard.dart';
+import 'package:proxy_care_client/core/error/api/api_error_code.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/error_mapper.dart';
+import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
 import 'package:proxy_care_client/core/network/idempotency_key.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 
@@ -13,21 +13,23 @@ import '../../fixtures/sample_api.dart';
 import '../../helpers/backend_api_error.dart';
 import '../../helpers/decoding_fixtures.dart';
 import '../../helpers/fake_http_adapter.dart';
+import '../../helpers/matchers.dart';
 import '../../helpers/network_harness.dart';
+import '../../mocks/core_mocks.dart';
 
 /// The backend's controllers return their DTOs as bare JSON bodies (Spring
 /// MVC `@RestController` return values; no success envelope), always as
 /// `application/json`. These tests run a Retrofit API class
 /// (`test/fixtures/sample_api.dart`) through the real Dio chain.
 void main() {
-  /// The `AppException` a repository's `guardResult` would make of the
+  /// The `AppFailure` a repository's `guardResult` would make of the
   /// failure of [call].
-  Future<AppException> failureOf(Future<Object?> Function() call) async {
+  Future<AppFailure> failureOf(Future<Object?> Function() call) async {
     try {
       await call();
     } on DioException catch (error) {
-      return const ErrorMapper().map(error);
-    } on AppException catch (error) {
+      return ErrorMapper.map(error);
+    } on AppFailure catch (error) {
       return error;
     }
     fail('the call did not fail');
@@ -144,13 +146,15 @@ void main() {
         ],
       );
 
-      for (final status in [412, 428]) {
-        final failure = await failureOf(
-          () => harness.api.replace('a1', const {}, '"2"'),
-        );
-        expect(failure, isA<ServerException>());
-        expect(failure.statusCode, status);
-      }
+      final stale = await failureOf(
+        () => harness.api.replace('a1', const {}, '"2"'),
+      );
+      final missing = await failureOf(
+        () => harness.api.replace('a1', const {}, '"2"'),
+      );
+
+      expect(stale, isA<ConflictFailure>());
+      expect(missing, isA<ServerFailure>().having((f) => f.statusCode, 'status', 428));
     });
   });
 
@@ -173,11 +177,11 @@ void main() {
 
       expect(
         failure,
-        isA<UnauthorizedException>()
+        isA<UnauthorizedFailure>()
             .having(
-              (e) => e.errorCode,
-              'errorCode',
-              BackendErrorCode.unauthenticated,
+              (e) => e.apiErrorCode,
+              'apiErrorCode',
+              ApiErrorCode.unauthenticated,
             )
             .having((e) => e.traceId, 'traceId', testTraceId),
       );
@@ -202,11 +206,11 @@ void main() {
 
       expect(
         failure,
-        isA<ValidationException>()
+        isA<ValidationFailure>()
             .having(
-              (e) => e.errorCode,
-              'errorCode',
-              BackendErrorCode.validationFailed,
+              (e) => e.apiErrorCode,
+              'apiErrorCode',
+              ApiErrorCode.validationFailed,
             )
             .having((e) => e.fieldErrors, 'fieldErrors', {
               'mobile': 'Enter 10 digits',
@@ -221,12 +225,15 @@ void main() {
         responses: [respondApiError('VALIDATION_FAILED', status: 400)],
       );
 
-      final result = await guardResult(() => harness.api.list());
+      final result = await guardResult(
+        () => harness.api.list(),
+        errorReporter: MockErrorReporter(),
+      );
 
       expect(result, isA<Failure<List<ItemDto>>>());
     });
 
-    test('a 503 after every retry becomes a ServerException', () async {
+    test('a 503 after every retry becomes a ServiceUnavailableFailure', () async {
       final harness = NetworkHarness()
         ..adapter.fallback = respondApiError(
           'EXTERNAL_SERVICE_UNAVAILABLE',
@@ -235,36 +242,20 @@ void main() {
 
       final failure = await failureOf(harness.api.list);
 
-      expect(failure, isA<ServerException>());
-      expect(failure.statusCode, 503);
+      expect(failure, isA<ServiceUnavailableFailure>());
       expect(harness.adapter.requests, hasLength(4));
     });
 
-    test('a 429 exposes its Retry-After', () async {
+    test('a 429 is a rate-limit failure', () async {
       final harness = NetworkHarness(
-        responses: [
-          respondApiError(
-            null,
-            status: 429,
-            headers: {
-              'Retry-After': ['30'],
-            },
-          ),
-        ],
+        responses: [respondApiError('RATE_LIMITED', status: 429)],
       );
 
       final failure = await failureOf(
         () => harness.api.create(const {}, 'key-1'),
       );
 
-      expect(
-        failure,
-        isA<ServerException>().having(
-          (e) => e.retryAfter,
-          'retryAfter',
-          const Duration(seconds: 30),
-        ),
-      );
+      expect(failure, isA<RateLimitedFailure>());
     });
   });
 
@@ -288,7 +279,7 @@ void main() {
 
       final failure = await failureOf(harness.api.list);
 
-      expect((failure as ServerException).invalidResponse, isTrue);
+      expect(failure, isInvalidResponseFailure);
     });
 
     test('a non-JSON text body is an invalid response', () async {
@@ -299,11 +290,7 @@ void main() {
 
         final failure = await failureOf(() => harness.api.get('a1'));
 
-        expect(
-          (failure as ServerException).invalidResponse,
-          isTrue,
-          reason: body,
-        );
+        expect(failure, isInvalidResponseFailure, reason: body);
       }
     });
 
@@ -324,8 +311,7 @@ void main() {
 
       final failure = await failureOf(() => harness.api.get('a1'));
 
-      expect(failure, isA<ServerException>());
-      expect((failure as ServerException).invalidResponse, isTrue);
+      expect(failure, isInvalidResponseFailure);
     });
 
     test('guardResult returns a Failure instead of throwing', () async {
@@ -335,14 +321,20 @@ void main() {
         ],
       );
 
-      final result = await guardResult(() => harness.api.get('a1'));
+      final result = await guardResult(
+        () => harness.api.get('a1'),
+        errorReporter: MockErrorReporter(),
+      );
 
       expect(result, isA<Failure<Object?>>());
     });
 
     test('a TypeError outside decoding stays a programming error', () {
       expect(
-        () => guardResult<void>(() => throw TypeError()),
+        () => guardResult<void>(
+          () => throw TypeError(),
+          errorReporter: MockErrorReporter(),
+        ),
         throwsA(isA<TypeError>()),
       );
     });
@@ -382,7 +374,7 @@ void main() {
       );
     });
 
-    test('a cancelled request fails with CancelledException', () async {
+    test('a cancelled request fails with CancelledFailure', () async {
       final harness = NetworkHarness(
         responses: [respondJson(const <String, Object?>{})],
       );
@@ -390,7 +382,7 @@ void main() {
 
       final failure = await failureOf(() => harness.api.slow(token));
 
-      expect(failure, isA<CancelledException>());
+      expect(failure, isA<CancelledFailure>());
       expect(harness.adapter.requests, isEmpty);
     });
   });

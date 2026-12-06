@@ -21,16 +21,10 @@ const _frameworkImports = [
   'package:connectivity_plus/',
 ];
 
-/// Files that know about `AppException`s and how they are produced. Only
-/// core and the data layer may use them; domain and presentation see
-/// `AppFailure`s inside a `Result`.
-const _infrastructureErrorImports = [
-  'core/error/app_exception.dart',
-  'core/error/error_mapper.dart',
-  'core/error/failure_mapper.dart',
-  'core/error/repository_guard.dart',
-  'core/error/serialization.dart',
-];
+/// The code that turns Dio errors into `AppFailure`s (`ErrorMapper`,
+/// `guardResult`). Only core and the data layer may use it; domain and
+/// presentation see `AppFailure`s inside a `Result`.
+const _infrastructureErrorImports = ['core/error/mapping/'];
 
 /// The dependency rules from ARCHITECTURE.md, enforced on every file in lib/.
 final _rules = [
@@ -50,8 +44,7 @@ final _rules = [
     name: 'types used by the domain layer are pure Dart',
     appliesTo: RegExp(
       r'^lib/(shared/models/|core/config/|'
-      r'core/error/(failure|error_reporter|app_exception|backend_error_code|'
-      r'user_error_kind|crash_reporter)\.dart|'
+      r'core/error/(api/|failure/|reporting/(error_reporter|crash_reporter)\.dart)|'
       r'core/auth/(authentication_state|authorization/)|'
       r'core/router/(route_conventions|route_access|route_guards|'
       r'intended_destination|deep_link_policy|navigation_payload|'
@@ -146,10 +139,10 @@ void main() {
       expect(violations, isEmpty);
     });
 
-    test('keeps infrastructure exceptions out of presentation', () {
+    test('keeps the Dio error mapping out of presentation', () {
       const source = '''
-import 'package:proxy_care_client/core/error/failure.dart';
-import 'package:proxy_care_client/core/error/error_mapper.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/error_mapper.dart';
 ''';
 
       expect(

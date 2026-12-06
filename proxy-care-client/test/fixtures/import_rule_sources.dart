@@ -11,7 +11,7 @@ class User {}
 
   /// A domain file that only uses allowed imports.
   static const cleanDomainFile = '''
-import 'package:proxy_care_client/core/error/failure.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 
 // import 'package:dio/dio.dart'; is only a comment and is ignored.

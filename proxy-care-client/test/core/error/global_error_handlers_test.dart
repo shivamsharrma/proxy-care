@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:proxy_care_client/core/error/global_error_handlers.dart';
+import 'package:proxy_care_client/core/error/reporting/global_error_handlers.dart';
 
 import '../../mocks/core_mocks.dart';
 
@@ -78,7 +78,7 @@ void main() {
     runGuardedZone(() {
       // An unawaited failing future: on web only the zone sees it.
       unawaited(Future<void>.error(StateError('async')));
-    }, reporter: () => reporter);
+    }, errorReporter: () => reporter);
 
     expect(await reported.future, isA<StateError>());
   });

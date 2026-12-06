@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../error/error_reporter.dart';
+import '../../error/reporting/error_reporter.dart';
 import '../../security/secure_key_value_store.dart';
 
 /// Secure-storage keys. The values are secrets; never log them.

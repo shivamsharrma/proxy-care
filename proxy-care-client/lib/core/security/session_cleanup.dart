@@ -1,4 +1,4 @@
-import '../error/error_reporter.dart';
+import '../error/reporting/error_reporter.dart';
 
 /// Clears per-user data when a session ends (sign-out or expiry). Pure
 /// Dart.

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxy_care_client/core/di/error_providers.dart';
-import 'package:proxy_care_client/core/error/crash_reporter.dart';
-import 'package:proxy_care_client/core/error/logger_error_reporter.dart';
+import 'package:proxy_care_client/core/error/reporting/crash_reporter.dart';
+import 'package:proxy_care_client/core/error/reporting/logger_error_reporter.dart';
 
 import '../../helpers/provider_container.dart';
 import '../../mocks/core_mocks.dart';
