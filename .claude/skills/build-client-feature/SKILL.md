@@ -20,6 +20,13 @@ only the Proxy Care specifics and gotchas.
 - Strings in `lib/core/l10n/arb/*.arb` for every locale (English and Hindi).
 - Routes guarded by role (user app vs caretaker app) via `core/router`.
 - Fake repository in `test/features/<feature>/fakes.dart`.
+- **Name a variable after its type.** A variable, parameter, field or getter
+  typed with a class or enum is the type name in camelCase:
+  `FailureCategory failureCategory`, `AppFailure appFailure`,
+  `CrashReport crashReport`, `AppLogger _appLogger`, never `category`,
+  `failure`, `report` or `_logger`. Exempt: primitives, collections,
+  `Object`, function typedefs, and DTO fields that mirror a backend JSON key
+  (`ApiError.meta`). 
 - Finish with the client full gate (`testing.md` → Commands).
 
 ## Gotchas
