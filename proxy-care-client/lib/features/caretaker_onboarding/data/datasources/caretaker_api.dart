@@ -1,46 +1,48 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
-import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_dto.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_request_dtos.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/onboarding_progress_dto.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/payout_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/request/save_basic_information_request.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/request/save_identity_check_request.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/request/save_payout_account_request.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/request/vkyc_booking_request.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/response/caretaker_response.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/response/onboarding_progress_response.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/response/payout_account_response.dart';
 
-part 'caretaker_api.g.dart';
+part '../../../../generated/features/caretaker_onboarding/data/datasources/caretaker_api.g.dart';
 
 /// `/caretakers/me…`: the caller's caretaker account.
 @RestApi()
 abstract class CaretakerApi {
-  /// Creates the API over [dio].
-  factory CaretakerApi(Dio dio, {ParseErrorLogger? errorLogger}) = _CaretakerApi;
+  factory CaretakerApi(Dio dio, {required ParseErrorLogger errorLogger}) = _CaretakerApi;
 
   /// The saved details; 404 `CARETAKER_NOT_FOUND`.
   @GET('/caretakers/me')
-  Future<CaretakerDto> fetchMine();
+  Future<CaretakerResponse> fetchCaretakerDetails();
 
   /// The KYC onboarding progress.
   @GET('/caretakers/me/onboarding')
-  Future<OnboardingProgressDto> fetchOnboardingProgress();
+  Future<OnboardingProgressResponse> fetchOnboardingProgress();
 
   /// Saves C2; 409 `EMAIL_ALREADY_IN_USE` or `KYC_STEP_LOCKED`.
   @PUT('/caretakers/me/basic-information')
-  Future<OnboardingProgressDto> saveBasicInformation(@Body() SaveBasicInformationRequestDto request);
+  Future<OnboardingProgressResponse> saveBasicInformation(@Body() SaveBasicInformationRequest saveBasicInformationRequest);
 
   /// Saves the photo and books the call; 400 `PHOTO_PATH_NOT_OWNED` or
   /// `fieldErrors.vkycSlotAt`; 409 `KYC_STEP_LOCKED`.
   @PUT('/caretakers/me/identity-check')
-  Future<OnboardingProgressDto> saveIdentityCheck(@Body() SaveIdentityCheckRequestDto request);
+  Future<OnboardingProgressResponse> saveIdentityCheck(@Body() SaveIdentityCheckRequest saveIdentityCheckRequest);
 
   /// Moves the call; 400 `fieldErrors.vkycSlotAt`; 409 `KYC_STEP_LOCKED`.
   @PUT('/caretakers/me/vkyc-booking')
-  Future<OnboardingProgressDto> rescheduleCall(@Body() VkycBookingRequestDto request);
+  Future<OnboardingProgressResponse> rescheduleCall(@Body() VkycBookingRequest vkycBookingRequest);
 
   /// Submits the payout account; 404 `IFSC_NOT_FOUND`; 409
   /// `KYC_STEP_LOCKED`.
   @PUT('/caretakers/me/payout-account')
-  Future<PayoutAccountDto> savePayoutAccount(@Body() SavePayoutAccountRequestDto request);
+  Future<PayoutAccountResponse> savePayoutAccount(@Body() SavePayoutAccountRequest savePayoutAccountRequest);
 
   /// The latest payout account; 404 `PAYOUT_ACCOUNT_NOT_FOUND`.
   @GET('/caretakers/me/payout-account')
-  Future<PayoutAccountDto> fetchPayoutAccount();
+  Future<PayoutAccountResponse> fetchPayoutAccount();
 }

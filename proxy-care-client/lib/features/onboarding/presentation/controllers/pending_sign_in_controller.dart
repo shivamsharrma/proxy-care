@@ -9,7 +9,6 @@ import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
 /// new code may be requested. Kept in memory only, never in a route,
 /// storage or logs.
 final class PendingSignIn {
-  /// Creates the pending sign-in.
   const PendingSignIn({required this.phone, required this.resendAvailableAt});
 
   /// The number the code was sent to.

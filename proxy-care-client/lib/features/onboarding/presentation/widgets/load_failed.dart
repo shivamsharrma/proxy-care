@@ -6,7 +6,6 @@ import 'package:proxy_care_client/shared/widgets/design_system.dart';
 
 /// A screen's "couldn't load" state: the [message] and a Retry button.
 class LoadFailed extends StatelessWidget {
-  /// Creates the state.
   const LoadFailed({super.key, required this.message, required this.retryLabel, required this.onRetry});
 
   /// What went wrong, in the spec's words.

@@ -6,5 +6,5 @@ import 'package:proxy_care_client/shared/models/result.dart';
 abstract interface class ProfileRepository {
   /// Creates the profile, or adds [role] to it (a number may hold both
   /// roles), and saves [language] as the preferred language. Idempotent.
-  Future<Result<void>> registerRole(Role role, AppLanguage language);
+  Future<Result<void>> updateProfile(Role role, AppLanguage language);
 }

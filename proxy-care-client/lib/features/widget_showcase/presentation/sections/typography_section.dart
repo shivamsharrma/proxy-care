@@ -52,7 +52,6 @@ const _caretakerScale = <(String, TextStyle)>[
 /// The type scale (`PcTypeScale`) and the density text roles
 /// (`PcTextStyles`, read from the theme).
 class TypographySection extends StatelessWidget {
-  /// Creates the section.
   const TypographySection({super.key});
 
   @override

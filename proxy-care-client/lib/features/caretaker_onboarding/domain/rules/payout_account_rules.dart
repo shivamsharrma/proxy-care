@@ -42,7 +42,6 @@ abstract final class PayoutAccountRules {
   /// The most digits in an account number.
   static const accountNumberMaxLength = 18;
 
-  /// The length of an IFSC.
   static const ifscLength = 11;
 
   static final RegExp _ifsc = RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$');

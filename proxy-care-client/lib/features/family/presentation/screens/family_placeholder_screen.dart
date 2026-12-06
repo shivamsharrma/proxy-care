@@ -11,7 +11,6 @@ import 'package:proxy_care_client/shared/widgets/design_system.dart';
 ///
 /// Back goes to [backLocation] when set; otherwise it leaves the app.
 class FamilyPlaceholderScreen extends StatelessWidget {
-  /// Creates the placeholder titled [title].
   const FamilyPlaceholderScreen({super.key, required this.title, this.backLocation});
 
   /// The screen's title.

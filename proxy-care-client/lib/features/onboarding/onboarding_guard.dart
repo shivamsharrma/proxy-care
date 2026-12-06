@@ -18,16 +18,14 @@ import 'package:proxy_care_client/features/onboarding/onboarding_journey.dart';
 ///
 /// A UX boundary only: the server checks every role and step.
 final class OnboardingGuard implements RouteGuard {
-  /// Creates the guard.
   const OnboardingGuard({
-    required this.journey,
+    required this.onboardingJourney,
     required this.destination,
     required this.sessionLocation,
     required this.welcomeLocation,
   });
 
-  /// This app's journey.
-  final OnboardingJourney journey;
+  final OnboardingJourney onboardingJourney;
 
   /// Where the signed-in person continues, or null before the session has
   /// started.
@@ -47,8 +45,8 @@ final class OnboardingGuard implements RouteGuard {
     final path = request.uri.path;
     final current = destination();
     if (current == null) return _startSession(request, path);
-    final home = journey.locationOf(current);
-    if (request.isUnmatched || journey.isAhead(path, current)) return home;
+    final home = onboardingJourney.locationOf(current);
+    if (request.isUnmatched || onboardingJourney.isAhead(path, current)) return home;
     return null;
   }
 

@@ -53,7 +53,6 @@ abstract final class FamilyRoutes {
 
 /// The User app's onboarding screens and the home placeholder.
 final class FamilyRouteModule extends RouteModule {
-  /// Creates the module.
   const FamilyRouteModule();
 
   @override

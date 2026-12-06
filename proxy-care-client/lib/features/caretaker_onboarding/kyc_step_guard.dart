@@ -2,6 +2,9 @@ import 'package:proxy_care_client/core/auth/authentication_state.dart';
 import 'package:proxy_care_client/core/router/route_guards.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_routes.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/caretaker_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step_state.dart';
 
 /// Keeps a caretaker on the KYC steps they may open, from the latest known
 /// progress. Pure: it reads the progress when asked and never navigates.
@@ -15,7 +18,6 @@ import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/
 ///
 /// A UX boundary only: the server checks every step.
 final class KycStepGuard implements RouteGuard {
-  /// Creates the guard.
   const KycStepGuard({required this.progress});
 
   /// The latest known progress, or null.
@@ -29,13 +31,13 @@ final class KycStepGuard implements RouteGuard {
     if (!CaretakerOnboardingRoutes.isChecklistPath(path)) return null;
     final step = CaretakerOnboardingRoutes.stepOf(path);
     if (current.isSubmitted) return _afterSubmit(current, step);
-    if (step != null && current.stateOf(step) == KycStepState.todo) return CaretakerOnboardingRoutes.checklist.fullPath;
+    if (step != null && current.stateOf(step) == KycStepState.TODO) return CaretakerOnboardingRoutes.checklist.fullPath;
     return null;
   }
 
   static String? _afterSubmit(OnboardingProgress current, KycStep? step) {
-    if (step == KycStep.payoutAccount && current.canUpdateBankDetails) return null;
-    if (current.status == CaretakerStatus.active) return CaretakerOnboardingRoutes.home.fullPath;
+    if (step == KycStep.PAYOUT_ACCOUNT && current.canUpdateBankDetails) return null;
+    if (current.status == CaretakerStatus.ACTIVE) return CaretakerOnboardingRoutes.home.fullPath;
     return CaretakerOnboardingRoutes.underReview.fullPath;
   }
 }

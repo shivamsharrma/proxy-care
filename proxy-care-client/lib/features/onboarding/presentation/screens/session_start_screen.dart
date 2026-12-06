@@ -21,7 +21,6 @@ import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboa
 /// it moves on (replacing itself). On failure it explains and offers
 /// Retry.
 class SessionStartScreen extends ConsumerWidget {
-  /// Creates the screen; [from] is where to resume when it is allowed.
   const SessionStartScreen({super.key, this.from});
 
   /// The interrupted location (for example after an expired session).

@@ -119,6 +119,11 @@ final class UnexpectedFailure extends AppFailure {
 /// Base of the failures features define for their own business rules
 /// ("the call time has passed"). [AppFailure] is sealed, so features extend
 /// this instead; screens match the feature's own type.
-class DomainFailure extends AppFailure {
+abstract class DomainFailure extends AppFailure {
   const DomainFailure(super.message, {super.cause});
+}
+
+/// A form was submitted before every required field was valid.
+final class IncompleteInput extends DomainFailure {
+  const IncompleteInput() : super('The form is incomplete');
 }

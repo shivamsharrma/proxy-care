@@ -16,7 +16,6 @@ const _loadingVariants = [
 /// The loading states the design system defines: the button spinner and
 /// the progress sheet.
 class LoadingSection extends StatefulWidget {
-  /// Creates the section.
   const LoadingSection({super.key});
 
   @override

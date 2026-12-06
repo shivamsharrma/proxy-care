@@ -1,11 +1,6 @@
-/// A person's sex as the forms ask for it (Female, Male, Other). Pure Dart.
+/// A person's sex as the forms ask for it.
 enum Sex {
-  /// Female.
-  female,
-
-  /// Male.
-  male,
-
-  /// Other.
-  other,
+  FEMALE,
+  MALE,
+  OTHER,
 }

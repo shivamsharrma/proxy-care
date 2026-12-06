@@ -26,13 +26,26 @@ abstract final class CaretakerErrorCodes {
 
 /// The chosen video KYC call time has passed.
 final class VkycTimeInPast extends DomainFailure {
-  /// Creates the failure.
   const VkycTimeInPast() : super('The video KYC call time has passed');
+}
+
+/// Another caretaker already uses the email.
+final class EmailAlreadyInUse extends DomainFailure {
+  const EmailAlreadyInUse() : super('The email is already in use');
+}
+
+/// No bank branch has the IFSC.
+final class IfscNotFound extends DomainFailure {
+  const IfscNotFound() : super('No bank branch has this IFSC');
+}
+
+/// The payout account cannot be changed now: a bank check is already pending for an earlier submit.
+final class KycStepLocked extends DomainFailure {
+  const KycStepLocked() : super('The KYC step is locked');
 }
 
 /// The profile photo could not be uploaded.
 final class PhotoUploadFailed extends DomainFailure {
-  /// Creates the failure; [isNetwork] when the device was offline.
   const PhotoUploadFailed({this.isNetwork = false}) : super('Profile photo upload failed');
 
   /// Whether the device could not reach the storage service.

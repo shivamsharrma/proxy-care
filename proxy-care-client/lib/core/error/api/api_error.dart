@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'api_error_code.dart';
 
-part 'api_error.g.dart';
+part '../../../generated/core/error/api/api_error.g.dart';
 
 @JsonSerializable(createToJson: false)
 final class ApiError {

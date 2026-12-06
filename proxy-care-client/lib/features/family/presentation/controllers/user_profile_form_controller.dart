@@ -3,58 +3,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:proxy_care_client/core/auth/authentication_state.dart';
 import 'package:proxy_care_client/core/di/auth_providers.dart';
 import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
 import 'package:proxy_care_client/shared/models/person_name.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/shared/models/sex.dart';
 import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
-import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
-import 'package:proxy_care_client/features/family/domain/rules/user_profile_rules.dart';
-import 'package:proxy_care_client/features/family/domain/usecases/user_onboarding_progress.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile_draft.dart';
 import 'package:proxy_care_client/features/family/family_providers.dart';
-import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/features/family/presentation/models/user_profile_field_error.dart';
 
 /// The User profile text fields, for "show the error once the person has
 /// left or cleared the field".
-enum UserProfileField {
-  /// Full name.
-  fullName,
+enum UserProfileField { fullName, age, address }
 
-  /// Age.
-  age,
-
-  /// Address.
-  address,
-}
-
-/// What the User profile screen (04) shows: the entered values, which
+/// What the User profile screen (04) shows: the typed [draft], which
 /// fields show their errors, and the save in progress or its failure.
 ///
 /// PII: holds the name and address; never log it.
 final class UserProfileFormState {
-  /// Creates the state.
   const UserProfileFormState({
-    this.fullName = '',
-    this.sex,
-    this.age = '',
-    this.address = '',
+    this.draft = const UserProfileDraft(),
     this.verifiedMobile,
     this.visited = const {},
     this.isSaving = false,
     this.saveFailure,
   });
 
-  /// The name as typed.
-  final String fullName;
-
-  /// The chosen sex, or null.
-  final Sex? sex;
-
-  /// The age digits as typed (may be empty).
-  final String age;
-
-  /// The address as typed.
-  final String address;
+  final UserProfileDraft draft;
 
   /// The verified number the person signed in with; read-only.
   final IndianMobileNumber? verifiedMobile;
@@ -62,52 +38,36 @@ final class UserProfileFormState {
   /// The fields the person has left or cleared: only these show errors.
   final Set<UserProfileField> visited;
 
-  /// Whether the profile is being saved.
   final bool isSaving;
 
   /// Why the last save failed, or null.
   final AppFailure? saveFailure;
 
-  /// The name error to show, or null.
-  PersonNameProblem? get fullNameError => _shows(UserProfileField.fullName) ? UserProfileRules.nameProblem(fullName) : null;
+  UserProfileFieldError? get fullNameError => switch (_shows(UserProfileField.fullName) ? draft.fullNameProblem : null) {
+    null => null,
+    PersonNameProblem.missing => UserProfileFieldError.fullNameMissing,
+    PersonNameProblem.tooShort => UserProfileFieldError.fullNameTooShort,
+    PersonNameProblem.tooLong => UserProfileFieldError.fullNameTooLong,
+    PersonNameProblem.invalidCharacters => UserProfileFieldError.fullNameInvalidCharacters,
+  };
 
-  /// The age error to show, or null.
-  AgeProblem? get ageError => _shows(UserProfileField.age) ? UserProfileRules.age.problemOf(age) : null;
+  /// The age is optional, so its only problem is the range.
+  UserProfileFieldError? get ageError => _shows(UserProfileField.age) && draft.ageProblem != null ? UserProfileFieldError.ageOutOfRange : null;
 
-  /// Whether to show "Enter your address".
-  bool get showsAddressMissing => _shows(UserProfileField.address) && UserProfileRules.isAddressMissing(address);
+  UserProfileFieldError? get addressError => _shows(UserProfileField.address) && draft.isAddressMissing ? UserProfileFieldError.addressMissing : null;
 
-  /// Every required field is filled and every value is valid.
-  bool get isComplete => UserProfileRules.nameProblem(fullName) == null && sex != null && UserProfileRules.age.problemOf(age) == null && !UserProfileRules.isAddressMissing(address);
-
-  /// Continue is enabled.
-  bool get canSave => isComplete && !isSaving;
-
-  /// The profile details to save; only valid when [isComplete].
-  UserProfile toProfile() => UserProfile(
-    fullName: PersonName.normalize(fullName),
-    sex: sex!,
-    age: UserProfileRules.age.parse(age),
-    address: address.trim(),
-  );
+  bool get canSave => draft.toUserProfile() != null && !isSaving;
 
   bool _shows(UserProfileField field) => visited.contains(field);
 
-  /// A copy with the given values changed; [saveFailure] is cleared unless
-  /// passed.
+  /// A copy with the given values changed; [saveFailure] is cleared unless passed.
   UserProfileFormState copyWith({
-    String? fullName,
-    Sex? sex,
-    String? age,
-    String? address,
+    UserProfileDraft? draft,
     Set<UserProfileField>? visited,
     bool? isSaving,
     AppFailure? saveFailure,
   }) => UserProfileFormState(
-    fullName: fullName ?? this.fullName,
-    sex: sex ?? this.sex,
-    age: age ?? this.age,
-    address: address ?? this.address,
+    draft: draft ?? this.draft,
     verifiedMobile: verifiedMobile,
     visited: visited ?? this.visited,
     isSaving: isSaving ?? this.isSaving,
@@ -125,29 +85,27 @@ final userProfileFormProvider = AsyncNotifierProvider.autoDispose<UserProfileFor
 final class UserProfileFormController extends AsyncNotifier<UserProfileFormState> {
   @override
   Future<UserProfileFormState> build() async {
-    final saved = (await ref.read(userProfileRepositoryProvider).load()).getOrThrow();
-    final mobile = _verifiedMobile();
-    if (saved == null) return UserProfileFormState(verifiedMobile: mobile);
+    final userProfile = (await ref.read(userProfileRepositoryProvider).fetchUserProfile()).getOrThrow();
+    final verifiedMobile = _verifiedMobile();
+    if (userProfile == null) return UserProfileFormState(verifiedMobile: verifiedMobile);
     return UserProfileFormState(
-      fullName: saved.fullName,
-      sex: saved.sex,
-      age: saved.age?.toString() ?? '',
-      address: saved.address,
-      verifiedMobile: mobile,
+      draft: UserProfileDraft(
+        fullName: userProfile.fullName,
+        sex: userProfile.sex,
+        age: userProfile.age?.toString() ?? '',
+        address: userProfile.address,
+      ),
+      verifiedMobile: verifiedMobile,
     );
   }
 
-  /// The name changed.
-  void editFullName(String value) => _edit(UserProfileField.fullName, value, (form) => form.copyWith(fullName: value));
+  void editFullName(String value) => _edit(UserProfileField.fullName, value, (form) => form.copyWith(draft: form.draft.copyWith(fullName: value)));
 
-  /// A sex was chosen.
-  void chooseSex(Sex sex) => _update((form) => form.copyWith(sex: sex));
+  void chooseSex(Sex sex) => _update((form) => form.copyWith(draft: form.draft.copyWith(sex: sex)));
 
-  /// The age changed.
-  void editAge(String value) => _edit(UserProfileField.age, value, (form) => form.copyWith(age: value));
+  void editAge(String value) => _edit(UserProfileField.age, value, (form) => form.copyWith(draft: form.draft.copyWith(age: value)));
 
-  /// The address changed.
-  void editAddress(String value) => _edit(UserProfileField.address, value, (form) => form.copyWith(address: value));
+  void editAddress(String value) => _edit(UserProfileField.address, value, (form) => form.copyWith(draft: form.draft.copyWith(address: value)));
 
   /// Focus left [field]: its error shows from now on.
   void leave(UserProfileField field) => _update((form) => form.copyWith(visited: {...form.visited, field}, saveFailure: form.saveFailure));
@@ -161,15 +119,14 @@ final class UserProfileFormController extends AsyncNotifier<UserProfileFormState
     final form = state.value;
     if (form == null || !form.canSave) return null;
     state = AsyncData(form.copyWith(isSaving: true));
-    final result = await ref.read(saveUserProfileProvider).call(form.toProfile());
+    final result = await ref.read(saveUserProfileProvider).call(form.draft);
     if (!ref.mounted) return null;
     switch (result) {
       case Failure(:final failure):
         state = AsyncData(form.copyWith(saveFailure: failure));
         return null;
-      case Success(value: final saved):
-        ref.read(familyOnboardingRecorderProvider).reached(UserOnboardingProgress.destinationOf(saved));
-        return saved;
+      case Success(value: final savedUserProfile):
+        return savedUserProfile;
     }
   }
 

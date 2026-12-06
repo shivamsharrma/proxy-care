@@ -1,187 +1,90 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:proxy_care_client/core/error/failure/failure.dart';
-import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 import 'package:proxy_care_client/shared/models/person_name.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/shared/models/sex.dart';
-import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/family_member_draft.dart';
 import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
-import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
 import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/enums/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/enums/relation.dart';
 import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
-import 'package:proxy_care_client/features/family/domain/rules/patient_rules.dart';
-import 'package:proxy_care_client/features/family/domain/usecases/user_onboarding_progress.dart';
 import 'package:proxy_care_client/features/family/family_providers.dart';
-import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/features/family/presentation/models/family_member_field_error.dart';
 
 /// The Add family member fields, for "show the error once the person has
 /// left or cleared the field".
-enum FamilyMemberField {
-  /// Relation.
-  relation,
+enum FamilyMemberField { relation, fullName, age, sex, mobile, address, mobility }
 
-  /// Full name.
-  fullName,
-
-  /// Age.
-  age,
-
-  /// Sex.
-  sex,
-
-  /// Mobile (optional).
-  mobile,
-
-  /// Address.
-  address,
-
-  /// Mobility category.
-  mobility,
-}
-
-/// What the Add family member screen (05) shows, for a new member or an
-/// edit of [patientId].
+/// What the Add family member screen (05) shows: the typed [draft] (a new
+/// member, or an edit of the member in [FamilyMemberDraft.patientId]),
+/// which fields show their errors, and the save in progress or its failure.
 ///
 /// PII: holds the member's name, mobile, address and health notes; never
 /// log it.
 final class FamilyMemberFormState {
-  /// Creates the state.
   const FamilyMemberFormState({
-    this.patientId,
+    required this.draft,
     required this.hasFamilyMember,
-    this.relation,
-    this.fullName = '',
-    this.age = '',
-    this.sex,
-    this.mobile = '',
-    this.address = '',
-    this.mobility,
-    this.healthNotes = '',
     this.visited = const {},
     this.isSaving = false,
     this.saveFailure,
   });
 
-  /// The member being edited; null when adding one.
-  final String? patientId;
+  final FamilyMemberDraft draft;
 
   /// Whether a family member was already linked when the form opened.
   final bool hasFamilyMember;
 
-  /// The chosen relation, or null.
-  final Relation? relation;
-
-  /// The name as typed.
-  final String fullName;
-
-  /// The age digits as typed.
-  final String age;
-
-  /// The chosen sex, or null.
-  final Sex? sex;
-
-  /// The mobile digits as typed (optional).
-  final String mobile;
-
-  /// The address as typed.
-  final String address;
-
-  /// The chosen mobility category, or null.
-  final MobilityCategory? mobility;
-
-  /// The health notes as typed (optional).
-  final String healthNotes;
-
   /// The fields the person has left or cleared: only these show errors.
   final Set<FamilyMemberField> visited;
 
-  /// Whether the member is being saved.
   final bool isSaving;
 
   /// Why the last save failed, or null.
   final AppFailure? saveFailure;
 
-  /// Whether an existing member is being edited.
-  bool get isEditing => patientId != null;
+  bool get isEditing => draft.patientId != null;
 
-  /// Whether to show "Choose how this person is related".
-  bool get showsRelationMissing => _shows(FamilyMemberField.relation) && relation == null;
+  FamilyMemberFieldError? get relationError => _shows(FamilyMemberField.relation) && draft.relation == null ? FamilyMemberFieldError.relationMissing : null;
 
-  /// The name error to show, or null.
-  PersonNameProblem? get fullNameError => _shows(FamilyMemberField.fullName) ? PatientRules.nameProblem(fullName) : null;
+  FamilyMemberFieldError? get fullNameError => switch (_shows(FamilyMemberField.fullName) ? draft.fullNameProblem : null) {
+    null => null,
+    PersonNameProblem.missing => FamilyMemberFieldError.fullNameMissing,
+    PersonNameProblem.tooShort => FamilyMemberFieldError.fullNameTooShort,
+    PersonNameProblem.tooLong => FamilyMemberFieldError.fullNameTooLong,
+    PersonNameProblem.invalidCharacters => FamilyMemberFieldError.fullNameInvalidCharacters,
+  };
 
-  /// The age error to show, or null.
-  AgeProblem? get ageError => _shows(FamilyMemberField.age) ? PatientRules.age.problemOf(age) : null;
+  FamilyMemberFieldError? get ageError => switch (_shows(FamilyMemberField.age) ? draft.ageProblem : null) {
+    null => null,
+    AgeProblem.missing => FamilyMemberFieldError.ageMissing,
+    AgeProblem.outOfRange => FamilyMemberFieldError.ageOutOfRange,
+  };
 
-  /// Whether to show "Choose their sex".
-  bool get showsSexMissing => _shows(FamilyMemberField.sex) && sex == null;
+  FamilyMemberFieldError? get sexError => _shows(FamilyMemberField.sex) && draft.sex == null ? FamilyMemberFieldError.sexMissing : null;
 
-  /// Whether to show "Enter a valid 10-digit mobile number".
-  bool get showsMobileInvalid => _shows(FamilyMemberField.mobile) && PatientRules.isMobileInvalid(mobile);
+  FamilyMemberFieldError? get mobileError => _shows(FamilyMemberField.mobile) && draft.isMobileInvalid ? FamilyMemberFieldError.mobileInvalid : null;
 
-  /// Whether to show "Enter their address".
-  bool get showsAddressMissing => _shows(FamilyMemberField.address) && PatientRules.isAddressMissing(address);
+  FamilyMemberFieldError? get addressError => _shows(FamilyMemberField.address) && draft.isAddressMissing ? FamilyMemberFieldError.addressMissing : null;
 
-  /// Whether to show "Choose how they move around".
-  bool get showsMobilityMissing => _shows(FamilyMemberField.mobility) && mobility == null;
+  FamilyMemberFieldError? get mobilityError => _shows(FamilyMemberField.mobility) && draft.mobility == null ? FamilyMemberFieldError.mobilityMissing : null;
 
-  /// Every required field is filled and every value is valid.
-  bool get isComplete =>
-      relation != null &&
-      PatientRules.nameProblem(fullName) == null &&
-      PatientRules.age.problemOf(age) == null &&
-      sex != null &&
-      !PatientRules.isMobileInvalid(mobile) &&
-      !PatientRules.isAddressMissing(address) &&
-      mobility != null;
-
-  /// Save family member is enabled.
-  bool get canSave => isComplete && !isSaving;
-
-  /// The member to save; only valid when [isComplete].
-  Patient toPatient() => Patient(
-    id: patientId,
-    relation: relation!,
-    fullName: PersonName.normalize(fullName),
-    age: PatientRules.age.parse(age)!,
-    sex: sex!,
-    mobile: IndianMobileNumber.tryParse(mobile),
-    address: address.trim(),
-    mobilityCategory: mobility!,
-    healthNotes: PatientRules.healthNotesOf(healthNotes),
-  );
+  bool get canSave => draft.toPatient() != null && !isSaving;
 
   bool _shows(FamilyMemberField field) => visited.contains(field);
 
-  /// A copy with the given values changed; [saveFailure] is cleared unless
-  /// passed. The `clear…` flags empty a choice.
+  /// A copy with the given values changed; [saveFailure] is cleared unless passed.
   FamilyMemberFormState copyWith({
-    Relation? relation,
-    bool clearRelation = false,
-    String? fullName,
-    String? age,
-    Sex? sex,
-    bool clearSex = false,
-    String? mobile,
-    String? address,
-    MobilityCategory? mobility,
-    bool clearMobility = false,
-    String? healthNotes,
+    FamilyMemberDraft? draft,
     Set<FamilyMemberField>? visited,
     bool? isSaving,
     AppFailure? saveFailure,
   }) => FamilyMemberFormState(
-    patientId: patientId,
+    draft: draft ?? this.draft,
     hasFamilyMember: hasFamilyMember,
-    relation: clearRelation ? null : relation ?? this.relation,
-    fullName: fullName ?? this.fullName,
-    age: age ?? this.age,
-    sex: clearSex ? null : sex ?? this.sex,
-    mobile: mobile ?? this.mobile,
-    address: address ?? this.address,
-    mobility: clearMobility ? null : mobility ?? this.mobility,
-    healthNotes: healthNotes ?? this.healthNotes,
     visited: visited ?? this.visited,
     isSaving: isSaving ?? this.isSaving,
     saveFailure: saveFailure,
@@ -198,7 +101,6 @@ final familyMemberFormProvider = AsyncNotifierProvider.autoDispose.family<Family
 /// Loads the saved profile (and the edited member), tracks the edits and
 /// saves once per tap.
 final class FamilyMemberFormController extends AsyncNotifier<FamilyMemberFormState> {
-  /// Creates the controller for [patientId] (null adds a member).
   FamilyMemberFormController(this.patientId);
 
   /// The member being edited; null when adding one.
@@ -206,43 +108,42 @@ final class FamilyMemberFormController extends AsyncNotifier<FamilyMemberFormSta
 
   @override
   Future<FamilyMemberFormState> build() async {
-    final saved = (await ref.read(userProfileRepositoryProvider).load()).getOrThrow();
-    if (saved == null) throw const NotFoundFailure();
+    final userProfile = (await ref.read(userProfileRepositoryProvider).fetchUserProfile()).getOrThrow();
+    if (userProfile == null) throw const NotFoundFailure();
     final id = patientId;
-    if (id == null) return FamilyMemberFormState(hasFamilyMember: saved.hasFamilyMember);
-    return _editing(_patientOf(saved, id), saved);
+    if (id == null) return FamilyMemberFormState(draft: const FamilyMemberDraft(), hasFamilyMember: userProfile.hasFamilyMember);
+    return _editing(_patientOf(userProfile, id), userProfile);
   }
 
   /// A relation was tapped: chosen, or cleared when it was already chosen.
   void toggleRelation(Relation relation) => _update(
-    (form) => form.relation == relation ? form.copyWith(clearRelation: true, visited: _visit(form, FamilyMemberField.relation)) : form.copyWith(relation: relation),
+    (form) => form.draft.relation == relation
+        ? form.copyWith(draft: form.draft.copyWith(clearRelation: true), visited: _visit(form, FamilyMemberField.relation))
+        : form.copyWith(draft: form.draft.copyWith(relation: relation)),
   );
 
   /// A sex was tapped: chosen, or cleared when it was already chosen.
   void toggleSex(Sex sex) => _update(
-    (form) => form.sex == sex ? form.copyWith(clearSex: true, visited: _visit(form, FamilyMemberField.sex)) : form.copyWith(sex: sex),
+    (form) => form.draft.sex == sex ? form.copyWith(draft: form.draft.copyWith(clearSex: true), visited: _visit(form, FamilyMemberField.sex)) : form.copyWith(draft: form.draft.copyWith(sex: sex)),
   );
 
   /// A mobility category was tapped: chosen, or cleared when it was
   /// already chosen.
   void toggleMobility(MobilityCategory mobility) => _update(
-    (form) => form.mobility == mobility ? form.copyWith(clearMobility: true, visited: _visit(form, FamilyMemberField.mobility)) : form.copyWith(mobility: mobility),
+    (form) => form.draft.mobility == mobility
+        ? form.copyWith(draft: form.draft.copyWith(clearMobility: true), visited: _visit(form, FamilyMemberField.mobility))
+        : form.copyWith(draft: form.draft.copyWith(mobility: mobility)),
   );
 
-  /// The name changed.
-  void editFullName(String value) => _edit(FamilyMemberField.fullName, value, (form) => form.copyWith(fullName: value));
+  void editFullName(String value) => _edit(FamilyMemberField.fullName, value, (form) => form.copyWith(draft: form.draft.copyWith(fullName: value)));
 
-  /// The age changed.
-  void editAge(String value) => _edit(FamilyMemberField.age, value, (form) => form.copyWith(age: value));
+  void editAge(String value) => _edit(FamilyMemberField.age, value, (form) => form.copyWith(draft: form.draft.copyWith(age: value)));
 
-  /// The mobile changed.
-  void editMobile(String value) => _update((form) => form.copyWith(mobile: value));
+  void editMobile(String value) => _update((form) => form.copyWith(draft: form.draft.copyWith(mobile: value)));
 
-  /// The address changed.
-  void editAddress(String value) => _edit(FamilyMemberField.address, value, (form) => form.copyWith(address: value));
+  void editAddress(String value) => _edit(FamilyMemberField.address, value, (form) => form.copyWith(draft: form.draft.copyWith(address: value)));
 
-  /// The health notes changed.
-  void editHealthNotes(String value) => _update((form) => form.copyWith(healthNotes: value));
+  void editHealthNotes(String value) => _update((form) => form.copyWith(draft: form.draft.copyWith(healthNotes: value)));
 
   /// Focus left [field]: its error shows from now on.
   void leave(FamilyMemberField field) => _update((form) => form.copyWith(visited: _visit(form, field), saveFailure: form.saveFailure));
@@ -254,33 +155,34 @@ final class FamilyMemberFormController extends AsyncNotifier<FamilyMemberFormSta
     final form = state.value;
     if (form == null || !form.canSave) return false;
     state = AsyncData(form.copyWith(isSaving: true));
-    final result = await ref.read(saveFamilyMemberProvider).call(form.toPatient());
+    final result = await ref.read(saveFamilyMemberProvider).call(form.draft);
     if (!ref.mounted) return false;
     switch (result) {
       case Failure(:final failure):
         state = AsyncData(form.copyWith(saveFailure: failure));
         return false;
-      case Success(value: final saved):
-        ref.read(familyOnboardingRecorderProvider).reached(UserOnboardingProgress.destinationOf(saved));
+      case Success():
         return true;
     }
   }
 
-  static FamilyMemberFormState _editing(Patient patient, UserProfile saved) => FamilyMemberFormState(
-    patientId: patient.id,
-    hasFamilyMember: saved.hasFamilyMember,
-    relation: patient.relation,
-    fullName: patient.fullName,
-    age: patient.age.toString(),
-    sex: patient.sex,
-    mobile: patient.mobile?.digits ?? '',
-    address: patient.address,
-    mobility: patient.mobilityCategory,
-    healthNotes: patient.healthNotes ?? '',
+  static FamilyMemberFormState _editing(Patient patient, UserProfile userProfile) => FamilyMemberFormState(
+    draft: FamilyMemberDraft(
+      patientId: patient.id,
+      relation: patient.relation,
+      fullName: patient.fullName,
+      age: patient.age.toString(),
+      sex: patient.sex,
+      mobile: patient.mobile?.digits ?? '',
+      address: patient.address,
+      mobility: patient.mobilityCategory,
+      healthNotes: patient.healthNotes ?? '',
+    ),
+    hasFamilyMember: userProfile.hasFamilyMember,
   );
 
-  static Patient _patientOf(UserProfile saved, String id) {
-    for (final patient in saved.patients) {
+  static Patient _patientOf(UserProfile userProfile, String id) {
+    for (final patient in userProfile.patients) {
       if (patient.id == id) return patient;
     }
     throw const NotFoundFailure();

@@ -12,7 +12,6 @@ const _priceRows = [
 /// `PcCard` variants, `PcStatTile`, `PcRoleCard`, `PcExpandableCard` and
 /// `PcSummary`.
 class CardsSection extends StatelessWidget {
-  /// Creates the section.
   const CardsSection({super.key});
 
   @override

@@ -7,7 +7,6 @@ import '../widgets/showcase_layout.dart';
 /// `PcListGroup`, `PcListRow`, `PcChecklistRow`, `PcIconWell`,
 /// `PcSectionLabel` and `PcTimeline`.
 class ListsSection extends StatelessWidget {
-  /// Creates the section.
   const ListsSection({super.key});
 
   @override

@@ -28,7 +28,6 @@ const _iconSizes = <(String, double)>[
 
 /// The icon set and the icon size tokens.
 class IconsSection extends StatelessWidget {
-  /// Creates the section.
   const IconsSection({super.key});
 
   @override

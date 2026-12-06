@@ -14,7 +14,6 @@ import 'presentation/widget_showcase_screen.dart';
 /// development-only modules both apps add); otherwise the router
 /// has no `/widget-showcase` route and the path shows "not found".
 final class WidgetShowcaseRoutes extends RouteModule {
-  /// Creates the module.
   const WidgetShowcaseRoutes();
 
   /// The `FEATURE_FLAGS` entry that turns the showcase on.

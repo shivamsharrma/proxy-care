@@ -6,7 +6,6 @@ import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
 ///
 /// PII: never log the name or address.
 final class UserProfile {
-  /// Creates the profile.
   const UserProfile({
     required this.fullName,
     required this.sex,

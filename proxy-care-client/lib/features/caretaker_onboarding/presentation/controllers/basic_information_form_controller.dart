@@ -7,44 +7,27 @@ import 'package:proxy_care_client/shared/models/person_name.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/shared/models/sex.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/basic_information.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/basic_information_draft.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/caretaker_details.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/marital_status.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/rules/basic_information_rules.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/models/basic_information_field_error.dart';
 
 /// The Basic information text fields, for "show the error once the person
 /// has left or cleared the field".
-enum BasicInformationField {
-  /// Full name.
-  fullName,
+enum BasicInformationField { fullName, age, email, address }
 
-  /// Age.
-  age,
-
-  /// Email.
-  email,
-
-  /// Residential address.
-  address,
-}
-
-/// What the Basic information screen (C2) shows.
+/// What the Basic information screen (C2) shows: the typed [draft], which
+/// fields show their errors, and the save in progress or its failure.
 ///
 /// PII: holds the name, age, email and address; never log it.
 final class BasicInformationFormState {
-  /// Creates the state.
   const BasicInformationFormState({
     this.contactNumber,
-    this.fullName = '',
-    this.sex,
-    this.age = '',
-    this.email = '',
-    this.address = '',
-    this.occupation = '',
-    this.maritalStatus,
+    this.draft = const BasicInformationDraft(),
     this.visited = const {},
     this.isEmailInUse = false,
     this.isSaving = false,
@@ -54,100 +37,59 @@ final class BasicInformationFormState {
   /// The number the caretaker signed in with; read-only.
   final IndianMobileNumber? contactNumber;
 
-  /// The name as typed.
-  final String fullName;
-
-  /// The chosen sex, or null.
-  final Sex? sex;
-
-  /// The age digits as typed.
-  final String age;
-
-  /// The email as typed.
-  final String email;
-
-  /// The residential address as typed.
-  final String address;
-
-  /// The occupation as typed (optional).
-  final String occupation;
-
-  /// The chosen marital status (optional).
-  final MaritalStatus? maritalStatus;
+  final BasicInformationDraft draft;
 
   /// The fields the person has left or cleared: only these show errors.
   final Set<BasicInformationField> visited;
 
-  /// Whether the server said another caretaker uses [email].
+  /// Whether the server said another caretaker uses the email.
   final bool isEmailInUse;
 
-  /// Whether the details are being saved.
   final bool isSaving;
 
   /// Why the last save failed (other than the email in use), or null.
   final AppFailure? saveFailure;
 
-  /// The name error to show, or null.
-  PersonNameProblem? get fullNameError => _shows(BasicInformationField.fullName) ? BasicInformationRules.nameProblem(fullName) : null;
+  BasicInformationFieldError? get fullNameError => switch (_shows(BasicInformationField.fullName) ? draft.fullNameProblem : null) {
+    null => null,
+    PersonNameProblem.missing => BasicInformationFieldError.fullNameMissing,
+    PersonNameProblem.tooShort => BasicInformationFieldError.fullNameTooShort,
+    PersonNameProblem.tooLong => BasicInformationFieldError.fullNameTooLong,
+    PersonNameProblem.invalidCharacters => BasicInformationFieldError.fullNameInvalidCharacters,
+  };
 
-  /// The age error to show, or null.
-  CaretakerAgeProblem? get ageError => _shows(BasicInformationField.age) ? BasicInformationRules.ageProblem(age) : null;
+  BasicInformationFieldError? get ageError => switch (_shows(BasicInformationField.age) ? draft.ageProblem : null) {
+    null => null,
+    CaretakerAgeProblem.missing => BasicInformationFieldError.ageMissing,
+    CaretakerAgeProblem.underage => BasicInformationFieldError.ageUnderage,
+    CaretakerAgeProblem.outOfRange => BasicInformationFieldError.ageOutOfRange,
+  };
 
-  /// The email error to show, or null.
-  EmailProblem? get emailError => _shows(BasicInformationField.email) ? BasicInformationRules.emailProblem(email) : null;
+  /// An email the server rejected shows as in use, even before the field is left.
+  BasicInformationFieldError? get emailError => switch (_shows(BasicInformationField.email) ? draft.emailProblem : null) {
+    EmailProblem.missing => BasicInformationFieldError.emailMissing,
+    EmailProblem.invalid => BasicInformationFieldError.emailInvalid,
+    null => isEmailInUse ? BasicInformationFieldError.emailInUse : null,
+  };
 
-  /// Whether to show "Enter your residential address".
-  bool get showsAddressMissing => _shows(BasicInformationField.address) && BasicInformationRules.isAddressMissing(address);
+  BasicInformationFieldError? get addressError => _shows(BasicInformationField.address) && draft.isAddressMissing ? BasicInformationFieldError.addressMissing : null;
 
-  /// How many required fields are still empty or invalid.
-  int get requiredFieldsLeft => [
-    BasicInformationRules.nameProblem(fullName) != null,
-    sex == null,
-    BasicInformationRules.ageProblem(age) != null,
-    BasicInformationRules.emailProblem(email) != null || isEmailInUse,
-    BasicInformationRules.isAddressMissing(address),
-  ].where((left) => left).length;
+  int get requiredFieldsLeft => draft.requiredFieldsLeft(isEmailRejected: isEmailInUse);
 
-  /// Save and continue is enabled.
   bool get canSave => requiredFieldsLeft == 0 && !isSaving;
-
-  /// The details to save; only valid when [requiredFieldsLeft] is 0.
-  BasicInformation toInformation() => BasicInformation(
-    fullName: PersonName.normalize(fullName),
-    sex: sex!,
-    age: int.parse(age),
-    email: BasicInformationRules.normalizeEmail(email),
-    residentialAddress: address.trim(),
-    occupation: BasicInformationRules.occupationOf(occupation),
-    maritalStatus: maritalStatus,
-  );
 
   bool _shows(BasicInformationField field) => visited.contains(field);
 
-  /// A copy with the given values changed; [saveFailure] is cleared unless
-  /// passed.
+  /// A copy with the given values changed; [saveFailure] is cleared unless passed.
   BasicInformationFormState copyWith({
-    String? fullName,
-    Sex? sex,
-    String? age,
-    String? email,
-    String? address,
-    String? occupation,
-    MaritalStatus? maritalStatus,
-    bool clearMaritalStatus = false,
+    BasicInformationDraft? draft,
     Set<BasicInformationField>? visited,
     bool? isEmailInUse,
     bool? isSaving,
     AppFailure? saveFailure,
   }) => BasicInformationFormState(
     contactNumber: contactNumber,
-    fullName: fullName ?? this.fullName,
-    sex: sex ?? this.sex,
-    age: age ?? this.age,
-    email: email ?? this.email,
-    address: address ?? this.address,
-    occupation: occupation ?? this.occupation,
-    maritalStatus: clearMaritalStatus ? null : maritalStatus ?? this.maritalStatus,
+    draft: draft ?? this.draft,
     visited: visited ?? this.visited,
     isEmailInUse: isEmailInUse ?? this.isEmailInUse,
     isSaving: isSaving ?? this.isSaving,
@@ -166,32 +108,33 @@ final basicInformationFormProvider = AsyncNotifierProvider.autoDispose<BasicInfo
 final class BasicInformationFormController extends AsyncNotifier<BasicInformationFormState> {
   @override
   Future<BasicInformationFormState> build() async {
-    final saved = (await ref.read(caretakerOnboardingRepositoryProvider).details()).getOrThrow();
-    return _prefilled(saved);
+    final caretakerDetails = (await ref.read(caretakerOnboardingRepositoryProvider).fetchCaretakerDetails()).getOrThrow();
+    return _prefilled(caretakerDetails);
   }
 
-  /// The name changed.
-  void editFullName(String value) => _edit(BasicInformationField.fullName, value, (form) => form.copyWith(fullName: value));
+  void editFullName(String value) => _edit(BasicInformationField.fullName, value, (form) => form.copyWith(draft: form.draft.copyWith(fullName: value)));
 
-  /// A sex was chosen.
-  void chooseSex(Sex sex) => _update((form) => form.copyWith(sex: sex));
+  void chooseSex(Sex sex) => _update((form) => form.copyWith(draft: form.draft.copyWith(sex: sex)));
 
-  /// The age changed.
-  void editAge(String value) => _edit(BasicInformationField.age, value, (form) => form.copyWith(age: value));
+  void editAge(String value) => _edit(BasicInformationField.age, value, (form) => form.copyWith(draft: form.draft.copyWith(age: value)));
 
   /// The email changed; an "in use" error is cleared.
-  void editEmail(String value) => _edit(BasicInformationField.email, value, (form) => form.copyWith(email: value, isEmailInUse: false));
+  void editEmail(String value) => _edit(
+    BasicInformationField.email,
+    value,
+    (form) => form.copyWith(draft: form.draft.copyWith(email: value), isEmailInUse: false),
+  );
 
-  /// The address changed.
-  void editAddress(String value) => _edit(BasicInformationField.address, value, (form) => form.copyWith(address: value));
+  void editAddress(String value) => _edit(BasicInformationField.address, value, (form) => form.copyWith(draft: form.draft.copyWith(address: value)));
 
-  /// The occupation changed.
-  void editOccupation(String value) => _update((form) => form.copyWith(occupation: value));
+  void editOccupation(String value) => _update((form) => form.copyWith(draft: form.draft.copyWith(occupation: value)));
 
   /// A marital status was tapped: chosen, or cleared when it was already
   /// chosen (it is optional).
-  void toggleMaritalStatus(MaritalStatus status) => _update(
-    (form) => form.maritalStatus == status ? form.copyWith(clearMaritalStatus: true) : form.copyWith(maritalStatus: status),
+  void toggleMaritalStatus(MaritalStatus maritalStatus) => _update(
+    (form) => form.copyWith(
+      draft: form.draft.maritalStatus == maritalStatus ? form.draft.copyWith(clearMaritalStatus: true) : form.draft.copyWith(maritalStatus: maritalStatus),
+    ),
   );
 
   /// Focus left [field]: its error shows from now on.
@@ -204,30 +147,32 @@ final class BasicInformationFormController extends AsyncNotifier<BasicInformatio
     final form = state.value;
     if (form == null || !form.canSave) return null;
     state = AsyncData(form.copyWith(isSaving: true));
-    final result = await ref.read(caretakerOnboardingRepositoryProvider).saveBasicInformation(form.toInformation());
+    final result = await ref.read(saveBasicInformationProvider).call(form.draft);
     if (!ref.mounted) return null;
     switch (result) {
-      case Failure(failure: ConflictFailure(code: CaretakerErrorCodes.emailAlreadyInUse)):
+      case Failure(failure: EmailAlreadyInUse()):
         state = AsyncData(form.copyWith(isEmailInUse: true, visited: {...form.visited, BasicInformationField.email}));
         return null;
       case Failure(:final failure):
         state = AsyncData(form.copyWith(saveFailure: failure));
         return null;
-      case Success(value: final progress):
-        ref.read(kycProgressProvider.notifier).record(progress);
-        return progress;
+      case Success(value: final onboardingProgress):
+        ref.read(kycProgressProvider.notifier).record(onboardingProgress);
+        return onboardingProgress;
     }
   }
 
-  static BasicInformationFormState _prefilled(CaretakerDetails saved) => BasicInformationFormState(
-    contactNumber: saved.contactNumber,
-    fullName: saved.fullName ?? '',
-    sex: saved.sex,
-    age: saved.age?.toString() ?? '',
-    email: saved.email ?? '',
-    address: saved.residentialAddress ?? '',
-    occupation: saved.occupation ?? '',
-    maritalStatus: saved.maritalStatus,
+  static BasicInformationFormState _prefilled(CaretakerDetails caretakerDetails) => BasicInformationFormState(
+    contactNumber: caretakerDetails.contactNumber,
+    draft: BasicInformationDraft(
+      fullName: caretakerDetails.fullName ?? '',
+      sex: caretakerDetails.sex,
+      age: caretakerDetails.age?.toString() ?? '',
+      email: caretakerDetails.email ?? '',
+      address: caretakerDetails.residentialAddress ?? '',
+      occupation: caretakerDetails.occupation ?? '',
+      maritalStatus: caretakerDetails.maritalStatus,
+    ),
   );
 
   // A cleared field counts as visited, so "Enter your …" shows at once.

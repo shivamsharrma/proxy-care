@@ -16,7 +16,7 @@ final familyListProvider = AsyncNotifierProvider.autoDispose<FamilyListControlle
 final class FamilyListController extends AsyncNotifier<List<Patient>> {
   @override
   Future<List<Patient>> build() async {
-    final saved = (await ref.read(userProfileRepositoryProvider).load()).getOrThrow();
+    final saved = (await ref.read(userProfileRepositoryProvider).fetchUserProfile()).getOrThrow();
     return saved?.patients ?? const [];
   }
 

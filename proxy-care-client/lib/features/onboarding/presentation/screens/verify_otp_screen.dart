@@ -21,7 +21,6 @@ import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboa
 /// number. After a successful verification the router moves on (the
 /// screen is replaced, so back never returns here).
 class VerifyOtpScreen extends ConsumerStatefulWidget {
-  /// Creates the screen; [from] is where to resume after sign-in.
   const VerifyOtpScreen({super.key, this.from});
 
   /// The interrupted location, carried through sign-in.

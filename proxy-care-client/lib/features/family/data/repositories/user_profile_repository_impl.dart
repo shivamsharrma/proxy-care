@@ -4,23 +4,24 @@ import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
 import 'package:proxy_care_client/features/family/domain/failures/app_user_error_codes.dart';
+import 'package:proxy_care_client/features/family/domain/failures/user_profile_failures.dart';
 import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
 import 'package:proxy_care_client/features/family/data/datasources/app_user_api.dart';
-import 'package:proxy_care_client/features/family/data/mappers/app_user_mappers.dart';
+import 'package:proxy_care_client/features/family/data/mappers/request/user_profile_request_mapper.dart';
+import 'package:proxy_care_client/features/family/data/mappers/response/app_user_response_mapper.dart';
 
 /// [UserProfileRepository] over `GET`, `POST` and `PUT /users/me`.
-final class UserProfileRepositoryImpl implements UserProfileRepository {
-  /// Creates the repository.
-  const UserProfileRepositoryImpl(this._api, {required this.errorReporter});
+final class UserProfileRepositoryImpl with GuardedRepository implements UserProfileRepository {
+  const UserProfileRepositoryImpl(this.appUserApi, {required this.errorReporter});
 
-  final AppUserApi _api;
+  final AppUserApi appUserApi;
 
-  /// Receives unexpected failures.
+  @override
   final ErrorReporter errorReporter;
 
   @override
-  Future<Result<UserProfile?>> load() async {
-    final result = await _guard<UserProfile?>(() async => (await _api.fetchMine()).toEntity());
+  Future<Result<UserProfile?>> fetchUserProfile() async {
+    final result = await guard<UserProfile?>(() async => (await appUserApi.fetchUserProfile()).toEntity());
     return switch (result) {
       Failure(failure: NotFoundFailure(code: AppUserErrorCodes.appUserNotFound)) => const Success(null),
       _ => result,
@@ -28,10 +29,16 @@ final class UserProfileRepositoryImpl implements UserProfileRepository {
   }
 
   @override
-  Future<Result<UserProfile>> create(UserProfile profile) => _guard(() async => (await _api.create(saveAppUserRequestOf(profile))).toEntity());
+  Future<Result<UserProfile>> createUserProfile(UserProfile userProfile) async {
+    final result = await guard(() async => (await appUserApi.createUserProfile(userProfile.toSaveAppUserRequest())).toEntity());
+    return switch (result) {
+      Failure(failure: ConflictFailure(code: AppUserErrorCodes.appUserAlreadyExists)) => const Failure(UserProfileAlreadyExists()),
+      _ => result,
+    };
+  }
 
   @override
-  Future<Result<UserProfile>> update(UserProfile profile) => _guard(() async => (await _api.update(saveAppUserRequestOf(profile))).toEntity());
-
-  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
+  Future<Result<UserProfile>> updateUserProfile(UserProfile userProfile) => guard(
+    () async => (await appUserApi.updateUserProfile(userProfile.toSaveAppUserRequest())).toEntity(),
+  );
 }

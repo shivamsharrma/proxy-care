@@ -10,13 +10,12 @@ import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
 import 'package:proxy_care_client/shared/models/person_name.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
 import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
-import 'package:proxy_care_client/features/family/presentation/widgets/family_labels.dart';
+import 'package:proxy_care_client/features/family/presentation/l10n/family_value_labels.dart';
 
 /// A linked family member on Family linked (06): initials, name, relation,
 /// age and sex, the mobility badge and an edit button. A long name wraps to
 /// two lines and then ends with an ellipsis, never pushing the button off.
 class PatientCard extends StatelessWidget {
-  /// Creates the card for [patient].
   const PatientCard({super.key, required this.patient, required this.onEdit});
 
   /// The family member shown.
@@ -71,7 +70,6 @@ class PatientCard extends StatelessWidget {
 
 /// A [PatientCard]-shaped placeholder while the family list loads.
 class PatientCardSkeleton extends StatelessWidget {
-  /// Creates the placeholder.
   const PatientCardSkeleton({super.key});
 
   @override

@@ -7,7 +7,6 @@ import 'package:proxy_care_client/core/formatting/date_time_rules.dart';
 ///
 /// The server accepts any future time; this window only shapes the picker.
 final class VkycBookingWindow {
-  /// Creates the window in [zone].
   const VkycBookingWindow({this.zone = ServiceTimeZone.india});
 
   /// The zone the window's hours are in.

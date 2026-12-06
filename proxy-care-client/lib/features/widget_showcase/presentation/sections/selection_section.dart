@@ -21,7 +21,6 @@ const _checkboxTitles = ['Pickup', 'Pharmacy', 'Bills', 'Wheelchair'];
 /// `PcSwitch`, `PcSelectionCard`, `PcCheckboxTile`, `PcChoiceChip`,
 /// `PcDateCell` and `PcSegmentedButton`.
 class SelectionSection extends StatefulWidget {
-  /// Creates the section.
   const SelectionSection({super.key});
 
   @override

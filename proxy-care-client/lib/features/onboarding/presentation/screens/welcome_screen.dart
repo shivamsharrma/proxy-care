@@ -19,7 +19,6 @@ import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboa
 /// toggle, Get started and the legal links. The app decides the role, so
 /// there is no role choice. Back leaves the app.
 class WelcomeScreen extends ConsumerWidget {
-  /// Creates the screen; [from] is where to resume after sign-in.
   const WelcomeScreen({super.key, this.from});
 
   /// The interrupted location, carried through sign-in.

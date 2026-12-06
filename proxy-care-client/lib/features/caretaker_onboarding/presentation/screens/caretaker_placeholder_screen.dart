@@ -9,7 +9,6 @@ import 'package:proxy_care_client/shared/widgets/design_system.dart';
 /// builds it, so routing works end to end. A root of the app: back leaves
 /// it.
 class CaretakerPlaceholderScreen extends StatelessWidget {
-  /// Creates the placeholder titled [title].
   const CaretakerPlaceholderScreen({super.key, required this.title});
 
   /// The screen's title.

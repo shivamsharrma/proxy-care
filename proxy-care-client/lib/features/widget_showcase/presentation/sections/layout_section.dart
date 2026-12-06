@@ -9,7 +9,6 @@ import '../widgets/showcase_layout.dart';
 /// interaction layers every control shares (`PcFocusRing`,
 /// `pcStateLayer`).
 class LayoutSection extends StatelessWidget {
-  /// Creates the section.
   const LayoutSection({super.key});
 
   @override

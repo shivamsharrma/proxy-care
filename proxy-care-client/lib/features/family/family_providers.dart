@@ -34,12 +34,18 @@ final userOnboardingProgressProvider = Provider<RoleOnboardingProgress>(
 
 /// Saves the User's own details (04).
 final saveUserProfileProvider = Provider<SaveUserProfile>(
-  (ref) => SaveUserProfile(ref.watch(userProfileRepositoryProvider)),
+  (ref) => SaveUserProfile(
+    userProfileRepository: ref.watch(userProfileRepositoryProvider),
+    onboardingDestinationRecorder: ref.watch(familyOnboardingRecorderProvider),
+  ),
 );
 
 /// Adds or edits one family member (05).
 final saveFamilyMemberProvider = Provider<SaveFamilyMember>(
-  (ref) => SaveFamilyMember(ref.watch(userProfileRepositoryProvider)),
+  (ref) => SaveFamilyMember(
+    userProfileRepository: ref.watch(userProfileRepositoryProvider),
+    onboardingDestinationRecorder: ref.watch(familyOnboardingRecorderProvider),
+  ),
 );
 
 /// Moves the person on in the shared onboarding after a step is saved. No

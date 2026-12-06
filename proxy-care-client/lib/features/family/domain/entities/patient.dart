@@ -1,14 +1,13 @@
 import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
 import 'package:proxy_care_client/shared/models/sex.dart';
-import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
-import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
+import 'package:proxy_care_client/features/family/domain/enums/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/enums/relation.dart';
 
 /// A family member (patient) linked to the User's account.
 ///
 /// PII: the name, mobile, address and health notes are never logged; only
 /// [id] may appear in a route.
 final class Patient {
-  /// Creates the patient.
   const Patient({
     this.id,
     required this.relation,
@@ -33,7 +32,6 @@ final class Patient {
   /// Their age in whole years (0–120).
   final int age;
 
-  /// Their sex.
   final Sex sex;
 
   /// Their own mobile, which receives the pickup code; null when none.

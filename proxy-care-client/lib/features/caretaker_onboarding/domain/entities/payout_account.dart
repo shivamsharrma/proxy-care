@@ -1,11 +1,11 @@
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_failure.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_status.dart';
 
 /// The bank details the caretaker submits on C5. Only sent; never stored
 /// or cached on the device.
 ///
 /// PII: the holder name and account number; never log them.
 final class PayoutDetails {
-  /// Creates the details.
   const PayoutDetails({required this.accountHolderName, required this.accountNumber, required this.ifsc});
 
   /// The account holder's name, trimmed.
@@ -27,7 +27,6 @@ final class PayoutDetails {
 ///
 /// PII: the holder name; never log it.
 final class PayoutAccount {
-  /// Creates the account.
   const PayoutAccount({
     required this.status,
     this.failure,
@@ -50,7 +49,6 @@ final class PayoutAccount {
   /// The account number's last four digits.
   final String accountLast4;
 
-  /// The IFSC.
   final String ifsc;
 
   /// The bank's name.

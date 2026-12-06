@@ -18,7 +18,6 @@ import 'package:proxy_care_client/shared/widgets/design_system.dart';
 /// not depend on how the screen was reached). Without it there is no back
 /// arrow and the device back button leaves the app.
 class OnboardingScaffold extends ConsumerWidget {
-  /// Creates the frame.
   const OnboardingScaffold({
     super.key,
     required this.body,

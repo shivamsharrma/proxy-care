@@ -7,7 +7,4 @@ abstract final class AppUserErrorCodes {
 
   /// 409: a User profile already exists (a create raced another).
   static const appUserAlreadyExists = 'APP_USER_ALREADY_EXISTS';
-
-  /// 404: an edited patient is not one of the User's.
-  static const patientNotFound = 'PATIENT_NOT_FOUND';
 }

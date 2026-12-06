@@ -18,10 +18,10 @@ final kycChecklistProvider = AsyncNotifierProvider.autoDispose<KycChecklistContr
 final class KycChecklistController extends AsyncNotifier<OnboardingProgress> {
   @override
   Future<OnboardingProgress> build() async {
-    final progress = (await ref.read(caretakerOnboardingRepositoryProvider).progress()).getOrThrow();
+    final progress = (await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress()).getOrThrow();
     if (!ref.mounted) return progress;
     ref.read(kycProgressProvider.notifier).record(progress);
-    final destination = CaretakerOnboardingProgress.destinationOf(progress);
+    final destination = CaretakerOnboardingProgress.toOnboardingDestination(progress);
     if (destination != OnboardingDestination.kycChecklist) ref.read(caretakerOnboardingRecorderProvider).reached(destination);
     return progress;
   }

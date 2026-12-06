@@ -7,7 +7,6 @@ import 'package:proxy_care_client/shared/widgets/design_system.dart';
 /// A labelled group of single-choice options (chips or selection cards)
 /// with an inline [error] under it, styled like a text field's error.
 class ChoiceField extends StatelessWidget {
-  /// Creates the group.
   const ChoiceField({super.key, required this.label, required this.child, this.error});
 
   /// What to choose; ends with " *" when required.
@@ -43,7 +42,6 @@ class ChoiceField extends StatelessWidget {
 
 /// Choice chips that wrap, 8px apart.
 class ChoiceChips<T extends Enum> extends StatelessWidget {
-  /// Creates the chips for [options], labelled by [labelOf].
   const ChoiceChips({
     super.key,
     required this.options,

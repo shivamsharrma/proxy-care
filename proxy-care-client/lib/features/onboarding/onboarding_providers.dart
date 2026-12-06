@@ -55,8 +55,8 @@ final onboardingJourneyProvider = Provider<OnboardingJourney>(
 /// Registers this app's role and finds where the person continues.
 final startSessionProvider = Provider<StartSession>(
   (ref) => StartSession(
-    profiles: ref.watch(profileRepositoryProvider),
-    progress: ref.watch(roleOnboardingProgressProvider),
+    profileRepository: ref.watch(profileRepositoryProvider),
+    roleOnboardingProgress: ref.watch(roleOnboardingProgressProvider),
     role: ref.watch(appVariantProvider).role,
   ),
 );
@@ -76,7 +76,7 @@ final onboardingGuardContributionProvider = Provider<RouteGuardContribution>((re
   return RouteGuardContribution(
     guards: [
       OnboardingGuard(
-        journey: ref.watch(onboardingJourneyProvider),
+        onboardingJourney: ref.watch(onboardingJourneyProvider),
         destination: () => ref.read(onboardingDestinationProvider),
         sessionLocation: OnboardingRoutes.session.path,
         welcomeLocation: OnboardingRoutes.welcome.path,

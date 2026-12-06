@@ -1,12 +1,11 @@
 import 'package:proxy_care_client/shared/models/sex.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/marital_status.dart';
 
 /// C2 Basic information as the caretaker saves it. The contact number is
 /// not part of it: the server takes it from the sign-in.
 ///
 /// PII: every field; never log it.
 final class BasicInformation {
-  /// Creates the details.
   const BasicInformation({
     required this.fullName,
     required this.sex,
@@ -20,7 +19,6 @@ final class BasicInformation {
   /// Full name as on Aadhaar, trimmed.
   final String fullName;
 
-  /// Sex.
   final Sex sex;
 
   /// Age in whole years (18–70).

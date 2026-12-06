@@ -31,7 +31,6 @@ import 'widgets/showcase_layout.dart';
 /// `WidgetShowcaseRoutes`). Interactions use in-memory state; nothing is
 /// sent to an API or saved.
 class WidgetShowcaseScreen extends StatefulWidget {
-  /// Creates the showcase.
   const WidgetShowcaseScreen({super.key});
 
   @override

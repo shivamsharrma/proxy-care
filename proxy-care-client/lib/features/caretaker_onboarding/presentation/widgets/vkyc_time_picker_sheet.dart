@@ -8,7 +8,7 @@ import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
 import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/vkyc_booking_window.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_call_time_labels.dart';
 
 /// Shows the video KYC time picker (C4 and Reschedule on C6) and returns
 /// the confirmed call time, or null when it was closed without choosing.
@@ -25,7 +25,6 @@ Future<DateTime?> showVkycTimePicker(BuildContext context, {DateTime? initial}) 
 /// India time every 30 minutes, at least an hour from now; then Confirm
 /// time. Built from `PcDateCell` and time-slot `PcChoiceChip`s.
 class VkycTimePickerSheet extends ConsumerStatefulWidget {
-  /// Creates the content.
   const VkycTimePickerSheet({super.key, this.initial});
 
   /// The time to pre-select, when still offered.

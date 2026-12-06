@@ -5,21 +5,17 @@ import 'package:proxy_care_client/shared/models/app_language.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/onboarding/domain/repositories/profile_repository.dart';
 import 'package:proxy_care_client/features/onboarding/data/datasources/profile_api.dart';
-import 'package:proxy_care_client/features/onboarding/data/mappers/profile_mappers.dart';
+import 'package:proxy_care_client/features/onboarding/data/mappers/request/profile_update_request_mapper.dart';
 
 /// [ProfileRepository] over `PUT /profile/me`.
-final class ProfileRepositoryImpl implements ProfileRepository {
-  /// Creates the repository.
-  const ProfileRepositoryImpl(this._api, {required this.errorReporter});
+final class ProfileRepositoryImpl with GuardedRepository implements ProfileRepository {
+  const ProfileRepositoryImpl(this.profileApi, {required this.errorReporter});
 
-  final ProfileApi _api;
+  final ProfileApi profileApi;
 
-  /// Receives unexpected failures.
+  @override
   final ErrorReporter errorReporter;
 
   @override
-  Future<Result<void>> registerRole(Role role, AppLanguage language) => guardResult(
-    () => _api.updateMine(profileUpdateRequestOf(role, language)),
-    errorReporter: errorReporter,
-  );
+  Future<Result<void>> updateProfile(Role role, AppLanguage language) => guard(() => profileApi.updateProfile(role.toProfileUpdateRequest(language)));
 }

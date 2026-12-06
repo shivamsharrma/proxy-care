@@ -28,7 +28,6 @@ enum CameraProblem {
 /// PII: holds the photo; it stays in memory and is dropped when the
 /// screen closes. Never log it.
 final class PhotoIdentityState {
-  /// Creates the state.
   const PhotoIdentityState({
     this.photo,
     this.uploaded,
@@ -139,7 +138,7 @@ final class PhotoIdentityController extends Notifier<PhotoIdentityState> {
     final callAt = current.callAt;
     if (!current.canBook || photo == null || callAt == null) return null;
     state = current._copy(isBooking: true);
-    final attempt = await ref.read(bookIdentityCheckProvider).call(photo: photo, callAt: callAt, now: ref.read(clockProvider)(), alreadyUploaded: current.uploaded);
+    final attempt = await ref.read(bookIdentityCheckProvider).call(capturedPhoto: photo, callAt: callAt, now: ref.read(clockProvider)(), alreadyUploaded: current.uploaded);
     if (!ref.mounted) return null;
     final failed = state._copy(isBooking: false, uploaded: attempt.uploaded);
     switch (attempt.result) {

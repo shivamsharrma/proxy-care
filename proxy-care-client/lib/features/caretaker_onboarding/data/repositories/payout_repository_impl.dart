@@ -8,26 +8,29 @@ import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/caretaker_api.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/ifsc_api.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/caretaker_mappers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/request/payout_details_request_mapper.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/response/bank_branch_response_mapper.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/response/payout_account_response_mapper.dart';
 
 /// [PayoutRepository] over `/caretakers/me/payout-account` and `/ifsc`.
 /// The account number is only sent; it is never kept or logged.
-final class PayoutRepositoryImpl implements PayoutRepository {
-  /// Creates the repository.
-  const PayoutRepositoryImpl(this._caretakers, this._ifsc, {required this.errorReporter});
+final class PayoutRepositoryImpl with GuardedRepository implements PayoutRepository {
+  const PayoutRepositoryImpl(this.caretakerApi, this.ifscApi, {required this.errorReporter});
 
-  final CaretakerApi _caretakers;
-  final IfscApi _ifsc;
+  final CaretakerApi caretakerApi;
+  final IfscApi ifscApi;
 
-  /// Receives unexpected failures.
+  @override
   final ErrorReporter errorReporter;
 
   @override
-  Future<Result<BankBranch>> branchOf(String ifsc) => _guard(() async => (await _ifsc.fetchBranch(ifsc)).toEntity());
+  Future<Result<BankBranch>> fetchBranch(String ifsc) async => _ifscChecked(
+    await guard(() async => (await ifscApi.fetchBranch(ifsc)).toEntity()),
+  );
 
   @override
-  Future<Result<PayoutAccount?>> load() async {
-    final result = await _guard<PayoutAccount?>(() async => (await _caretakers.fetchPayoutAccount()).toEntity());
+  Future<Result<PayoutAccount?>> fetchPayoutAccount() async {
+    final result = await guard<PayoutAccount?>(() async => (await caretakerApi.fetchPayoutAccount()).toEntity());
     return switch (result) {
       Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.payoutAccountNotFound)) => const Success(null),
       _ => result,
@@ -35,9 +38,16 @@ final class PayoutRepositoryImpl implements PayoutRepository {
   }
 
   @override
-  Future<Result<PayoutAccount>> submit(PayoutDetails details) => _guard(
-    () async => (await _caretakers.savePayoutAccount(savePayoutAccountRequestOf(details))).toEntity(),
-  );
+  Future<Result<PayoutAccount>> savePayoutAccount(PayoutDetails payoutDetails) async {
+    final result = await guard(() async => (await caretakerApi.savePayoutAccount(payoutDetails.toSavePayoutAccountRequest())).toEntity());
+    return switch (result) {
+      Failure(failure: ConflictFailure(code: CaretakerErrorCodes.kycStepLocked)) => const Failure(KycStepLocked()),
+      _ => _ifscChecked(result),
+    };
+  }
 
-  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
+  static Result<T> _ifscChecked<T>(Result<T> result) => switch (result) {
+    Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.ifscNotFound)) => const Failure(IfscNotFound()),
+    _ => result,
+  };
 }

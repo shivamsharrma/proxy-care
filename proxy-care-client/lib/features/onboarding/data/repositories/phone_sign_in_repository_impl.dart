@@ -8,18 +8,17 @@ import 'package:proxy_care_client/features/onboarding/domain/repositories/phone_
 /// [PhoneSignInRepository] over the identity provider's SMS codes. The
 /// phone number and code are passed on only; they are never logged.
 final class PhoneSignInRepositoryImpl implements PhoneSignInRepository {
-  /// Creates the repository over [signIn].
-  const PhoneSignInRepositoryImpl(this.signIn);
+  const PhoneSignInRepositoryImpl(this.phoneOtpSignIn);
 
   /// The identity provider's one-time-code sign-in.
-  final PhoneOtpSignIn signIn;
+  final PhoneOtpSignIn phoneOtpSignIn;
 
   @override
-  Future<Result<void>> requestCode(IndianMobileNumber phone) => _guard(() => signIn.requestOtp(phone.e164));
+  Future<Result<void>> requestOtp(IndianMobileNumber phone) => _guard(() => phoneOtpSignIn.requestOtp(phone.e164));
 
   @override
-  Future<Result<void>> verifyCode(IndianMobileNumber phone, String code) => _guard(
-    () => signIn.verifyOtp(e164Phone: phone.e164, code: code),
+  Future<Result<void>> verifyOtp(IndianMobileNumber phone, String code) => _guard(
+    () => phoneOtpSignIn.verifyOtp(e164Phone: phone.e164, code: code),
   );
 
   static Future<Result<void>> _guard(Future<void> Function() action) async {

@@ -8,7 +8,6 @@ import '../widgets/showcase_layout.dart';
 /// `PcButton` (variants, sizes, states) and `PcIconButton` (variants,
 /// disabled, muted).
 class ButtonsSection extends StatefulWidget {
-  /// Creates the section.
   const ButtonsSection({super.key});
 
   @override

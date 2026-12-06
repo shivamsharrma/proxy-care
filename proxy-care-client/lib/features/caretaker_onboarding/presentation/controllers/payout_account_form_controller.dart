@@ -4,37 +4,24 @@ import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 import 'package:proxy_care_client/shared/models/person_name.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
-import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/bank_branch.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account_draft.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_status.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/rules/payout_account_rules.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/models/payout_account_field_error.dart';
 
 /// The Payout account text fields, for "show the error once the person
 /// has left or cleared the field".
-enum PayoutField {
-  /// Account holder name.
-  holderName,
-
-  /// Account number.
-  accountNumber,
-
-  /// Re-enter account number.
-  confirmNumber,
-
-  /// IFSC.
-  ifsc,
-}
+enum PayoutField { holderName, accountNumber, confirmNumber, ifsc }
 
 /// Where the IFSC lookup stands.
 enum IfscLookup {
   /// Nothing looked up (no well-formed IFSC yet).
   idle,
 
-  /// Looking up the entered IFSC.
   loading,
 
   /// The bank and branch are filled.
@@ -47,102 +34,81 @@ enum IfscLookup {
   failed,
 }
 
-/// What the Payout account screen (C5) shows.
+/// What the Payout account screen (C5) shows: the typed [draft], the IFSC
+/// lookup, which fields show their errors, and the submit in progress or
+/// its failure.
 ///
 /// PII: holds the holder name and the account numbers. They live only in
 /// this state, which is dropped when the screen closes; never log or
 /// cache them.
 final class PayoutAccountFormState {
-  /// Creates the state.
   const PayoutAccountFormState({
-    this.holderName = '',
-    this.accountNumber = '',
-    this.confirmNumber = '',
-    this.ifsc = '',
-    this.lookup = IfscLookup.idle,
-    this.branch,
+    this.draft = const PayoutAccountDraft(),
+    this.ifscLookup = IfscLookup.idle,
     this.visited = const {},
     this.isSubmitting = false,
     this.submitFailure,
   });
 
-  /// The holder name as typed.
-  final String holderName;
+  final PayoutAccountDraft draft;
 
-  /// The account number digits.
-  final String accountNumber;
-
-  /// The re-entered account number digits.
-  final String confirmNumber;
-
-  /// The IFSC, upper case.
-  final String ifsc;
-
-  /// Where the lookup of [ifsc] stands.
-  final IfscLookup lookup;
-
-  /// The bank and branch of [ifsc], once found.
-  final BankBranch? branch;
+  final IfscLookup ifscLookup;
 
   /// The fields the person has left or cleared: only these show errors.
   final Set<PayoutField> visited;
 
-  /// Whether the details are being submitted.
   final bool isSubmitting;
 
   /// Why the last submit failed, or null.
   final AppFailure? submitFailure;
 
-  /// The holder name error to show, or null.
-  PersonNameProblem? get holderNameError => _shows(PayoutField.holderName) ? PayoutAccountRules.holderNameProblem(holderName) : null;
+  BankBranch? get bankBranch => draft.branch;
 
-  /// The account number error to show, or null.
-  AccountNumberProblem? get accountNumberError => _shows(PayoutField.accountNumber) ? PayoutAccountRules.accountNumberProblem(accountNumber) : null;
+  PayoutAccountFieldError? get holderNameError => switch (_shows(PayoutField.holderName) ? draft.holderNameProblem : null) {
+    null => null,
+    PersonNameProblem.missing => PayoutAccountFieldError.holderNameMissing,
+    PersonNameProblem.tooShort => PayoutAccountFieldError.holderNameTooShort,
+    PersonNameProblem.tooLong => PayoutAccountFieldError.holderNameTooLong,
+    PersonNameProblem.invalidCharacters => PayoutAccountFieldError.holderNameInvalidCharacters,
+  };
 
-  /// The re-entered number error to show, or null.
-  ConfirmAccountNumberProblem? get confirmNumberError => _shows(PayoutField.confirmNumber) ? PayoutAccountRules.confirmationProblem(accountNumber, confirmNumber) : null;
+  PayoutAccountFieldError? get accountNumberError => switch (_shows(PayoutField.accountNumber) ? draft.accountNumberProblem : null) {
+    null => null,
+    AccountNumberProblem.missing => PayoutAccountFieldError.accountNumberMissing,
+    AccountNumberProblem.invalid => PayoutAccountFieldError.accountNumberInvalid,
+  };
 
-  /// The IFSC format error to show, or null.
-  IfscProblem? get ifscError => _shows(PayoutField.ifsc) ? PayoutAccountRules.ifscProblem(ifsc) : null;
+  PayoutAccountFieldError? get confirmNumberError => switch (_shows(PayoutField.confirmNumber) ? draft.confirmNumberProblem : null) {
+    null => null,
+    ConfirmAccountNumberProblem.missing => PayoutAccountFieldError.confirmNumberMissing,
+    ConfirmAccountNumberProblem.mismatch => PayoutAccountFieldError.confirmNumberMismatch,
+  };
 
-  /// Submit for review is enabled: every field valid and the bank details
-  /// filled.
-  bool get canSubmit =>
-      PayoutAccountRules.holderNameProblem(holderName) == null &&
-      PayoutAccountRules.accountNumberProblem(accountNumber) == null &&
-      PayoutAccountRules.confirmationProblem(accountNumber, confirmNumber) == null &&
-      lookup == IfscLookup.found &&
-      !isSubmitting;
+  /// A well-formed IFSC that was looked up shows the lookup's outcome.
+  PayoutAccountFieldError? get ifscError => switch (_shows(PayoutField.ifsc) ? draft.ifscProblem : null) {
+    IfscProblem.missing => PayoutAccountFieldError.ifscMissing,
+    IfscProblem.invalid => PayoutAccountFieldError.ifscInvalid,
+    null => switch (ifscLookup) {
+      IfscLookup.notFound => PayoutAccountFieldError.ifscNotFound,
+      IfscLookup.failed => PayoutAccountFieldError.ifscLookupFailed,
+      IfscLookup.idle || IfscLookup.loading || IfscLookup.found => null,
+    },
+  };
 
-  /// The details to submit; only valid when [canSubmit].
-  PayoutDetails toDetails() => PayoutDetails(
-    accountHolderName: PersonName.normalize(holderName),
-    accountNumber: accountNumber,
-    ifsc: ifsc,
-  );
+  bool get canSubmit => draft.toPayoutDetails() != null && !isSubmitting;
 
   bool _shows(PayoutField field) => visited.contains(field);
 
-  /// A copy with the given values changed; [submitFailure] is cleared
-  /// unless passed.
+  /// A copy with the given values changed; [submitFailure] is cleared unless passed.
   PayoutAccountFormState copyWith({
-    String? holderName,
-    String? accountNumber,
-    String? confirmNumber,
-    String? ifsc,
-    IfscLookup? lookup,
-    BankBranch? branch,
-    bool clearBranch = false,
+    PayoutAccountDraft? draft,
+    IfscLookup? ifscLookup,
     Set<PayoutField>? visited,
     bool? isSubmitting,
     AppFailure? submitFailure,
   }) => PayoutAccountFormState(
-    holderName: holderName ?? this.holderName,
-    accountNumber: accountNumber ?? this.accountNumber,
-    confirmNumber: confirmNumber ?? this.confirmNumber,
-    ifsc: ifsc ?? this.ifsc,
-    lookup: lookup ?? this.lookup,
-    branch: clearBranch ? null : branch ?? this.branch,
+    draft: draft ?? this.draft,
+    ifscLookup: ifscLookup ?? this.ifscLookup,
     visited: visited ?? this.visited,
     isSubmitting: isSubmitting ?? this.isSubmitting,
     submitFailure: submitFailure,
@@ -160,40 +126,50 @@ final payoutAccountFormProvider = AsyncNotifierProvider.autoDispose<PayoutAccoun
 final class PayoutAccountFormController extends AsyncNotifier<PayoutAccountFormState> {
   @override
   Future<PayoutAccountFormState> build() async {
-    final saved = (await ref.read(payoutRepositoryProvider).load()).getOrThrow();
-    if (saved == null || saved.status != BankCheckStatus.failed) return const PayoutAccountFormState();
+    final payoutAccount = (await ref.read(payoutRepositoryProvider).fetchPayoutAccount()).getOrThrow();
+    if (payoutAccount == null || payoutAccount.status != BankCheckStatus.FAILED) return const PayoutAccountFormState();
     return PayoutAccountFormState(
-      holderName: saved.accountHolderName,
-      ifsc: saved.ifsc,
-      lookup: IfscLookup.found,
-      branch: BankBranch(ifsc: saved.ifsc, bankName: saved.bankName, branch: saved.branch),
+      draft: PayoutAccountDraft(
+        holderName: payoutAccount.accountHolderName,
+        ifsc: payoutAccount.ifsc,
+        branch: BankBranch(ifsc: payoutAccount.ifsc, bankName: payoutAccount.bankName, branch: payoutAccount.branch),
+      ),
+      ifscLookup: IfscLookup.found,
     );
   }
 
-  /// The holder name changed.
-  void editHolderName(String value) => _edit(PayoutField.holderName, value, (form) => form.copyWith(holderName: value));
+  void editHolderName(String value) => _edit(PayoutField.holderName, value, (form) => form.copyWith(draft: form.draft.copyWith(holderName: value)));
 
-  /// The account number changed.
-  void editAccountNumber(String value) => _edit(PayoutField.accountNumber, value, (form) => form.copyWith(accountNumber: value));
+  void editAccountNumber(String value) => _edit(PayoutField.accountNumber, value, (form) => form.copyWith(draft: form.draft.copyWith(accountNumber: value)));
 
-  /// The re-entered account number changed.
-  void editConfirmNumber(String value) => _edit(PayoutField.confirmNumber, value, (form) => form.copyWith(confirmNumber: value));
+  void editConfirmNumber(String value) => _edit(PayoutField.confirmNumber, value, (form) => form.copyWith(draft: form.draft.copyWith(confirmNumber: value)));
 
   /// The IFSC (already upper case) changed: the bank details are cleared
   /// and a well-formed IFSC is looked up.
   Future<void> editIfsc(String value) async {
     final form = state.value;
-    if (form == null || value == form.ifsc) return;
-    final wellFormed = PayoutAccountRules.ifscProblem(value) == null;
-    _edit(PayoutField.ifsc, value, (form) => form.copyWith(ifsc: value, clearBranch: true, lookup: wellFormed ? IfscLookup.loading : IfscLookup.idle));
-    if (!wellFormed) return;
-    final result = await ref.read(payoutRepositoryProvider).branchOf(value);
-    if (!ref.mounted || state.value?.ifsc != value) return;
+    if (form == null || value == form.draft.ifsc) return;
+    final isWellFormed = PayoutAccountRules.ifscProblem(value) == null;
+    _edit(
+      PayoutField.ifsc,
+      value,
+      (form) => form.copyWith(
+        draft: form.draft.copyWith(ifsc: value, clearBranch: true),
+        ifscLookup: isWellFormed ? IfscLookup.loading : IfscLookup.idle,
+      ),
+    );
+    if (!isWellFormed) return;
+    final result = await ref.read(payoutRepositoryProvider).fetchBranch(value);
+    if (!ref.mounted || state.value?.draft.ifsc != value) return;
     _update(
       (form) => switch (result) {
-        Success(value: final branch) => form.copyWith(lookup: IfscLookup.found, branch: branch, submitFailure: form.submitFailure),
-        Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.ifscNotFound)) => form.copyWith(lookup: IfscLookup.notFound, submitFailure: form.submitFailure),
-        Failure() => form.copyWith(lookup: IfscLookup.failed, submitFailure: form.submitFailure),
+        Success(value: final bankBranch) => form.copyWith(
+          draft: form.draft.copyWith(branch: bankBranch),
+          ifscLookup: IfscLookup.found,
+          submitFailure: form.submitFailure,
+        ),
+        Failure(failure: IfscNotFound()) => form.copyWith(ifscLookup: IfscLookup.notFound, submitFailure: form.submitFailure),
+        Failure() => form.copyWith(ifscLookup: IfscLookup.failed, submitFailure: form.submitFailure),
       },
     );
   }
@@ -208,18 +184,17 @@ final class PayoutAccountFormController extends AsyncNotifier<PayoutAccountFormS
     final form = state.value;
     if (form == null || !form.canSubmit) return false;
     state = AsyncData(form.copyWith(isSubmitting: true));
-    final result = await ref.read(submitPayoutAccountProvider).call(form.toDetails());
+    final result = await ref.read(submitPayoutAccountProvider).call(form.draft);
     if (!ref.mounted) return false;
     switch (result) {
-      case Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.ifscNotFound)):
-        state = AsyncData(form.copyWith(lookup: IfscLookup.notFound, clearBranch: true));
+      case Failure(failure: IfscNotFound()):
+        state = AsyncData(form.copyWith(draft: form.draft.copyWith(clearBranch: true), ifscLookup: IfscLookup.notFound));
         return false;
       case Failure(:final failure):
         state = AsyncData(form.copyWith(submitFailure: failure));
         return false;
       case Success():
         ref.read(kycProgressProvider.notifier).forget();
-        ref.read(caretakerOnboardingRecorderProvider).reached(OnboardingDestination.underReview);
         return true;
     }
   }

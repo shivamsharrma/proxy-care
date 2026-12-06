@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:proxy_care_client/core/di/lifecycle_providers.dart';
 import 'package:proxy_care_client/core/di/platform_providers.dart';
-import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/lifecycle/app_lifecycle.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
@@ -13,7 +12,6 @@ import 'package:proxy_care_client/features/onboarding/presentation/controllers/p
 
 /// What the Verify OTP screen (03) shows.
 final class VerifyOtpState {
-  /// Creates the state.
   const VerifyOtpState({
     required this.secondsUntilResend,
     this.code = '',
@@ -99,10 +97,10 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
     final pending = ref.read(pendingSignInProvider);
     if (!state.canVerify || pending == null) return;
     state = state._copy(isVerifying: true);
-    final result = await ref.read(phoneSignInRepositoryProvider).verifyCode(pending.phone, state.code);
+    final result = await ref.read(phoneSignInRepositoryProvider).verifyOtp(pending.phone, state.code);
     if (!ref.mounted) return;
     if (result case Failure(:final failure)) {
-      state = state._copy(isVerifying: false, verifyFailure: _reasonOf(failure));
+      state = state._copy(isVerifying: false, verifyFailure: OtpFailureReason.of(failure));
     }
   }
 
@@ -112,10 +110,10 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
     final pending = ref.read(pendingSignInProvider);
     if (!state.canResend || pending == null) return false;
     state = state._copy(isResending: true);
-    final result = await ref.read(phoneSignInRepositoryProvider).requestCode(pending.phone);
+    final result = await ref.read(phoneSignInRepositoryProvider).requestOtp(pending.phone);
     if (!ref.mounted) return false;
     if (result case Failure(:final failure)) {
-      state = state._copy(isResending: false, resendFailure: _reasonOf(failure));
+      state = state._copy(isResending: false, resendFailure: OtpFailureReason.of(failure));
       return false;
     }
     ref.read(pendingSignInProvider.notifier).codeSent(pending.phone);
@@ -140,6 +138,4 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
     final left = pending.resendAvailableAt.difference(ref.read(clockProvider)());
     return left <= Duration.zero ? 0 : (left.inMilliseconds / Duration.millisecondsPerSecond).ceil();
   }
-
-  static OtpFailureReason _reasonOf(AppFailure failure) => failure is OtpFailure ? failure.reason : OtpFailureReason.service;
 }

@@ -1,115 +1,15 @@
-/// The caretaker account's status (`CaretakerStatus`).
-enum CaretakerStatus {
-  /// Not approved yet.
-  pending,
-
-  /// Approved: may go online.
-  active,
-
-  /// Blocked by an admin.
-  blocked,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// How far the KYC application is (`OnboardingStatus`).
-enum KycApplicationStatus {
-  /// Steps still to complete.
-  inProgress,
-
-  /// Every step done; waiting for review.
-  submitted,
-
-  /// Reviewed.
-  completed,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// The admin's video KYC decision (`VideoVerificationStatus`).
-enum VideoKycStatus {
-  /// Not decided yet (the call is booked or still to happen).
-  pending,
-
-  /// Approved.
-  approved,
-
-  /// Rejected: the application is not approved.
-  rejected,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// Where the ₹1 test deposit to the payout account stands
-/// (`BankVerificationStatus`).
-enum BankCheckStatus {
-  /// Sent; waiting for the bank.
-  pending,
-
-  /// The account is confirmed.
-  verified,
-
-  /// The check failed; the caretaker can update the bank details.
-  failed,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// Why the bank check failed (`BankVerificationFailureReason`).
-enum BankCheckFailure {
-  /// ₹1 could not be sent to the account.
-  depositFailed,
-
-  /// The bank's account holder name is different.
-  nameMismatch,
-
-  /// The bank did not return a name to compare.
-  nameVerificationUnavailable,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// A KYC checklist step (`OnboardingStep`), in order.
-enum KycStep {
-  /// The verified mobile number (done at sign-in).
-  mobileNumber,
-
-  /// C2 Basic information.
-  basicInformation,
-
-  /// C4 Photo & identity check.
-  photoAndVideoKyc,
-
-  /// C5 Payout account.
-  payoutAccount,
-
-  /// A value this app version does not know.
-  unknown,
-}
-
-/// Where a checklist step stands (`OnboardingStepState`).
-enum KycStepState {
-  /// Finished; can be reopened.
-  done,
-
-  /// The step to do now.
-  current,
-
-  /// Locked until earlier steps are done.
-  todo,
-}
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_failure.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/caretaker_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_application_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step_state.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/video_kyc_status.dart';
 
 /// One checklist step and where it stands.
 final class KycStepProgress {
-  /// Creates the step.
   const KycStepProgress({required this.step, required this.state});
 
-  /// The step.
   final KycStep step;
 
   /// Where it stands.
@@ -120,16 +20,15 @@ final class KycStepProgress {
 ///
 /// PII: [rejectedReason] may describe the person; never log it.
 final class OnboardingProgress {
-  /// Creates the progress.
   const OnboardingProgress({
     required this.status,
     required this.applicationStatus,
-    this.videoKycStatus = VideoKycStatus.pending,
+    required this.videoKycStatus,
     this.bankCheckStatus,
     this.bankCheckFailure,
-    this.stepNumber = 1,
-    this.totalSteps = 4,
-    this.steps = const [],
+    required this.stepNumber,
+    required this.totalSteps,
+    required this.steps,
     this.rejectedReason,
     this.vkycCallAt,
   });
@@ -166,30 +65,30 @@ final class OnboardingProgress {
 
   /// Whether every step is done and the application is with the reviewers
   /// (or already decided), or the account is no longer pending.
-  bool get isSubmitted => applicationStatus != KycApplicationStatus.inProgress || status == CaretakerStatus.active || status == CaretakerStatus.blocked;
+  bool get isSubmitted => applicationStatus != KycApplicationStatus.IN_PROGRESS || status == CaretakerStatus.ACTIVE || status == CaretakerStatus.BLOCKED;
 
   /// Whether the application was not approved.
-  bool get isRejected => videoKycStatus == VideoKycStatus.rejected;
+  bool get isRejected => videoKycStatus == VideoKycStatus.REJECTED;
 
   /// Whether the caretaker may correct the bank details: the check failed
   /// and the application was not rejected (OQ-3).
-  bool get canUpdateBankDetails => bankCheckStatus == BankCheckStatus.failed && !isRejected;
+  bool get canUpdateBankDetails => bankCheckStatus == BankCheckStatus.FAILED && !isRejected;
 
   /// Whether the video KYC call can still be moved: no decision yet.
-  bool get canRescheduleCall => videoKycStatus == VideoKycStatus.pending;
+  bool get canRescheduleCall => videoKycStatus == VideoKycStatus.PENDING;
 
   /// Where [step] stands; a step missing from the list is locked.
   KycStepState stateOf(KycStep step) {
     for (final entry in steps) {
       if (entry.step == step) return entry.state;
     }
-    return KycStepState.todo;
+    return KycStepState.TODO;
   }
 
   /// The step to do now, or null when none is current.
   KycStep? get currentStep {
     for (final entry in steps) {
-      if (entry.state == KycStepState.current) return entry.step;
+      if (entry.state == KycStepState.CURRENT) return entry.step;
     }
     return null;
   }

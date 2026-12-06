@@ -6,7 +6,6 @@ import '../widgets/showcase_layout.dart';
 /// `showPcDialog` (plain, with icon, destructive, with content) and
 /// `showPcProgressSheet`.
 class OverlaysSection extends StatelessWidget {
-  /// Creates the section.
   const OverlaysSection({super.key});
 
   @override

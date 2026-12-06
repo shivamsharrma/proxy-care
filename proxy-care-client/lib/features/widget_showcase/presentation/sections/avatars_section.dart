@@ -5,7 +5,6 @@ import '../widgets/showcase_layout.dart';
 
 /// `PcAvatar` in every size and the portrait photo frame.
 class AvatarsSection extends StatelessWidget {
-  /// Creates the section.
   const AvatarsSection({super.key});
 
   @override

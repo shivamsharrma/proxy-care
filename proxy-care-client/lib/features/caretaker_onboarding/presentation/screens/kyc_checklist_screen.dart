@@ -15,14 +15,14 @@ import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboar
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_checklist_controller.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_value_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step_state.dart';
 
 /// C1 KYC checklist (Caretaker app): the four MVP steps with Done, Current
 /// or To do, "Step n of 4" and Continue. Done and current steps open;
 /// steps still to do are locked. A submitted application goes to Under
 /// review instead. Back leaves the app.
 class KycChecklistScreen extends ConsumerWidget {
-  /// Creates the screen.
   const KycChecklistScreen({super.key});
 
   @override
@@ -73,7 +73,7 @@ class KycChecklistScreen extends ConsumerWidget {
 
   /// A submitted (or approved) caretaker does not stay on the checklist.
   static void _leaveWhenSubmitted(BuildContext context, OnboardingProgress progress) {
-    final location = switch (CaretakerOnboardingProgress.destinationOf(progress)) {
+    final location = switch (CaretakerOnboardingProgress.toOnboardingDestination(progress)) {
       OnboardingDestination.underReview => CaretakerOnboardingRoutes.underReview.location(),
       OnboardingDestination.caretakerHome => CaretakerOnboardingRoutes.home.location(),
       _ => null,
@@ -104,16 +104,15 @@ class _Steps extends StatelessWidget {
         PcListGroup(
           children: [
             for (final entry in progress.steps)
-              if (entry.step != KycStep.unknown)
-                Semantics(
-                  identifier: 'kycChecklist.step.${entry.step.name}',
-                  child: PcChecklistRow(
-                    title: l10n.kycStepLabel(entry.step),
-                    state: _rowState(entry.state),
-                    statusLabel: l10n.kycStepStateLabel(entry.state),
-                    onTap: _opener(context, entry),
-                  ),
+              Semantics(
+                identifier: 'kycChecklist.step.${entry.step.name}',
+                child: PcChecklistRow(
+                  title: l10n.kycStepLabel(entry.step),
+                  state: _rowState(entry.state),
+                  statusLabel: l10n.kycStepStateLabel(entry.state),
+                  onTap: _opener(context, entry),
                 ),
+              ),
           ],
         ),
       ],
@@ -124,14 +123,14 @@ class _Steps extends StatelessWidget {
   /// mobile number (done at sign-in) do not.
   static VoidCallback? _opener(BuildContext context, KycStepProgress entry) {
     final location = CaretakerOnboardingRoutes.locationOfStep(entry.step);
-    if (location == null || entry.state == KycStepState.todo) return null;
+    if (location == null || entry.state == KycStepState.TODO) return null;
     return () => context.go(location);
   }
 
   static PcChecklistState _rowState(KycStepState state) => switch (state) {
-    KycStepState.done => PcChecklistState.done,
-    KycStepState.current => PcChecklistState.current,
-    KycStepState.todo => PcChecklistState.todo,
+    KycStepState.DONE => PcChecklistState.done,
+    KycStepState.CURRENT => PcChecklistState.current,
+    KycStepState.TODO => PcChecklistState.todo,
   };
 }
 

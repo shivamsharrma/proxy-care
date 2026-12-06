@@ -9,7 +9,6 @@ enum AgeProblem {
 
 /// An age typed as digits: a whole number from [min] to [max]. Pure Dart.
 final class AgeRule {
-  /// Creates the rule; an empty age is allowed unless [isRequired].
   const AgeRule({required this.min, required this.max, required this.isRequired});
 
   /// The youngest accepted age.

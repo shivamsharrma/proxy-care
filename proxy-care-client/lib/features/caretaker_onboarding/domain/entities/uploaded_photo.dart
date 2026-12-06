@@ -1,7 +1,6 @@
 /// A profile photo already uploaded to the caretaker's own storage folder.
 /// Kept so a failed booking can be retried without uploading again.
 final class UploadedPhoto {
-  /// Creates the photo.
   const UploadedPhoto({
     required this.storagePath,
     required this.fileName,
@@ -18,7 +17,6 @@ final class UploadedPhoto {
   /// `image/jpeg` or `image/png`.
   final String mimeType;
 
-  /// The size in bytes.
   final int sizeBytes;
 
   /// Omits the path.

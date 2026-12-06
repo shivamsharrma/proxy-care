@@ -7,7 +7,6 @@ import '../widgets/showcase_layout.dart';
 /// Notes and status banners (`PcBanner`), `PcStatusBadge`, `PcTag`,
 /// `PcCountBadge`, `PcHeadsUpNotification`, `PcInfoTip` and the snackbar.
 class FeedbackSection extends StatefulWidget {
-  /// Creates the section.
   const FeedbackSection({super.key});
 
   @override

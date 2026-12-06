@@ -5,13 +5,13 @@ import 'package:proxy_care_client/features/family/domain/entities/user_profile.d
 /// (`/users/me`).
 abstract interface class UserProfileRepository {
   /// The profile, or null when none has been saved yet.
-  Future<Result<UserProfile?>> load();
+  Future<Result<UserProfile?>> fetchUserProfile();
 
-  /// Saves [profile] as the first profile. Fails with a conflict
+  /// Saves [userProfile] as the first profile. Fails with a conflict
   /// (`APP_USER_ALREADY_EXISTS`) when one exists.
-  Future<Result<UserProfile>> create(UserProfile profile);
+  Future<Result<UserProfile>> createUserProfile(UserProfile userProfile);
 
-  /// Replaces the saved profile with [profile]: a patient with an id is
+  /// Replaces the saved profile with [userProfile]: a patient with an id is
   /// edited, one without is added, one left out is removed.
-  Future<Result<UserProfile>> update(UserProfile profile);
+  Future<Result<UserProfile>> updateUserProfile(UserProfile userProfile);
 }

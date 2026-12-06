@@ -13,7 +13,6 @@ const _steps = 4;
 
 /// `PcTopAppBar`, `PcNavigationBar` and `PcStepProgress`.
 class NavigationSection extends StatefulWidget {
-  /// Creates the section.
   const NavigationSection({super.key});
 
   @override

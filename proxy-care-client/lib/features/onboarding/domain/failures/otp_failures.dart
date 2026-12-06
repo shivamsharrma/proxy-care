@@ -12,12 +12,14 @@ enum OtpFailureReason {
   network,
 
   /// The sign-in service failed.
-  service,
+  service;
+
+  /// Why [failure] happened: its own reason for an [OtpFailure], otherwise [service].
+  static OtpFailureReason of(AppFailure failure) => failure is OtpFailure ? failure.reason : service;
 }
 
 /// Sending or checking a one-time code failed for [reason].
 final class OtpFailure extends DomainFailure {
-  /// Creates the failure.
   const OtpFailure(this.reason) : super('One-time code failed');
 
   /// Why it failed.

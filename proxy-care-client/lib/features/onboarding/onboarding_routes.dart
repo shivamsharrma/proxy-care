@@ -70,7 +70,6 @@ abstract final class OnboardingRoutes {
 /// The shared onboarding screens: Welcome, Mobile number, Verify OTP and
 /// the session start.
 final class OnboardingRouteModule extends RouteModule {
-  /// Creates the module.
   const OnboardingRouteModule();
 
   @override

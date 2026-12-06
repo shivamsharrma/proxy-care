@@ -11,7 +11,6 @@ import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositor
 /// way (kept even when the booking failed, so a retry does not upload the
 /// same photo again).
 final class IdentityCheckAttempt {
-  /// Creates the outcome.
   const IdentityCheckAttempt({required this.result, this.uploaded});
 
   /// The new progress, or why booking failed.
@@ -25,18 +24,15 @@ final class IdentityCheckAttempt {
 /// photo (unless [alreadyUploaded]), then saves the photo and the call
 /// time.
 final class BookIdentityCheck {
-  /// Creates the use case.
-  const BookIdentityCheck({required this.onboarding, required this.uploader});
+  const BookIdentityCheck({required this.caretakerOnboardingRepository, required this.caretakerPhotoUploader});
 
-  /// The caretaker's onboarding.
-  final CaretakerOnboardingRepository onboarding;
+  final CaretakerOnboardingRepository caretakerOnboardingRepository;
 
-  /// The photo storage.
-  final CaretakerPhotoUploader uploader;
+  final CaretakerPhotoUploader caretakerPhotoUploader;
 
-  /// Books the call at [callAt] with [photo]; [now] is the current time.
+  /// Books the call at [callAt] with [capturedPhoto]; [now] is the current time.
   Future<IdentityCheckAttempt> call({
-    required CapturedPhoto photo,
+    required CapturedPhoto capturedPhoto,
     required DateTime callAt,
     required DateTime now,
     UploadedPhoto? alreadyUploaded,
@@ -45,14 +41,14 @@ final class BookIdentityCheck {
       return IdentityCheckAttempt(result: const Failure(VkycTimeInPast()), uploaded: alreadyUploaded);
     }
     if (alreadyUploaded != null) return _save(alreadyUploaded, callAt);
-    return switch (await uploader.upload(photo)) {
+    return switch (await caretakerPhotoUploader.upload(capturedPhoto)) {
       Failure(:final failure) => IdentityCheckAttempt(result: Failure(failure)),
-      Success(value: final uploaded) => _save(uploaded, callAt),
+      Success(value: final uploadedPhoto) => _save(uploadedPhoto, callAt),
     };
   }
 
-  Future<IdentityCheckAttempt> _save(UploadedPhoto uploaded, DateTime callAt) async => IdentityCheckAttempt(
-    result: await onboarding.saveIdentityCheck(uploaded, callAt),
-    uploaded: uploaded,
+  Future<IdentityCheckAttempt> _save(UploadedPhoto uploadedPhoto, DateTime callAt) async => IdentityCheckAttempt(
+    result: await caretakerOnboardingRepository.saveIdentityCheck(uploadedPhoto, callAt),
+    uploaded: uploadedPhoto,
   );
 }

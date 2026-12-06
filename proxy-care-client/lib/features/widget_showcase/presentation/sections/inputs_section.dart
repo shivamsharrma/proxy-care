@@ -6,7 +6,6 @@ import '../widgets/showcase_layout.dart';
 
 /// `PcTextField` (states and input types) and `PcOtpInput`.
 class InputsSection extends StatefulWidget {
-  /// Creates the section.
   const InputsSection({super.key});
 
   @override

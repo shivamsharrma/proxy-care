@@ -12,9 +12,9 @@ import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositor
 final class CaretakerPhotoUploaderImpl implements CaretakerPhotoUploader {
   /// Creates the uploader for the signed-in person [userId]; [newId]
   /// makes a fresh UUID per upload.
-  const CaretakerPhotoUploaderImpl(this._storage, {required this.userId, required this.newId});
+  const CaretakerPhotoUploaderImpl(this.objectStorage, {required this.userId, required this.newId});
 
-  final ObjectStorage _storage;
+  final ObjectStorage objectStorage;
 
   /// The signed-in person's auth user id; null when signed out.
   final String? userId;
@@ -32,7 +32,7 @@ final class CaretakerPhotoUploaderImpl implements CaretakerPhotoUploader {
     final fileName = '${newId()}.${_extensionOf(photo.mimeType)}';
     final path = '$owner/$fileName';
     try {
-      await _storage.upload(bucket: bucket, path: path, bytes: photo.bytes, contentType: photo.mimeType);
+      await objectStorage.upload(bucket: bucket, path: path, bytes: photo.bytes, contentType: photo.mimeType);
     } on ObjectStorageException catch (error) {
       return Failure(PhotoUploadFailed(isNetwork: error.isNetwork));
     }

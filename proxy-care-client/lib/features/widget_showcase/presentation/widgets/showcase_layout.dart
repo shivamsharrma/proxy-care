@@ -25,7 +25,6 @@ void showShowcaseFeedback(BuildContext context, String message) {
 /// One showcase category: a heading, a short description and its
 /// specimens, laid out in columns no wider than a phone frame.
 class ShowcaseSection extends StatelessWidget {
-  /// Creates a section.
   const ShowcaseSection({
     super.key,
     required this.title,
@@ -85,7 +84,6 @@ class ShowcaseSection extends StatelessWidget {
 /// One example inside a section: a label, an optional note and the
 /// component itself, on a card so examples stay visually separate.
 class ShowcaseSpecimen extends StatelessWidget {
-  /// Creates a specimen.
   const ShowcaseSpecimen({
     super.key,
     required this.label,
@@ -129,10 +127,8 @@ class ShowcaseSpecimen extends StatelessWidget {
 
 /// Muted supporting text: notes and live values.
 class ShowcaseCaption extends StatelessWidget {
-  /// Creates a caption.
   const ShowcaseCaption(this.text, {super.key});
 
-  /// The text.
   final String text;
 
   @override
@@ -146,7 +142,6 @@ class ShowcaseCaption extends StatelessWidget {
 
 /// Stacks [children] 8px apart.
 class ShowcaseColumn extends StatelessWidget {
-  /// Creates a column.
   const ShowcaseColumn({
     super.key,
     required this.children,
@@ -177,7 +172,6 @@ class ShowcaseColumn extends StatelessWidget {
 
 /// Wraps [children] 8px apart in both directions.
 class ShowcaseWrap extends StatelessWidget {
-  /// Creates a wrap.
   const ShowcaseWrap({super.key, required this.children});
 
   /// The wrapped widgets.
@@ -196,7 +190,6 @@ class ShowcaseWrap extends StatelessWidget {
 
 /// A labelled [PcSwitch]. A null [onChanged] shows the disabled state.
 class ShowcaseToggle extends StatelessWidget {
-  /// Creates a labelled switch.
   const ShowcaseToggle({
     super.key,
     required this.label,

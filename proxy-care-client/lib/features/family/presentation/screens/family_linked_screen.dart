@@ -18,7 +18,6 @@ import 'package:proxy_care_client/features/family/presentation/widgets/patient_c
 /// added, with edit; Add another; and Book a caretaker, which finishes
 /// onboarding and opens Home. Back leaves the app.
 class FamilyLinkedScreen extends ConsumerWidget {
-  /// Creates the screen.
   const FamilyLinkedScreen({super.key});
 
   @override

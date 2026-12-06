@@ -11,6 +11,7 @@ import 'package:proxy_care_client/features/caretaker_onboarding/presentation/scr
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/payout_account_screen.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/photo_identity_screen.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/under_review_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
 
 /// The Caretaker app's onboarding and home routes. No PII travels in a
 /// path. The step screens sit under the checklist's path, so the
@@ -61,9 +62,9 @@ abstract final class CaretakerOnboardingRoutes {
 
   /// The step screens, by step.
   static const _stepRoutes = {
-    KycStep.basicInformation: basicInformation,
-    KycStep.photoAndVideoKyc: photoIdentity,
-    KycStep.payoutAccount: payoutAccount,
+    KycStep.BASIC_INFORMATION: basicInformation,
+    KycStep.PHOTO_AND_VIDEO_KYC: photoIdentity,
+    KycStep.PAYOUT_ACCOUNT: payoutAccount,
   };
 
   /// The location of [step]'s screen, or null for a step with no screen
@@ -93,7 +94,6 @@ abstract final class CaretakerOnboardingRoutes {
 
 /// The Caretaker app's onboarding screens and the home placeholder.
 final class CaretakerOnboardingRouteModule extends RouteModule {
-  /// Creates the module.
   const CaretakerOnboardingRouteModule();
 
   @override

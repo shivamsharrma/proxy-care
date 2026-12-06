@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
@@ -9,7 +8,6 @@ import 'package:proxy_care_client/features/onboarding/presentation/controllers/p
 
 /// What the Mobile number screen (02) shows.
 final class MobileNumberState {
-  /// Creates the state.
   const MobileNumberState({
     this.digits = '',
     this.isInvalid = false,
@@ -56,16 +54,14 @@ final class MobileNumberController extends Notifier<MobileNumberState> {
       return false;
     }
     state = MobileNumberState(digits: state.digits, isSending: true);
-    final result = await ref.read(phoneSignInRepositoryProvider).requestCode(phone);
+    final result = await ref.read(phoneSignInRepositoryProvider).requestOtp(phone);
     if (!ref.mounted) return false;
     if (result case Failure(:final failure)) {
-      state = MobileNumberState(digits: state.digits, failure: _reasonOf(failure));
+      state = MobileNumberState(digits: state.digits, failure: OtpFailureReason.of(failure));
       return false;
     }
     ref.read(pendingSignInProvider.notifier).codeSent(phone);
     state = MobileNumberState(digits: state.digits);
     return true;
   }
-
-  static OtpFailureReason _reasonOf(AppFailure failure) => failure is OtpFailure ? failure.reason : OtpFailureReason.service;
 }

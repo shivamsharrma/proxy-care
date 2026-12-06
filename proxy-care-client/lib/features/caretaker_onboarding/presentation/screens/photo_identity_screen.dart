@@ -12,11 +12,12 @@ import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
 import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_routes.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/photo_identity_controller.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_failure_messages.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_call_time_labels.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/vkyc_time_picker_sheet.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
 
 /// C4 Photo & identity check (Caretaker app): a camera-only profile photo
 /// in the 96×120 portrait frame (taken, retaken and confirmed on the live
@@ -24,12 +25,11 @@ import 'package:proxy_care_client/features/caretaker_onboarding/presentation/wid
 /// and the video KYC call time. Book call uploads the photo, books the
 /// call and opens Payout account. Back returns to the checklist.
 class PhotoIdentityScreen extends ConsumerWidget {
-  /// Creates the screen.
   const PhotoIdentityScreen({super.key});
 
   /// C4 is step 3 of the 4 MVP steps.
-  static final _stepNumber = KycStep.photoAndVideoKyc.index + 1;
-  static final _totalSteps = KycStep.payoutAccount.index + 1;
+  static final _stepNumber = KycStep.PHOTO_AND_VIDEO_KYC.index + 1;
+  static final _totalSteps = KycStep.PAYOUT_ACCOUNT.index + 1;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

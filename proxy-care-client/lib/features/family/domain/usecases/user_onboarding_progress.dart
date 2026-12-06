@@ -8,19 +8,17 @@ import 'package:proxy_care_client/features/family/domain/repositories/user_profi
 /// family member → Add family member; otherwise Home (onboarding is
 /// complete once a profile has at least one family member).
 final class UserOnboardingProgress implements RoleOnboardingProgress {
-  /// Creates the progress over [profiles].
-  const UserOnboardingProgress(this.profiles);
+  const UserOnboardingProgress(this.userProfileRepository);
 
-  /// The User app profile.
-  final UserProfileRepository profiles;
+  final UserProfileRepository userProfileRepository;
 
   @override
-  Future<Result<OnboardingDestination>> nextDestination() async => (await profiles.load()).map(destinationOf);
+  Future<Result<OnboardingDestination>> nextDestination() async => (await userProfileRepository.fetchUserProfile()).map(toOnboardingDestination);
 
-  /// Where a person with [profile] continues.
-  static OnboardingDestination destinationOf(UserProfile? profile) {
-    if (profile == null) return OnboardingDestination.userProfile;
-    if (!profile.hasFamilyMember) return OnboardingDestination.addFamilyMember;
+  /// Where a person with [userProfile] continues.
+  static OnboardingDestination toOnboardingDestination(UserProfile? userProfile) {
+    if (userProfile == null) return OnboardingDestination.userProfile;
+    if (!userProfile.hasFamilyMember) return OnboardingDestination.addFamilyMember;
     return OnboardingDestination.userHome;
   }
 }

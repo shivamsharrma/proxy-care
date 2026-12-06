@@ -16,8 +16,12 @@ import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboar
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/under_review_controller.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_failure_messages.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_call_time_labels.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/vkyc_time_picker_sheet.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_failure.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/bank_check_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/video_kyc_status.dart';
 
 /// C6 Under review (Caretaker app): the status timeline (details
 /// submitted, bank account, video KYC call, approval), Reschedule call,
@@ -26,7 +30,6 @@ import 'package:proxy_care_client/features/caretaker_onboarding/presentation/wid
 /// Refreshes on open, on return to the app and on pull-to-refresh. Back
 /// leaves the app.
 class UnderReviewScreen extends ConsumerWidget {
-  /// Creates the screen.
   const UnderReviewScreen({super.key});
 
   @override
@@ -71,7 +74,7 @@ class UnderReviewScreen extends ConsumerWidget {
   /// An approved caretaker goes to Home; one whose application is not
   /// submitted goes to the checklist.
   static void _leaveWhenMovedOn(BuildContext context, OnboardingProgress progress) {
-    final location = switch (CaretakerOnboardingProgress.destinationOf(progress)) {
+    final location = switch (CaretakerOnboardingProgress.toOnboardingDestination(progress)) {
       OnboardingDestination.caretakerHome => CaretakerOnboardingRoutes.home.location(),
       OnboardingDestination.kycChecklist => CaretakerOnboardingRoutes.checklist.location(),
       _ => null,
@@ -145,24 +148,24 @@ class _Review extends ConsumerWidget {
           )
         : null;
     return switch (progress.bankCheckStatus) {
-      BankCheckStatus.verified => PcTimelineEntry(
+      BankCheckStatus.VERIFIED => PcTimelineEntry(
         title: l10n.caretakerReviewBank,
         state: PcTimelineState.done,
         stateLabel: l10n.caretakerReviewStateDone,
         body: l10n.caretakerReviewBankConfirmed,
       ),
-      BankCheckStatus.failed => PcTimelineEntry(
+      BankCheckStatus.FAILED => PcTimelineEntry(
         title: l10n.caretakerReviewBank,
         state: PcTimelineState.failed,
         stateLabel: l10n.caretakerReviewStateFailed,
         body: switch (progress.bankCheckFailure) {
-          BankCheckFailure.depositFailed => l10n.caretakerReviewBankDepositFailed,
-          BankCheckFailure.nameMismatch => l10n.caretakerReviewBankNameMismatch,
-          BankCheckFailure.nameVerificationUnavailable || BankCheckFailure.unknown || null => l10n.caretakerReviewBankUnconfirmed,
+          BankCheckFailure.DEPOSIT_FAILED => l10n.caretakerReviewBankDepositFailed,
+          BankCheckFailure.NAME_MISMATCH => l10n.caretakerReviewBankNameMismatch,
+          BankCheckFailure.NAME_VERIFICATION_UNAVAILABLE || null => l10n.caretakerReviewBankUnconfirmed,
         },
         action: update,
       ),
-      BankCheckStatus.pending || BankCheckStatus.unknown || null => PcTimelineEntry(
+      BankCheckStatus.PENDING || null => PcTimelineEntry(
         title: l10n.caretakerReviewBank,
         state: PcTimelineState.current,
         stateLabel: l10n.caretakerReviewStateConfirming,
@@ -176,19 +179,19 @@ class _Review extends ConsumerWidget {
     final callAt = progress.vkycCallAt;
     final time = callAt == null ? l10n.caretakerReviewCallNotBooked : l10n.callTimeLabel(callAt, now: ref.read(clockProvider)(), formatters: ref.watch(displayFormattersProvider));
     return switch (progress.videoKycStatus) {
-      VideoKycStatus.approved => PcTimelineEntry(
+      VideoKycStatus.APPROVED => PcTimelineEntry(
         title: l10n.caretakerReviewCall,
         state: PcTimelineState.done,
         stateLabel: l10n.caretakerReviewStateDone,
         body: time,
       ),
-      VideoKycStatus.rejected => PcTimelineEntry(
+      VideoKycStatus.REJECTED => PcTimelineEntry(
         title: l10n.caretakerReviewCall,
         state: PcTimelineState.failed,
         stateLabel: l10n.caretakerReviewStateNotApproved,
         body: time,
       ),
-      VideoKycStatus.pending || VideoKycStatus.unknown => PcTimelineEntry(
+      VideoKycStatus.PENDING => PcTimelineEntry(
         title: l10n.caretakerReviewCall,
         state: PcTimelineState.current,
         stateLabel: l10n.caretakerReviewStateUpcoming,
@@ -202,7 +205,7 @@ class _Review extends ConsumerWidget {
     if (progress.isRejected) {
       return PcTimelineEntry(title: l10n.caretakerReviewApproval, state: PcTimelineState.failed, stateLabel: l10n.caretakerReviewStateNotApproved);
     }
-    if (progress.videoKycStatus == VideoKycStatus.approved) {
+    if (progress.videoKycStatus == VideoKycStatus.APPROVED) {
       return PcTimelineEntry(
         title: l10n.caretakerReviewApproval,
         state: PcTimelineState.current,

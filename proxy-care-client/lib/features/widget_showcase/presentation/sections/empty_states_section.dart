@@ -5,7 +5,6 @@ import '../widgets/showcase_layout.dart';
 
 /// `PcEmptyState` (with its dashed border) and `PcResultState`.
 class EmptyStatesSection extends StatelessWidget {
-  /// Creates the section.
   const EmptyStatesSection({super.key});
 
   @override

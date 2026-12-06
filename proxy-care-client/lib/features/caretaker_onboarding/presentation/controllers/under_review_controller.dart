@@ -17,7 +17,6 @@ import 'package:proxy_care_client/features/caretaker_onboarding/presentation/con
 /// What the Under review screen (C6) shows: the progress, and a
 /// reschedule in flight or its failure.
 final class UnderReviewState {
-  /// Creates the state.
   const UnderReviewState({
     required this.progress,
     this.isRescheduling = false,
@@ -60,7 +59,7 @@ final class UnderReviewController extends AsyncNotifier<UnderReviewState> {
   /// Loads the status again, keeping the current one on screen meanwhile
   /// (a failed refresh keeps it too).
   Future<void> refresh() async {
-    final result = await ref.read(caretakerOnboardingRepositoryProvider).progress();
+    final result = await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress();
     if (!ref.mounted) return;
     if (result case Success(value: final progress)) {
       _record(progress);
@@ -92,7 +91,7 @@ final class UnderReviewController extends AsyncNotifier<UnderReviewState> {
   }
 
   Future<OnboardingProgress> _load() async {
-    final progress = (await ref.read(caretakerOnboardingRepositoryProvider).progress()).getOrThrow();
+    final progress = (await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress()).getOrThrow();
     if (ref.mounted) _record(progress);
     return progress;
   }
@@ -101,7 +100,7 @@ final class UnderReviewController extends AsyncNotifier<UnderReviewState> {
   /// approved caretaker moves on to Home).
   void _record(OnboardingProgress progress) {
     ref.read(kycProgressProvider.notifier).record(progress);
-    final destination = CaretakerOnboardingProgress.destinationOf(progress);
+    final destination = CaretakerOnboardingProgress.toOnboardingDestination(progress);
     if (destination != OnboardingDestination.underReview) ref.read(caretakerOnboardingRecorderProvider).reached(destination);
   }
 }
