@@ -51,7 +51,7 @@ abstract final class ErrorMapper {
     if (statusCode == 400 || (isClientError && hasFieldErrors)) {
       return ValidationFailure(apiError: apiError, cause: cause);
     }
-    if (statusCode == 503 || apiError?.errorCode == ApiErrorCode.externalServiceUnavailable) {
+    if (statusCode == 503 || apiError?.apiErrorCode == ApiErrorCode.externalServiceUnavailable) {
       return ServiceUnavailableFailure(apiError: apiError, cause: cause);
     }
     return switch (statusCode) {

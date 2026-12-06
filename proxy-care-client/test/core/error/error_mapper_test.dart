@@ -2,120 +2,131 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
-import 'package:proxy_care_client/core/error/backend_error_code.dart';
-import 'package:proxy_care_client/core/error/backend_error_parser.dart';
-import 'package:proxy_care_client/core/error/error_mapper.dart';
-import 'package:proxy_care_client/core/error/failure.dart';
-import 'package:proxy_care_client/core/error/failure_mapper.dart';
-import 'package:proxy_care_client/core/error/user_error_kind.dart';
+import 'package:proxy_care_client/core/error/api/api_error_code.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/failure/failure_category.dart';
+import 'package:proxy_care_client/core/error/mapping/error_mapper.dart';
 import 'package:proxy_care_client/core/l10n/error_messages.dart';
 import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
 
 import '../../helpers/backend_api_error.dart';
+import '../../helpers/matchers.dart';
 
 final _options = RequestOptions(path: '/bookings');
 
 DioException _dio(DioExceptionType type, {Object? error}) => DioException(requestOptions: _options, type: type, error: error);
 
-DioException _response(
-  int status, [
-  Object? data,
-  Map<String, List<String>> headers = const {},
-]) => DioException(
+DioException _response(int status, [Object? data]) => DioException(
   requestOptions: _options,
   type: DioExceptionType.badResponse,
   response: Response<Object?>(
     requestOptions: _options,
     statusCode: status,
     data: data,
-    headers: Headers.fromMap(headers),
   ),
 );
 
 void main() {
-  const mapper = ErrorMapper();
-
   group('DioException types', () {
     final cases = <DioExceptionType, Type>{
-      DioExceptionType.connectionTimeout: TimeoutException,
-      DioExceptionType.sendTimeout: TimeoutException,
-      DioExceptionType.receiveTimeout: TimeoutException,
-      DioExceptionType.transformTimeout: TimeoutException,
-      DioExceptionType.cancel: CancelledException,
-      DioExceptionType.connectionError: NetworkException,
-      DioExceptionType.badCertificate: NetworkException,
-      DioExceptionType.unknown: UnknownException,
+      DioExceptionType.connectionTimeout: NetworkFailure,
+      DioExceptionType.sendTimeout: NetworkFailure,
+      DioExceptionType.receiveTimeout: NetworkFailure,
+      DioExceptionType.transformTimeout: NetworkFailure,
+      DioExceptionType.cancel: CancelledFailure,
+      DioExceptionType.connectionError: NetworkFailure,
+      DioExceptionType.badCertificate: NetworkFailure,
+      DioExceptionType.unknown: UnexpectedFailure,
     };
 
     for (final MapEntry(key: type, value: expected) in cases.entries) {
       test('$type → $expected', () {
         final error = _dio(type);
-        final mapped = mapper.map(error);
+        final mapped = ErrorMapper.map(error);
 
         expect(mapped.runtimeType, expected);
         expect(mapped.cause, same(error));
       });
     }
 
-    test('unknown wrapping an AppException returns it', () {
-      const inner = NotFoundException();
+    test('only the client timeouts are timeouts', () {
+      for (final type in [
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.sendTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.transformTimeout,
+      ]) {
+        expect((ErrorMapper.map(_dio(type)) as NetworkFailure).isTimeout, isTrue, reason: '$type');
+      }
+      for (final type in [DioExceptionType.connectionError, DioExceptionType.badCertificate]) {
+        expect((ErrorMapper.map(_dio(type)) as NetworkFailure).isTimeout, isFalse, reason: '$type');
+      }
+    });
+
+    test('unknown wrapping an AppFailure returns it', () {
+      const inner = NotFoundFailure();
       expect(
-        mapper.map(_dio(DioExceptionType.unknown, error: inner)),
+        ErrorMapper.map(_dio(DioExceptionType.unknown, error: inner)),
         same(inner),
       );
     });
 
     test('unknown wrapping a decoding error is an invalid response', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _dio(DioExceptionType.unknown, error: const FormatException('<html>')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect((mapped as ServerException).invalidResponse, isTrue);
+      expect(mapped, isInvalidResponseFailure);
     });
 
     test('unknown wrapping the cast of the body is invalid', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _dio(DioExceptionType.unknown, error: TypeError()),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect((mapped as ServerException).invalidResponse, isTrue);
+      expect(mapped, isInvalidResponseFailure);
     });
   });
 
   group('HTTP status codes', () {
     final cases = <int, Type>{
-      400: ValidationException,
-      401: UnauthorizedException,
-      403: ForbiddenException,
-      404: NotFoundException,
-      408: TimeoutException,
-      405: ServerException,
-      406: ServerException,
-      409: ServerException,
-      410: NotFoundException,
-      412: ServerException,
-      413: ServerException,
-      415: ServerException,
-      422: ServerException,
-      428: ServerException,
-      429: ServerException,
-      500: ServerException,
-      502: ServerException,
-      503: ServerException,
-      504: TimeoutException,
+      400: ValidationFailure,
+      401: UnauthorizedFailure,
+      403: ForbiddenFailure,
+      404: NotFoundFailure,
+      408: NetworkFailure,
+      405: ServerFailure,
+      406: ServerFailure,
+      409: ConflictFailure,
+      410: NotFoundFailure,
+      412: ConflictFailure,
+      413: ServerFailure,
+      415: ServerFailure,
+      422: BusinessRuleFailure,
+      428: ServerFailure,
+      429: RateLimitedFailure,
+      500: ServerFailure,
+      502: ServerFailure,
+      503: ServiceUnavailableFailure,
+      504: NetworkFailure,
     };
 
     for (final MapEntry(key: status, value: expected) in cases.entries) {
       test('$status → $expected', () {
-        final mapped = mapper.map(_response(status));
+        final mapped = ErrorMapper.map(_response(status));
 
         expect(mapped.runtimeType, expected);
-        expect(mapped.statusCode, status);
+        if (mapped is ServerFailure) expect(mapped.statusCode, status);
       });
     }
+
+    test('408 and 504 are timeouts', () {
+      for (final status in [408, 504]) {
+        final mapped = ErrorMapper.map(_response(status));
+
+        expect((mapped as NetworkFailure).isTimeout, isTrue, reason: '$status');
+      }
+    });
 
     test('a response without a status is a server error', () {
       final error = DioException(
@@ -123,17 +134,13 @@ void main() {
         type: DioExceptionType.badResponse,
       );
 
-      expect(mapper.map(error), isA<ServerException>());
+      expect(ErrorMapper.map(error), isA<ServerFailure>());
     });
   });
 
   group('ApiError bodies', () {
-    test('the default mapper reads bodies with BackendErrorParser', () {
-      expect(mapper.parser, BackendErrorParser.parse);
-    });
-
-    test('keeps code and trace id, never the server message', () {
-      final mapped = mapper.map(
+    test('keeps the api error, its code and trace id', () {
+      final mapped = ErrorMapper.map(
         _response(
           409,
           apiErrorBody(
@@ -144,15 +151,61 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ServerException>());
+      expect(mapped, isA<ConflictFailure>());
       expect(mapped.code, 'RESOURCE_ALREADY_EXISTS');
-      expect(mapped.errorCode, BackendErrorCode.resourceAlreadyExists);
-      expect(mapped.message, 'The server failed to handle the request.');
+      expect(mapped.apiErrorCode, ApiErrorCode.resourceAlreadyExists);
       expect(mapped.traceId, '4bf92f3577b34da6a3ce929d0e0e4736');
+      expect(
+        mapped.apiError!.message,
+        'The requested operation conflicts with existing data',
+      );
     });
 
-    test('reads an ApiError string body', () {
-      final mapped = mapper.map(
+    test('the failure message is the type default, not the server text', () {
+      final mapped = ErrorMapper.map(
+        _response(409, apiErrorBody('RESOURCE_ALREADY_EXISTS')),
+      );
+
+      expect(mapped.message, const ConflictFailure().message);
+    });
+
+    test('keeps an unknown code as sent and classifies by status', () {
+      final conflict = ErrorMapper.map(
+        _response(409, apiErrorBody('EMAIL_ALREADY_IN_USE')),
+      );
+      final notFound = ErrorMapper.map(
+        _response(404, apiErrorBody('APP_USER_NOT_FOUND')),
+      );
+
+      expect(conflict.code, 'EMAIL_ALREADY_IN_USE');
+      expect(conflict.apiErrorCode, isNull);
+      expect(conflict, isA<ConflictFailure>());
+      expect(conflict.traceId, testTraceId);
+      expect(notFound, isA<NotFoundFailure>());
+      expect(notFound.code, 'APP_USER_NOT_FOUND');
+      expect(notFound.apiErrorCode, isNull);
+    });
+
+    test('a body without a code is not an ApiError: the status decides', () {
+      final mapped = ErrorMapper.map(_response(401, apiErrorBody(null)));
+
+      expect(mapped, isA<UnauthorizedFailure>());
+      expect(mapped.apiError, isNull);
+      expect(mapped.code, isNull);
+    });
+
+    test('a body without meta is not an ApiError: the status decides', () {
+      final mapped = ErrorMapper.map(
+        _response(403, apiErrorBody('ACCESS_DENIED', includeMeta: false)),
+      );
+
+      expect(mapped, isA<ForbiddenFailure>());
+      expect(mapped.apiError, isNull);
+      expect(mapped.traceId, isNull);
+    });
+
+    test('a JSON text body is not parsed: the status decides', () {
+      final mapped = ErrorMapper.map(
         _response(
           403,
           '{"code":"ACCESS_DENIED","message":"Access denied",'
@@ -160,52 +213,17 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ForbiddenException>());
-      expect(mapped.errorCode, BackendErrorCode.accessDenied);
-      expect(mapped.traceId, 't-1');
-    });
-
-    test('keeps an unknown code as sent and classifies by status', () {
-      final conflict = mapper.map(
-        _response(409, apiErrorBody('EMAIL_ALREADY_IN_USE')),
-      );
-      final notFound = mapper.map(
-        _response(404, apiErrorBody('APP_USER_NOT_FOUND')),
-      );
-
-      expect(conflict.code, 'EMAIL_ALREADY_IN_USE');
-      expect(conflict.errorCode, isNull);
-      expect(conflict, isA<ServerException>());
-      expect(conflict.traceId, testTraceId);
-      expect(notFound, isA<NotFoundException>());
-      expect(notFound.code, 'APP_USER_NOT_FOUND');
-      expect(notFound.errorCode, isNull);
-    });
-
-    test('a missing code falls back to the status', () {
-      final mapped = mapper.map(_response(401, apiErrorBody(null)));
-
-      expect(mapped, isA<UnauthorizedException>());
-      expect(mapped.code, isNull);
-    });
-
-    test('a body without meta still maps, with no trace id', () {
-      final mapped = mapper.map(
-        _response(403, apiErrorBody('ACCESS_DENIED', includeMeta: false)),
-      );
-
-      expect(mapped, isA<ForbiddenException>());
-      expect(mapped.errorCode, BackendErrorCode.accessDenied);
-      expect(mapped.traceId, isNull);
+      expect(mapped, isA<ForbiddenFailure>());
+      expect(mapped.apiError, isNull);
     });
 
     test('a non-JSON or unrelated body falls back to the HTTP status', () {
       for (final (status, expected, message) in [
-        (400, ValidationException, 'The request was invalid.'),
-        (401, UnauthorizedException, 'Authentication is required.'),
-        (403, ForbiddenException, 'The action is not allowed.'),
-        (404, NotFoundException, 'The resource was not found.'),
-        (502, ServerException, 'The server failed to handle the request.'),
+        (400, ValidationFailure, const ValidationFailure().message),
+        (401, UnauthorizedFailure, const UnauthorizedFailure().message),
+        (403, ForbiddenFailure, const ForbiddenFailure().message),
+        (404, NotFoundFailure, const NotFoundFailure().message),
+        (502, ServerFailure, const ServerFailure().message),
       ]) {
         for (final body in <Object?>[
           '<html>Bad gateway</html>',
@@ -216,9 +234,10 @@ void main() {
           {'error': 'nope'},
           null,
         ]) {
-          final mapped = mapper.map(_response(status, body));
+          final mapped = ErrorMapper.map(_response(status, body));
 
           expect(mapped.runtimeType, expected, reason: '$status $body');
+          expect(mapped.apiError, isNull, reason: '$status $body');
           expect(mapped.code, isNull, reason: '$status $body');
           expect(mapped.traceId, isNull, reason: '$status $body');
           expect(mapped.message, message, reason: '$status $body');
@@ -227,37 +246,17 @@ void main() {
     });
 
     test('the HTTP status stays authoritative over the code', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(401, apiErrorBody('VALIDATION_FAILED')),
       );
 
-      expect(mapped, isA<UnauthorizedException>());
-    });
-
-    test('an endpoint can supply its own parser', () {
-      final custom = ErrorMapper(
-        parser: (body) => BackendError(
-          code: (body! as Map<String, Object?>)['reason'] as String?,
-        ),
-      );
-
-      final mapped = custom.map(
-        _response(409, {'reason': 'RESOURCE_ALREADY_EXISTS'}),
-      );
-      expect(mapped.errorCode, BackendErrorCode.resourceAlreadyExists);
-
-      final perCall = mapper.fromResponse(
-        404,
-        {'legacyCode': 'GONE'},
-        parser: (body) => const BackendError(code: 'RESOURCE_NOT_FOUND'),
-      );
-      expect(perCall.errorCode, BackendErrorCode.resourceNotFound);
+      expect(mapped, isA<UnauthorizedFailure>());
     });
   });
 
   group('backend codes by status', () {
-    test('400 INVALID_PARAMETER is a validation error without fields', () {
-      final mapped = mapper.map(
+    test('400 INVALID_PARAMETER is a validation failure without fields', () {
+      final mapped = ErrorMapper.map(
         _response(
           400,
           apiErrorBody(
@@ -267,14 +266,14 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ValidationException>());
-      expect(mapped.errorCode, BackendErrorCode.invalidParameter);
-      expect((mapped as ValidationException).fieldErrors, isEmpty);
+      expect(mapped, isA<ValidationFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.invalidParameter);
+      expect((mapped as ValidationFailure).fieldErrors, isEmpty);
       expect(mapped.traceId, testTraceId);
     });
 
     test('415 UNSUPPORTED_MEDIA_TYPE is a non-retryable server failure', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(
           415,
           apiErrorBody(
@@ -284,186 +283,160 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.statusCode, 415);
-      expect(mapped.errorCode, BackendErrorCode.unsupportedMediaType);
-      final failure = mapped.toFailure();
-      expect(failure, isA<ServerFailure>());
-      expect(failure.isRetryable, isFalse);
+      expect(mapped, isA<ServerFailure>());
+      expect((mapped as ServerFailure).statusCode, 415);
+      expect(mapped.apiErrorCode, ApiErrorCode.unsupportedMediaType);
+      expect(mapped.isRetryable, isFalse);
     });
 
     test('401 UNAUTHENTICATED is unauthorized', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(401, apiErrorBody('UNAUTHENTICATED')),
       );
 
-      expect(mapped, isA<UnauthorizedException>());
-      expect(mapped.errorCode, BackendErrorCode.unauthenticated);
+      expect(mapped, isA<UnauthorizedFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.unauthenticated);
       expect(mapped.traceId, testTraceId);
     });
 
     test('403 ACCESS_DENIED is forbidden', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(403, apiErrorBody('ACCESS_DENIED', message: 'Access denied')),
       );
 
-      expect(mapped, isA<ForbiddenException>());
+      expect(mapped, isA<ForbiddenFailure>());
       expect(mapped.code, 'ACCESS_DENIED');
-      expect(mapped.errorCode, BackendErrorCode.accessDenied);
+      expect(mapped.apiErrorCode, ApiErrorCode.accessDenied);
       expect(mapped.traceId, testTraceId);
     });
 
     test('404 RESOURCE_NOT_FOUND and PROFILE_NOT_FOUND are not found', () {
-      final notFound = mapper.map(
+      final notFound = ErrorMapper.map(
         _response(404, apiErrorBody('RESOURCE_NOT_FOUND')),
       );
-      final noProfile = mapper.map(
+      final noProfile = ErrorMapper.map(
         _response(404, apiErrorBody('PROFILE_NOT_FOUND')),
       );
 
-      expect(notFound, isA<NotFoundException>());
-      expect(notFound.errorCode, BackendErrorCode.resourceNotFound);
+      expect(notFound, isA<NotFoundFailure>());
+      expect(notFound.apiErrorCode, ApiErrorCode.resourceNotFound);
       expect(notFound.traceId, testTraceId);
-      expect(noProfile, isA<NotFoundException>());
-      expect(noProfile.errorCode, BackendErrorCode.profileNotFound);
+      expect(noProfile, isA<NotFoundFailure>());
+      expect(noProfile.apiErrorCode, ApiErrorCode.profileNotFound);
     });
 
     test('409 RESOURCE_ALREADY_EXISTS and CONCURRENT_MODIFICATION are '
         'conflicts', () {
       for (final (wire, code) in [
-        ('RESOURCE_ALREADY_EXISTS', BackendErrorCode.resourceAlreadyExists),
-        ('CONCURRENT_MODIFICATION', BackendErrorCode.concurrentModification),
+        ('RESOURCE_ALREADY_EXISTS', ApiErrorCode.resourceAlreadyExists),
+        ('CONCURRENT_MODIFICATION', ApiErrorCode.concurrentModification),
       ]) {
-        final mapped = mapper.map(_response(409, apiErrorBody(wire)));
+        final mapped = ErrorMapper.map(_response(409, apiErrorBody(wire)));
 
-        expect(mapped, isA<ServerException>(), reason: wire);
-        expect(mapped.statusCode, 409, reason: wire);
-        expect(mapped.errorCode, code, reason: wire);
+        expect(mapped, isA<ConflictFailure>(), reason: wire);
+        expect(mapped.apiErrorCode, code, reason: wire);
         expect(mapped.traceId, testTraceId, reason: wire);
-        expect(mapped.toFailure(), isA<ConflictFailure>(), reason: wire);
       }
     });
 
     test('a 422 BUSINESS_RULE_VIOLATION is a business-rule failure, not a validation error', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(422, apiErrorBody('BUSINESS_RULE_VIOLATION')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.errorCode, BackendErrorCode.businessRuleViolation);
+      expect(mapped, isA<BusinessRuleFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.businessRuleViolation);
       expect(mapped.traceId, testTraceId);
-      expect(mapped.toFailure(), isA<BusinessRuleFailure>());
     });
 
     test('a 422 with an unknown code is a business-rule failure', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(422, apiErrorBody('PAYOUT_NAME_MISMATCH')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.statusCode, 422);
+      expect(mapped, isA<BusinessRuleFailure>());
       expect(mapped.code, 'PAYOUT_NAME_MISMATCH');
-      expect(mapped.errorCode, isNull);
-      expect(mapped.message, 'The server failed to handle the request.');
-      final failure = mapped.toFailure();
-      expect(failure, isA<BusinessRuleFailure>());
-      expect(failure.code, 'PAYOUT_NAME_MISMATCH');
+      expect(mapped.apiErrorCode, isNull);
+      expect(mapped.message, const BusinessRuleFailure().message);
     });
 
     test('413 PAYLOAD_TOO_LARGE is a server error', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(413, apiErrorBody('PAYLOAD_TOO_LARGE')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.errorCode, BackendErrorCode.payloadTooLarge);
+      expect(mapped, isA<ServerFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.payloadTooLarge);
     });
 
     test('500 INTERNAL_ERROR is a retryable server failure', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(500, apiErrorBody('INTERNAL_ERROR')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.errorCode, BackendErrorCode.internalError);
+      expect(mapped, isA<ServerFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.internalError);
       expect(mapped.traceId, testTraceId);
-      final failure = mapped.toFailure();
-      expect(failure, isA<ServerFailure>());
-      expect(failure.isRetryable, isTrue);
+      expect(mapped.isRetryable, isTrue);
     });
 
     test('502 EXTERNAL_SERVICE_ERROR is a server failure', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(502, apiErrorBody('EXTERNAL_SERVICE_ERROR')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.errorCode, BackendErrorCode.externalServiceError);
+      expect(mapped, isA<ServerFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.externalServiceError);
       expect(mapped.traceId, testTraceId);
-      expect(mapped.toFailure(), isA<ServerFailure>());
     });
 
     test('503 EXTERNAL_SERVICE_UNAVAILABLE is service unavailable', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(503, apiErrorBody('EXTERNAL_SERVICE_UNAVAILABLE')),
       );
 
-      expect(mapped, isA<ServerException>());
-      expect(mapped.errorCode, BackendErrorCode.externalServiceUnavailable);
-      expect(mapped.toFailure(), isA<ServiceUnavailableFailure>());
+      expect(mapped, isA<ServiceUnavailableFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.externalServiceUnavailable);
+    });
+
+    test('the EXTERNAL_SERVICE_UNAVAILABLE code wins on another status', () {
+      final mapped = ErrorMapper.map(
+        _response(502, apiErrorBody('EXTERNAL_SERVICE_UNAVAILABLE')),
+      );
+
+      expect(mapped, isA<ServiceUnavailableFailure>());
     });
   });
 
-  group('Retry-After', () {
-    test('is kept on a 429 and a 503', () {
-      for (final (status, code) in [
-        (429, null),
-        (503, 'EXTERNAL_SERVICE_UNAVAILABLE'),
-      ]) {
-        final mapped = mapper.map(
-          _response(status, apiErrorBody(code), {
-            'retry-after': ['12'],
-          }),
-        );
-
-        expect(
-          (mapped as ServerException).retryAfter,
-          const Duration(seconds: 12),
-          reason: '$status',
-        );
+  group('retryable failures', () {
+    test('timeouts, conflicts, rate limits, outages and 5xx can be retried', () {
+      for (final status in [408, 409, 429, 500, 502, 503, 504]) {
+        expect(ErrorMapper.map(_response(status)).isRetryable, isTrue, reason: '$status');
       }
+      expect(ErrorMapper.map(_dio(DioExceptionType.connectionError)).isRetryable, isTrue);
     });
 
-    test('is ignored on other statuses and when unreadable', () {
-      final other = mapper.map(
-        _response(500, apiErrorBody('INTERNAL_ERROR'), {
-          'retry-after': ['12'],
-        }),
-      );
-      final date = mapper.map(
-        _response(503, apiErrorBody('EXTERNAL_SERVICE_UNAVAILABLE'), {
-          'retry-after': ['Wed, 18 Nov 2026 09:30:00 GMT'],
-        }),
-      );
-      final missing = mapper.map(_response(429, apiErrorBody(null)));
-
-      expect((other as ServerException).retryAfter, isNull);
-      expect((date as ServerException).retryAfter, isNull);
-      expect((missing as ServerException).retryAfter, isNull);
+    test('client errors, business rules and bad responses are not retried', () {
+      for (final status in [400, 401, 403, 404, 413, 415, 422, 428]) {
+        expect(ErrorMapper.map(_response(status)).isRetryable, isFalse, reason: '$status');
+      }
+      expect(ErrorMapper.map(const FormatException()).isRetryable, isFalse);
+      expect(ErrorMapper.map(_dio(DioExceptionType.cancel)).isRetryable, isFalse);
     });
 
-    test('parses seconds only', () {
-      expect(parseRetryAfter('0'), Duration.zero);
-      expect(parseRetryAfter(' 30 '), const Duration(seconds: 30));
-      expect(parseRetryAfter('-1'), isNull);
-      expect(parseRetryAfter('soon'), isNull);
-      expect(parseRetryAfter(null), isNull);
+    test('a 500 with a conflict code is still a server failure', () {
+      final mapped = ErrorMapper.map(
+        _response(500, apiErrorBody('CONCURRENT_MODIFICATION')),
+      );
+
+      expect(mapped, isA<ServerFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.concurrentModification);
     });
   });
 
-  group('validation errors', () {
+  group('validation failures', () {
     test('field errors from the fieldErrors object', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(
           400,
           apiErrorBody(
@@ -478,10 +451,9 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ValidationException>());
-      final validation = mapped as ValidationException;
-      expect(validation.statusCode, 400);
-      expect(validation.errorCode, BackendErrorCode.validationFailed);
+      expect(mapped, isA<ValidationFailure>());
+      final validation = mapped as ValidationFailure;
+      expect(validation.apiErrorCode, ApiErrorCode.validationFailed);
       expect(validation.fieldErrors, {
         'email': 'Invalid email address',
         'mobile': 'Enter 10 digits',
@@ -490,22 +462,22 @@ void main() {
       expect(validation.traceId, testTraceId);
     });
 
-    test('a 400 malformed request is a general validation error', () {
-      final mapped = mapper.map(
+    test('a 400 malformed request is a general validation failure', () {
+      final mapped = ErrorMapper.map(
         _response(
           400,
           apiErrorBody('MALFORMED_REQUEST', message: 'Invalid request'),
         ),
       );
 
-      expect(mapped, isA<ValidationException>());
-      expect(mapped.errorCode, BackendErrorCode.malformedRequest);
-      expect((mapped as ValidationException).fieldErrors, isEmpty);
+      expect(mapped, isA<ValidationFailure>());
+      expect(mapped.apiErrorCode, ApiErrorCode.malformedRequest);
+      expect((mapped as ValidationFailure).fieldErrors, isEmpty);
       expect(mapped.traceId, testTraceId);
     });
 
-    test('field errors on another 4xx still make a validation error', () {
-      final mapped = mapper.map(
+    test('field errors on another 4xx still make a validation failure', () {
+      final mapped = ErrorMapper.map(
         _response(
           409,
           apiErrorBody(
@@ -515,12 +487,11 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ValidationException>());
-      expect(mapped.statusCode, 409);
+      expect(mapped, isA<ValidationFailure>());
     });
 
     test('field errors on a 5xx stay a server error', () {
-      final mapped = mapper.map(
+      final mapped = ErrorMapper.map(
         _response(
           500,
           apiErrorBody(
@@ -530,91 +501,62 @@ void main() {
         ),
       );
 
-      expect(mapped, isA<ServerException>());
+      expect(mapped, isA<ServerFailure>());
     });
 
-    test('a 400 without a body is a general validation error', () {
-      final mapped = mapper.map(_response(400));
+    test('a 400 without a body is a general validation failure', () {
+      final mapped = ErrorMapper.map(_response(400));
 
-      expect(mapped, isA<ValidationException>());
-      expect((mapped as ValidationException).fieldErrors, isEmpty);
+      expect(mapped, isA<ValidationFailure>());
+      expect((mapped as ValidationFailure).fieldErrors, isEmpty);
     });
 
-    test('field errors cannot be modified', () {
-      final mapped = mapper.map(
+    test('the validation failure marks the invalid fields for inline errors', () {
+      final failure = ErrorMapper.map(
         _response(
           400,
-          apiErrorBody('VALIDATION_FAILED', fieldErrors: {'pan': 'Required'}),
+          apiErrorBody(
+            'VALIDATION_FAILED',
+            fieldErrors: {'emergencyContact': 'must be 10 digits'},
+          ),
         ),
-      ) as ValidationException;
+      ) as ValidationFailure;
 
-      expect(mapped.fieldErrors, {'pan': 'Required'});
-      expect(() => mapped.fieldErrors['x'] = 'y', throwsUnsupportedError);
-      expect(() => mapped.fieldErrors.remove('pan'), throwsUnsupportedError);
+      expect(failure.code, 'VALIDATION_FAILED');
+      expect(failure.fieldErrors.keys, {'emergencyContact'});
+      expect(failure.hasErrorFor('emergencyContact'), isTrue);
+      expect(failure.hasErrorFor('age'), isFalse);
+      expect(failure.hasErrorFor(''), isFalse);
     });
-
-    test(
-      'the validation failure names the invalid fields for inline errors',
-      () {
-        final failure = mapper
-            .map(
-              _response(
-                400,
-                apiErrorBody(
-                  'VALIDATION_FAILED',
-                  fieldErrors: {'emergencyContact': 'must be 10 digits'},
-                ),
-              ),
-            )
-            .toFailure();
-
-        expect(failure, isA<ValidationFailure>());
-        final validation = failure as ValidationFailure;
-        expect(validation.code, 'VALIDATION_FAILED');
-        expect(validation.invalidFields, {'emergencyContact'});
-        expect(validation.hasErrorFor('emergencyContact'), isTrue);
-        expect(validation.hasErrorFor('age'), isFalse);
-      },
-    );
   });
 
-  group('user-facing text never comes from the server', () {
+  group('user-facing text', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     const serverMessage = 'Anita Deshmukh (+919876543210) is already registered';
     const serverFieldMessage = 'Anita Deshmukh is not a valid name';
 
-    AppFailure validationFailure() => mapper
-        .map(
-          _response(
-            400,
-            apiErrorBody(
-              'VALIDATION_FAILED',
-              message: serverMessage,
-              fieldErrors: {'fullName': serverFieldMessage},
-            ),
-          ),
-        )
-        .toFailure();
+    ValidationFailure validationFailure() => ErrorMapper.map(
+      _response(
+        400,
+        apiErrorBody(
+          'VALIDATION_FAILED',
+          message: serverMessage,
+          fieldErrors: {'fullName': serverFieldMessage},
+        ),
+      ),
+    ) as ValidationFailure;
 
-    test('the exception carries its default message, not the server text', () {
-      for (final (status, code, message) in [
-        (400, 'VALIDATION_FAILED', 'The request was invalid.'),
-        (401, 'UNAUTHENTICATED', 'Authentication is required.'),
-        (403, 'ACCESS_DENIED', 'The action is not allowed.'),
-        (404, 'PROFILE_NOT_FOUND', 'The resource was not found.'),
-        (
-          409,
-          'RESOURCE_ALREADY_EXISTS',
-          'The server failed to handle the request.',
-        ),
-        (
-          422,
-          'BUSINESS_RULE_VIOLATION',
-          'The server failed to handle the request.',
-        ),
-        (500, 'INTERNAL_ERROR', 'The server failed to handle the request.'),
+    test('the failure carries its default message and logs no server text', () {
+      for (final (status, code, expected) in [
+        (400, 'VALIDATION_FAILED', const ValidationFailure()),
+        (401, 'UNAUTHENTICATED', const UnauthorizedFailure()),
+        (403, 'ACCESS_DENIED', const ForbiddenFailure()),
+        (404, 'PROFILE_NOT_FOUND', const NotFoundFailure()),
+        (409, 'RESOURCE_ALREADY_EXISTS', const ConflictFailure()),
+        (422, 'BUSINESS_RULE_VIOLATION', const BusinessRuleFailure()),
+        (500, 'INTERNAL_ERROR', const ServerFailure()),
       ]) {
-        final mapped = mapper.map(
+        final mapped = ErrorMapper.map(
           _response(
             status,
             apiErrorBody(
@@ -625,16 +567,19 @@ void main() {
           ),
         );
 
-        expect(mapped.message, message, reason: code);
+        expect(mapped.message, expected.message, reason: code);
         expect('$mapped', isNot(contains('Anita')), reason: code);
-        expect('${mapped.toFailure()}', isNot(contains('Anita')), reason: code);
       }
     });
 
-    test('the failure message comes from the code mapping, not message', () {
+    test('the server text stays on apiError, for the popup', () {
+      expect(validationFailure().apiError!.message, serverMessage);
+    });
+
+    test('the shown message comes from the failure kind, not the server', () {
       final shown = l10n.failureMessage(validationFailure());
 
-      expect(shown, l10n.errorMessage(UserErrorKind.validation));
+      expect(shown, l10n.errorMessage(FailureCategory.validation));
       expect(shown, isNot(contains('+919876543210')));
       expect(shown, isNot(contains(serverFieldMessage)));
     });
@@ -646,50 +591,19 @@ void main() {
       expect(l10n.fieldErrorMessage(failure, 'age'), isNull);
     });
 
-    test('the validation failure exposes exactly the invalid field names', () {
-      final failure =
-          mapper
-                  .map(
-                    _response(
-                      400,
-                      apiErrorBody(
-                        'VALIDATION_FAILED',
-                        fieldErrors: {
-                          'fullName': serverFieldMessage,
-                          'emergencyContact': 'must be 10 digits',
-                        },
-                      ),
-                    ),
-                  )
-                  .toFailure()
-              as ValidationFailure;
-
-      expect(failure.invalidFields, {'fullName', 'emergencyContact'});
-      expect(failure.hasErrorFor('fullName'), isTrue);
-      expect(failure.hasErrorFor('emergencyContact'), isTrue);
-      expect(failure.hasErrorFor('age'), isFalse);
-      expect(failure.hasErrorFor(''), isFalse);
-      expect(() => failure.invalidFields.add('age'), throwsUnsupportedError);
-    });
-
-    test('the validation failure never exposes the server field text', () {
-      final failure = validationFailure() as ValidationFailure;
+    test('the validation failure never prints the server field text', () {
+      final failure = validationFailure();
 
       expect('$failure', isNot(contains('Anita')));
       expect(failure.message, isNot(contains('Anita')));
-      expect(failure.invalidFields, {'fullName'});
-      for (final field in failure.invalidFields) {
-        expect(field, isNot(contains('Anita')));
-      }
     });
   });
 
   group('serialization errors', () {
     test('invalid JSON', () {
-      final mapped = mapper.map(const FormatException('Unexpected character'));
+      final mapped = ErrorMapper.map(const FormatException('Unexpected character'));
 
-      expect(mapped, isA<ServerException>());
-      expect((mapped as ServerException).invalidResponse, isTrue);
+      expect(mapped, isInvalidResponseFailure);
     });
 
     test('checked fromJson failure', () {
@@ -700,28 +614,33 @@ void main() {
         'type int is not a subtype of String',
       );
 
-      final mapped = mapper.map(error);
-      expect((mapped as ServerException).invalidResponse, isTrue);
+      final mapped = ErrorMapper.map(error);
+
+      expect(mapped, isInvalidResponseFailure);
       expect(mapped.cause, same(error));
+    });
+
+    test('a cast failure of a body is an invalid response', () {
+      expect(ErrorMapper.map(TypeError()), isInvalidResponseFailure);
     });
   });
 
   group('unexpected errors', () {
-    test('an AppException passes through unchanged', () {
-      const error = ForbiddenException();
-      expect(mapper.map(error), same(error));
+    test('an AppFailure passes through unchanged', () {
+      const error = ForbiddenFailure();
+      expect(ErrorMapper.map(error), same(error));
     });
 
-    test('any other exception is unknown and keeps its cause', () {
+    test('any other exception is unexpected and keeps its cause', () {
       final error = Exception('boom');
-      final mapped = mapper.map(error);
+      final mapped = ErrorMapper.map(error);
 
-      expect(mapped, isA<UnknownException>());
+      expect(mapped, isA<UnexpectedFailure>());
       expect(mapped.cause, same(error));
     });
 
-    test('an Error is unknown too (the guard decides whether to catch it)', () {
-      expect(mapper.map(StateError('bug')), isA<UnknownException>());
+    test('an Error is unexpected too (the guard decides whether to catch it)', () {
+      expect(ErrorMapper.map(StateError('bug')), isA<UnexpectedFailure>());
     });
   });
 }

@@ -43,7 +43,7 @@ final class CrashReport {
 /// Sends [CrashReport]s to a crash-reporting service.
 abstract interface class CrashReporter {
   /// Must not throw.
-  void record(CrashReport report);
+  void record(CrashReport crashReport);
 }
 
 /// Discards every report (crash reporting is not set up in the MVP).
@@ -51,5 +51,5 @@ final class NoopCrashReporter implements CrashReporter {
   const NoopCrashReporter();
 
   @override
-  void record(CrashReport report) {}
+  void record(CrashReport crashReport) {}
 }

@@ -38,5 +38,5 @@ enum ApiErrorCode {
 
   final String code;
 
-  static ApiErrorCode? tryParse(String code) => values.where((value) => value.code == code).firstOrNull;
+  static ApiErrorCode? tryParse(String code) => values.where((apiErrorCode) => apiErrorCode.code == code).firstOrNull;
 }

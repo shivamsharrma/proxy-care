@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
+import 'package:dio/dio.dart';
+import 'package:proxy_care_client/core/error/mapping/error_mapper.dart';
 
 /// A feature-agnostic DTO for decoding tests: `{"id": …, "label": …}`.
 final class TestItem {
@@ -20,11 +21,12 @@ final class TestItem {
   final String label;
 }
 
-/// Matches a call or future that throws `ServerException.invalidResponse`.
+/// Matches a call or future that throws the `DioException` `InvalidResponseLogger`
+/// makes of a body that does not match its DTO.
 Matcher get throwsInvalidResponse => throwsA(
-  isA<ServerException>().having(
-    (e) => e.invalidResponse,
-    'invalidResponse',
+  isA<DioException>().having(
+    (e) => e.error != null && ErrorMapper.isInvalidResponsePayload(e.error!),
+    'error is an invalid payload',
     isTrue,
   ),
 );

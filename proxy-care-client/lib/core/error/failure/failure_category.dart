@@ -1,10 +1,10 @@
 import 'failure.dart';
 
-/// The categories of user-facing error message (one localized message
-/// each). The single place that decides which message a failure shows.
+/// The category of a failure. Each category has one localized message; this
+/// is the single place that decides which one a failure shows.
 ///
 /// Pure Dart; the localized text is looked up in `core/l10n`.
-enum UserErrorKind {
+enum FailureCategory {
   /// The server could not be reached.
   network,
 
@@ -46,7 +46,7 @@ enum UserErrorKind {
 
   /// The message category for [failure], or null for a cancelled operation
   /// (nothing to tell the user).
-  static UserErrorKind? of(AppFailure failure) => switch (failure) {
+  static FailureCategory? of(AppFailure appFailure) => switch (appFailure) {
     NetworkFailure(isTimeout: true) => timeout,
     NetworkFailure() => network,
     UnauthorizedFailure() => unauthenticated,

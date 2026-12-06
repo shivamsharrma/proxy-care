@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 /// still reported through `FlutterError.onError`. Returns a callback that
 /// restores the previous builder.
 void Function() installErrorWidgetBuilder({bool showDetails = kDebugMode}) {
-  final previous = ErrorWidget.builder;
+  final previousErrorWidgetBuilder = ErrorWidget.builder;
   if (!showDetails) {
-    ErrorWidget.builder = (details) => const SizedBox.shrink();
+    ErrorWidget.builder = (_) => const SizedBox.shrink();
   }
-  return () => ErrorWidget.builder = previous;
+  return () => ErrorWidget.builder = previousErrorWidgetBuilder;
 }

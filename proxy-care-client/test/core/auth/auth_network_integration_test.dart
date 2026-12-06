@@ -5,7 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxy_care_client/core/auth/authentication_session.dart';
 import 'package:proxy_care_client/core/auth/supabase/secure_supabase_storage.dart';
 import 'package:proxy_care_client/core/auth/supabase/supabase_authentication_session.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/network/dio_factory.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -62,7 +62,7 @@ void main() {
 
     await expectLater(
       client.get('/restricted'),
-      throwsA(isA<UnauthorizedException>()),
+      throwsA(isA<UnauthorizedFailure>()),
     );
 
     expect(adapter.requests, hasLength(1));
@@ -123,7 +123,7 @@ void main() {
 
       await expectLater(
         client.get('/me'),
-        throwsA(isA<UnauthorizedException>()),
+        throwsA(isA<UnauthorizedFailure>()),
       );
 
       expect(adapter.requests, hasLength(1));

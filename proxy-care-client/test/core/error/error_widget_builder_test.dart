@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxy_care_client/core/error/error_widget_builder.dart';
+import 'package:proxy_care_client/core/error/reporting/error_widget_builder.dart';
 
 class _Throws extends StatelessWidget {
   const _Throws();

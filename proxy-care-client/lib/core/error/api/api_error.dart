@@ -35,7 +35,7 @@ final class ApiError {
 
   final ResponseMeta meta;
 
-  ApiErrorCode? get errorCode => ApiErrorCode.tryParse(code);
+  ApiErrorCode? get apiErrorCode => ApiErrorCode.tryParse(code);
 }
 
 @JsonSerializable(createToJson: false)

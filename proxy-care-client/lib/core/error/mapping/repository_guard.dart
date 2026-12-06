@@ -16,10 +16,10 @@ Future<Result<T>> guardResult<T>(
   try {
     return Success(await action());
   } on Exception catch (error, stackTrace) {
-    final failure = ErrorMapper.map(error);
-    if (failure is UnexpectedFailure || failure is ServerFailure) {
+    final appFailure = ErrorMapper.map(error);
+    if (appFailure is UnexpectedFailure || appFailure is ServerFailure) {
       errorReporter.report(error, stackTrace, context: 'repository');
     }
-    return Failure(failure);
+    return Failure(appFailure);
   }
 }

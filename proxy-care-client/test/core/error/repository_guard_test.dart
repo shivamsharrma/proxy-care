@@ -2,12 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logger/logger.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
-import 'package:proxy_care_client/core/error/failure.dart';
-import 'package:proxy_care_client/core/error/failure_mapper.dart';
-import 'package:proxy_care_client/core/error/logger_error_reporter.dart';
-import 'package:proxy_care_client/core/error/repository_guard.dart';
-import 'package:proxy_care_client/core/error/serialization.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
+import 'package:proxy_care_client/core/error/reporting/crash_reporter.dart';
+import 'package:proxy_care_client/core/error/reporting/logger_error_reporter.dart';
 import 'package:proxy_care_client/core/logging/app_logger.dart';
 import 'package:proxy_care_client/core/logging/package_app_logger.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
@@ -39,7 +37,7 @@ final class _Capture extends LogOutput {
     includeErrorDetails: true,
     output: capture,
   );
-  return (LoggerErrorReporter(logger), capture);
+  return (LoggerErrorReporter(logger, crashReporter: const NoopCrashReporter()), capture);
 }
 
 void main() {
@@ -50,7 +48,7 @@ void main() {
 
   group('guardResult', () {
     test('wraps the value in a Success', () async {
-      final result = await guardResult(() async => 'Kamla', reporter: reporter);
+      final result = await guardResult(() async => 'Kamla', errorReporter: reporter);
 
       expect(result, const Success('Kamla'));
       verifyZeroInteractions(reporter);
@@ -62,7 +60,7 @@ void main() {
           requestOptions: _options,
           type: DioExceptionType.connectionError,
         ),
-        reporter: reporter,
+        errorReporter: reporter,
       );
 
       expect(result.failureOrNull, isA<NetworkFailure>());
@@ -85,10 +83,11 @@ void main() {
             ),
           ),
         ),
+        errorReporter: reporter,
       );
 
       final failure = result.failureOrNull! as ValidationFailure;
-      expect(failure.invalidFields, {'mobile'});
+      expect(failure.fieldErrors.keys, {'mobile'});
       expect(failure.hasErrorFor('mobile'), isTrue);
       expect(failure.hasErrorFor('name'), isFalse);
     });
@@ -96,11 +95,11 @@ void main() {
     test('reports unknown and unreadable-response failures', () async {
       final unknown = await guardResult<void>(
         () async => throw Exception('boom'),
-        reporter: reporter,
+        errorReporter: reporter,
       );
       final unreadable = await guardResult<void>(
-        () async => decodeResponse<String>(() => throw const FormatException()),
-        reporter: reporter,
+        () async => throw const FormatException(),
+        errorReporter: reporter,
       );
 
       expect(unknown.failureOrNull, isA<UnexpectedFailure>());
@@ -110,121 +109,48 @@ void main() {
       ).called(2);
     });
 
+    test('reports a 5xx server failure but not an expected outage', () async {
+      Future<Result<void>> failWith(int status) => guardResult<void>(
+        () async => throw DioException(
+          requestOptions: _options,
+          type: DioExceptionType.badResponse,
+          response: Response<Object?>(requestOptions: _options, statusCode: status),
+        ),
+        errorReporter: reporter,
+      );
+
+      final server = await failWith(500);
+      verify(() => reporter.report(any(), any(), context: 'repository')).called(1);
+
+      final unavailable = await failWith(503);
+      final missing = await failWith(404);
+
+      expect(server.failureOrNull, isA<ServerFailure>());
+      expect(unavailable.failureOrNull, isA<ServiceUnavailableFailure>());
+      expect(missing.failureOrNull, isA<NotFoundFailure>());
+      verifyNoMoreInteractions(reporter);
+    });
+
     test('returns a failure thrown inside the action as it is', () async {
-      const failure = NotFoundFailure('gone');
+      const failure = NotFoundFailure();
       final result = await guardResult<int>(
         () async => const Result<int>.failure(failure).getOrThrow(),
+        errorReporter: reporter,
       );
 
       expect(result.failureOrNull, same(failure));
+      verifyZeroInteractions(reporter);
     });
 
     test('rethrows programming errors instead of hiding them', () async {
       await expectLater(
-        guardResult<void>(() async => throw StateError('bug')),
+        guardResult<void>(() async => throw StateError('bug'), errorReporter: reporter),
         throwsStateError,
       );
       await expectLater(
-        guardResult<int>(() async => _notAnInt as int),
+        guardResult<int>(() async => _notAnInt as int, errorReporter: reporter),
         throwsA(isA<TypeError>()),
       );
-    });
-  });
-
-  group('decodeResponse', () {
-    test('returns the parsed value', () {
-      expect(decodeResponse(() => 7), 7);
-    });
-
-    test('turns a shape mismatch into an invalid-response exception', () {
-      final json = <String, Object?>{'id': null};
-
-      expect(
-        () => decodeResponse(() => json['id']! as String),
-        throwsA(
-          isA<ServerException>().having(
-            (e) => e.invalidResponse,
-            'invalidResponse',
-            isTrue,
-          ),
-        ),
-      );
-    });
-  });
-
-  group('AppException.toFailure', () {
-    test('separates infrastructure exceptions from application failures', () {
-      final cases = <AppException, Type>{
-        const NetworkException(): NetworkFailure,
-        const TimeoutException(): NetworkFailure,
-        const UnauthorizedException(): UnauthorizedFailure,
-        const ForbiddenException(): ForbiddenFailure,
-        const NotFoundException(): NotFoundFailure,
-        ValidationException(): ValidationFailure,
-        const ServerException(): ServerFailure,
-        const ServerException(statusCode: 409): ConflictFailure,
-        const ServerException(statusCode: 412): ConflictFailure,
-        const ServerException(statusCode: 428): ServerFailure,
-        const ServerException(statusCode: 409, code: 'CONCURRENT_MODIFICATION'): ConflictFailure,
-        const ServerException(statusCode: 409, code: 'RESOURCE_ALREADY_EXISTS'): ConflictFailure,
-        const ServerException(statusCode: 429): RateLimitedFailure,
-        const ServerException(statusCode: 503): ServiceUnavailableFailure,
-        const ServerException(statusCode: 500): ServerFailure,
-        const ServerException(
-          statusCode: 422,
-          code: 'BUSINESS_RULE_VIOLATION',
-        ): BusinessRuleFailure,
-        const ServerException(statusCode: 422, code: 'PAYOUT_NAME_MISMATCH'): BusinessRuleFailure,
-        const ServerException(statusCode: 422): BusinessRuleFailure,
-        const ServerException(
-          statusCode: 500,
-          code: 'CONCURRENT_MODIFICATION',
-        ): ServerFailure,
-        const ServerException(code: 'EXTERNAL_SERVICE_UNAVAILABLE'): ServiceUnavailableFailure,
-        const ServerException.invalidResponse(statusCode: 409): ServerFailure,
-        const CancelledException(): CancelledFailure,
-        const UnknownException(): UnexpectedFailure,
-      };
-
-      for (final MapEntry(key: exception, value: expected) in cases.entries) {
-        expect(
-          exception.toFailure().runtimeType,
-          expected,
-          reason: '$exception',
-        );
-      }
-    });
-
-    test('keeps the details the app needs', () {
-      final failure =
-          ValidationException(
-                fieldErrors: {'pan': 'Required', 'ifsc': 'Invalid IFSC'},
-                code: 'VALIDATION_FAILED',
-              ).toFailure()
-              as ValidationFailure;
-
-      expect(failure.invalidFields, {'pan', 'ifsc'});
-      expect(() => failure.invalidFields.add('x'), throwsUnsupportedError);
-      expect(failure.code, 'VALIDATION_FAILED');
-      expect(
-        (const TimeoutException().toFailure() as NetworkFailure).isTimeout,
-        isTrue,
-      );
-      expect(
-        (const ServerException(statusCode: 500).toFailure() as ServerFailure).statusCode,
-        500,
-      );
-    });
-
-    test('keeps Retry-After on rate-limited and unavailable failures', () {
-      const wait = Duration(seconds: 30);
-
-      final limited = const ServerException(statusCode: 429, retryAfter: wait).toFailure() as RateLimitedFailure;
-      final unavailable = const ServerException(statusCode: 503, retryAfter: wait).toFailure() as ServiceUnavailableFailure;
-
-      expect(limited.retryAfter, wait);
-      expect(unavailable.retryAfter, wait);
-      expect(limited.isRetryable, isTrue);
     });
   });
 
@@ -237,7 +163,7 @@ void main() {
         '/users/me',
         body: const {},
       ),
-      reporter: r,
+      errorReporter: r,
     );
 
     test(

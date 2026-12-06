@@ -12,13 +12,13 @@ VoidCallback installGlobalErrorHandlers(ErrorReporter errorReporter) {
   final previousFlutterHandler = FlutterError.onError;
   final previousPlatformHandler = PlatformDispatcher.instance.onError;
 
-  FlutterError.onError = (details) {
+  FlutterError.onError = (flutterErrorDetails) {
     errorReporter.report(
-      details.exception,
-      details.stack ?? StackTrace.empty,
+      flutterErrorDetails.exception,
+      flutterErrorDetails.stack ?? StackTrace.empty,
       context: 'flutter',
     );
-    previousFlutterHandler?.call(details);
+    previousFlutterHandler?.call(flutterErrorDetails);
   };
 
   PlatformDispatcher.instance.onError = (error, stackTrace) {
@@ -43,11 +43,11 @@ void runGuardedZone(
   required ErrorReporter? Function() errorReporter,
 }) {
   runZonedGuarded(body, (error, stackTrace) {
-    final current = errorReporter();
-    if (current == null) {
+    final resolvedErrorReporter = errorReporter();
+    if (resolvedErrorReporter == null) {
       Zone.root.handleUncaughtError(error, stackTrace);
       return;
     }
-    current.report(error, stackTrace, context: 'zone');
+    resolvedErrorReporter.report(error, stackTrace, context: 'zone');
   });
 }

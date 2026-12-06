@@ -24,7 +24,7 @@ sealed class AppFailure implements Exception {
 
   String? get code => apiError?.code;
 
-  ApiErrorCode? get errorCode => apiError?.errorCode;
+  ApiErrorCode? get apiErrorCode => apiError?.apiErrorCode;
 
   String? get traceId => apiError?.meta.traceId;
 

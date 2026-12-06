@@ -12,7 +12,7 @@ Dependencies point one way: `mapping` → `failure` → `api`, and `mapping` →
 - `failure/`: what repositories return and screens show. Pure Dart; the
   domain uses it.
   - `failure.dart`: sealed application failures (`AppFailure`).
-  - `user_error_kind.dart`: which user-facing message a failure shows (text
+  - `failure_category.dart`: `FailureCategory`, which localized message a failure shows (text
     in `core/l10n`).
 - `mapping/`: the infrastructure boundary. Core and data only (it knows Dio).
   - `error_mapper.dart`: `ErrorMapper`, Dio errors and HTTP statuses to

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:proxy_care_client/core/error/error_mapper.dart';
+import 'package:proxy_care_client/core/error/mapping/error_mapper.dart';
 import 'package:proxy_care_client/core/network/network_config.dart';
 import 'package:proxy_care_client/core/network/request_options.dart';
 
@@ -43,13 +43,12 @@ final class CallOptions {
 }
 
 /// Sends requests through a real, configured [Dio] and, like `guardResult`,
-/// maps failures to `AppException`s with [ErrorMapper]. Lets interceptor
+/// maps failures to `AppFailure`s with [ErrorMapper]. Lets interceptor
 /// tests hit any path with any options without a Retrofit class.
 final class DioProbe {
-  const DioProbe(this.dio, {this.mapper = const ErrorMapper()});
+  const DioProbe(this.dio);
 
   final Dio dio;
-  final ErrorMapper mapper;
 
   Future<Response<Object?>> send(
     String method,
@@ -70,7 +69,7 @@ final class DioProbe {
         options: options.toDio(method, responseType: responseType),
       );
     } on DioException catch (error) {
-      throw mapper.map(error);
+      throw ErrorMapper.map(error);
     }
   }
 

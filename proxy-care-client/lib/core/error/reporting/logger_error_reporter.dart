@@ -5,9 +5,9 @@ import 'error_reporter.dart';
 /// Writes errors to the [AppLogger] and forwards a privacy-safe
 /// [CrashReport] to the [CrashReporter].
 final class LoggerErrorReporter implements ErrorReporter {
-  const LoggerErrorReporter(this._logger, {required this._crashReporter});
+  const LoggerErrorReporter(this._appLogger, {required this._crashReporter});
 
-  final AppLogger _logger;
+  final AppLogger _appLogger;
 
   final CrashReporter _crashReporter;
 
@@ -15,7 +15,7 @@ final class LoggerErrorReporter implements ErrorReporter {
 
   @override
   void report(Object error, StackTrace stackTrace, {String? context}) {
-    _logger.error(
+    _appLogger.error(
       'Unhandled error',
       fields: {'context': ?context},
       error: error,

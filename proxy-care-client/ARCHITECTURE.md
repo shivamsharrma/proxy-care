@@ -433,7 +433,7 @@ headers is kept but not enforced by the backend today.
 ### Presentation: user-facing messages
 
 All user-facing text lives in ARB files (`lib/core/l10n/arb/`, English for
-now). `UserErrorKind.of(failure)` (pure Dart) picks the message category;
+now). `FailureCategory.of(failure)` (pure Dart) picks the message category;
 `AppLocalizations.failureMessage(failure)` returns its localized text, and
 `fieldErrorMessage(failure, field)` the localized validation message for a
 rejected form field (`ValidationFailure.fieldErrors` carries the backend's
