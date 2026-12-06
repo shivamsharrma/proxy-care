@@ -26,7 +26,7 @@ import 'public_endpoints.dart';
 ///    through the whole chain again (new log line, same correlation ID).
 ///
 /// Errors leave the chain as `DioException`s; `guardResult` maps them to
-/// `AppException`s with `ErrorMapper`.
+/// `AppFailure`s with `ErrorMapper`.
 final class DioFactory {
   /// Creates a factory.
   const DioFactory({

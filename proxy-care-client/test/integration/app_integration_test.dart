@@ -13,7 +13,7 @@ import 'package:proxy_care_client/core/di/observability_providers.dart';
 import 'package:proxy_care_client/core/di/platform_providers.dart';
 import 'package:proxy_care_client/core/di/network_providers.dart';
 import 'package:proxy_care_client/core/di/router_providers.dart';
-import 'package:proxy_care_client/core/error/app_exception.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/network/dio_factory.dart';
 import 'package:proxy_care_client/core/router/deep_link_policy.dart';
 import 'package:proxy_care_client/core/router/redirect_destinations.dart';
@@ -201,7 +201,7 @@ void main() {
     await tester.runAsync(
       () => expectLater(
         DioProbe(app.container.read(dioProvider)).get('/me'),
-        throwsAppException<UnauthorizedException>(),
+        throwsAppFailure<UnauthorizedFailure>(),
       ),
     );
     expect(

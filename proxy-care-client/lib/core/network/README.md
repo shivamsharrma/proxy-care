@@ -14,7 +14,7 @@ interfaces over the Dio from `dioProvider`. See ARCHITECTURE.md,
   holds the retry count and delays.
 - `invalid_response_logger.dart`: `InvalidResponseLogger`, the `errorLogger`
   of every Retrofit API class; a body that does not match its DTO becomes
-  `ServerException.invalidResponse`.
+  `ServerFailure.invalidResponse`.
 - `request_options.dart`: `RequestExtra` keys (`skipAuth`, set with
   Retrofit's `@Extra`).
 - `access_token_provider.dart`: `AccessTokenProvider`, the only

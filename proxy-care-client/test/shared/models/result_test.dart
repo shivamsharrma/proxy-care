@@ -1,14 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxy_care_client/core/error/failure.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 
-/// A feature-style business-rule failure.
-final class _SlotUnavailable extends DomainFailure {
-  const _SlotUnavailable() : super('The selected slot was taken.');
-}
+import '../../helpers/backend_api_error.dart';
 
 void main() {
-  const offline = NetworkFailure('offline');
+  const offline = NetworkFailure();
 
   group('success', () {
     const Result<int> result = Result.success(42);
@@ -46,7 +43,7 @@ void main() {
           onSuccess: (_) => 'value',
           onFailure: (failure) => failure.message,
         ),
-        'offline',
+        offline.message,
       );
     });
 
@@ -72,7 +69,7 @@ void main() {
     });
 
     test('flatMap chains operations and stops at the first failure', () {
-      Result<int> half(int v) => v.isEven ? Success(v ~/ 2) : const Failure(ValidationFailure('odd'));
+      Result<int> half(int v) => v.isEven ? Success(v ~/ 2) : const Failure(ValidationFailure());
 
       expect(const Success(8).flatMap(half).flatMap(half), const Success(2));
       expect(
@@ -89,23 +86,32 @@ void main() {
   test('is handled exhaustively, including failure subtypes', () {
     String describe(Result<int> result) => switch (result) {
       Success(:final value) => 'value $value',
-      Failure(failure: ValidationFailure(:final invalidFields)) => 'invalid ${invalidFields.join(',')}',
-      Failure(failure: DomainFailure(:final message)) => 'rule: $message',
+      Failure(failure: ValidationFailure(:final fieldErrors)) => 'invalid ${fieldErrors.keys.join(',')}',
+      Failure(failure: BusinessRuleFailure(:final code)) => 'rule: $code',
       Failure(:final failure) => 'failed: ${failure.runtimeType}',
     };
 
     expect(describe(const Success(1)), 'value 1');
     expect(
       describe(
-        const Failure(
-          ValidationFailure('invalid', invalidFields: {'mobile'}),
+        Failure(
+          ValidationFailure(
+            apiError: testApiError(
+              'VALIDATION_FAILED',
+              fieldErrors: {'mobile': 'Enter 10 digits'},
+            ),
+          ),
         ),
       ),
       'invalid mobile',
     );
     expect(
-      describe(const Failure(_SlotUnavailable())),
-      'rule: The selected slot was taken.',
+      describe(
+        Failure(
+          BusinessRuleFailure(apiError: testApiError('SLOT_UNAVAILABLE')),
+        ),
+      ),
+      'rule: SLOT_UNAVAILABLE',
     );
     expect(describe(const Failure(offline)), 'failed: NetworkFailure');
   });
@@ -118,16 +124,17 @@ void main() {
   });
 
   test('failures describe themselves without exposing a cause', () {
-    const failure = ServerFailure(
-      'upstream failed',
+    final failure = ServerFailure(
       statusCode: 503,
-      code: 'UPSTREAM',
+      apiError: testApiError('UPSTREAM', message: 'Anita Deshmukh failed'),
       cause: 'secret detail',
     );
 
-    expect(failure.toString(), 'ServerFailure [UPSTREAM]: upstream failed');
+    expect(failure.toString(), 'ServerFailure [UPSTREAM]: ${failure.message}');
+    expect(failure.toString(), isNot(contains('secret')));
+    expect(failure.toString(), isNot(contains('Anita')));
     expect(failure.isRetryable, isTrue);
-    expect(const ServerFailure('bad', statusCode: 409).isRetryable, isFalse);
+    expect(const ServerFailure(statusCode: 409).isRetryable, isFalse);
     expect(offline.isRetryable, isTrue);
   });
 }

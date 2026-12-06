@@ -51,8 +51,7 @@ final class Visit {
 ```
 
 Use Freezed (`freezed_annotation` only) when you need value equality and
-`copyWith` on larger entities. Business-rule failures extend
-`DomainFailure`.
+`copyWith` on larger entities.
 
 ## 3. Define repository contracts
 
@@ -99,7 +98,7 @@ Visit visitFromDto(VisitDto dto) => Visit(
 ## 6. Implement data sources
 
 Declare the calls as a Retrofit interface (never use Dio directly) and let
-errors propagate as `AppException`s.
+errors propagate as `DioException`s.
 
 ```dart
 // data/datasources/visit_api.dart
@@ -126,7 +125,7 @@ described in ARCHITECTURE.md, "Networking".
 
 ## 7. Implement the repository
 
-Wrap every operation in `guardResult`: it turns `AppException`s into typed
+Wrap every operation in `guardResult`: it turns thrown errors into typed
 `AppFailure`s and reports unexpected errors.
 
 ```dart
@@ -169,7 +168,6 @@ final visitRepositoryProvider = Provider<VisitRepository>(
       ref.watch(dioProvider),
       errorLogger: ref.watch(parseErrorLoggerProvider),
     ),
-    mapper: ref.watch(errorMapperProvider),
     reporter: ref.watch(errorReporterProvider),
   ),
 );

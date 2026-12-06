@@ -1,5 +1,5 @@
 import 'package:mocktail/mocktail.dart';
-import 'package:proxy_care_client/core/error/error_reporter.dart';
+import 'package:proxy_care_client/core/error/reporting/error_reporter.dart';
 import 'package:proxy_care_client/core/logging/app_logger.dart';
 
 /// Mock of [ErrorReporter] for verifying what gets reported.

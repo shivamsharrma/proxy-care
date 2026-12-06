@@ -50,7 +50,7 @@ abstract final class ApiHeaders {
 
   /// Identifies one logical request across the client, retries and the
   /// client logs. The backend identifies the request in its own logs by
-  /// the error's `meta.traceId` (`AppException.traceId`).
+  /// the error's `meta.traceId` (`AppFailure.traceId`).
   static const String correlationId = 'X-Correlation-Id';
 
   /// Makes a write safe to repeat. Not enforced by the backend today: it

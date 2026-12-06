@@ -119,7 +119,7 @@ proxy-care-client/
 │   │   ├── config/          Env parsing and validation
 │   │   ├── connectivity/    Network connection status
 │   │   ├── di/              Providers, container, bootstrap
-│   │   ├── error/           Exceptions, failures, error mapper, reporters
+│   │   ├── error/           Failures, error mapper, reporters
 │   │   ├── formatting/      Date/time rules, formatters
 │   │   ├── l10n/            ARB strings and generated localizations
 │   │   ├── lifecycle/       App lifecycle phases
@@ -233,7 +233,7 @@ timeouts; 3 retries, 0.5 s / 1 s / 2 s). Details: ARCHITECTURE.md,
 
 ## Error handling
 
-Infrastructure errors become `AppException`s in the data layer
+Infrastructure errors become `AppFailure`s in the data layer
 (`ErrorMapper` reads the backend's `ApiError` body and `ErrorCode`
 names, falling back to the HTTP status for an unknown code); repositories
 return
@@ -383,6 +383,6 @@ workflows: `pages.yml` (widget showcase on GitHub Pages) and `goldens.yml`
 | Flutter's built-in Material icons | Implemented |
 | Provisional breakpoints: compact < 600dp, tablet ≥ 600dp, 720dp max content width | Implemented in `PcBreakpoints` |
 | Light theme only | Implemented |
-| Backend `ApiError` bodies, `ErrorCode` names and `PageResponse` pages (`com.proxycare.common.api.ApiError`, `common.exception.ErrorCode`, `common.api.PageResponse`) | Implemented in `BackendErrorParser` and `ErrorMapper` |
+| Backend `ApiError` bodies, `ErrorCode` names and `PageResponse` pages (`com.proxycare.common.api.ApiError`, `common.exception.ErrorCode`, `common.api.PageResponse`) | Implemented in `ApiError` and `ErrorMapper` |
 | Vendor-independent crash reporter, no-op for the MVP (Crashlytics is LL-05) | Implemented |
 | Localized user-facing error messages (ARB, English) | Implemented in `core/l10n` |

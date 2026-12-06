@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../error/error_reporter.dart';
+import '../../error/reporting/error_reporter.dart';
 import '../authentication_session.dart';
 import '../authentication_state.dart';
 import '../authorization/authorization.dart';

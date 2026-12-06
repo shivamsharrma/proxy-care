@@ -5,7 +5,7 @@ import 'package:proxy_care_client/core/config/app_variant.dart';
 import 'package:proxy_care_client/core/di/config_providers.dart';
 import 'package:proxy_care_client/core/di/error_providers.dart';
 import 'package:proxy_care_client/core/di/observability_providers.dart';
-import 'package:proxy_care_client/core/error/logger_error_reporter.dart';
+import 'package:proxy_care_client/core/error/reporting/logger_error_reporter.dart';
 import 'package:proxy_care_client/core/logging/app_logger.dart';
 import 'package:proxy_care_client/core/logging/package_app_logger.dart';
 
