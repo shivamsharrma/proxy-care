@@ -1,5 +1,5 @@
-import '../../../../shared/models/result.dart';
-import '../entities/user_profile.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
 
 /// The signed-in person's User app profile and family members
 /// (`/users/me`).

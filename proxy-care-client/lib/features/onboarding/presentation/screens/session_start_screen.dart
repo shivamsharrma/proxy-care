@@ -2,19 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../../../core/l10n/error_messages.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../domain/entities/onboarding_destination.dart';
-import '../../onboarding_providers.dart';
-import '../../onboarding_routes.dart';
-import '../controllers/session_start_controller.dart';
-import '../widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/l10n/error_messages.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_providers.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_routes.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/session_start_controller.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 
 /// Shown after sign-in and on launch with a session while the app
 /// registers this app's role and finds where the person left off; then

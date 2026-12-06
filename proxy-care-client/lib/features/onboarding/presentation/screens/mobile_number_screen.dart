@@ -2,18 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../../../shared/widgets/input_formatters.dart';
-import '../../domain/failures/otp_failures.dart';
-import '../../onboarding_routes.dart';
-import '../controllers/mobile_number_controller.dart';
-import '../widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/shared/widgets/input_formatters.dart';
+import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_routes.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/mobile_number_controller.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 
 /// 02 Mobile number (both apps): a fixed +91 and a 10-digit field; Send
 /// OTP moves on to Verify OTP. Back returns to Welcome.

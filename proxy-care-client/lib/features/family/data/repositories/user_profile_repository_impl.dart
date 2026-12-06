@@ -1,26 +1,22 @@
-import '../../../../core/error/error_mapper.dart';
-import '../../../../core/error/error_reporter.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/error/repository_guard.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/entities/user_profile.dart';
-import '../../domain/failures/app_user_error_codes.dart';
-import '../../domain/repositories/user_profile_repository.dart';
-import '../datasources/app_user_api.dart';
-import '../mappers/app_user_mappers.dart';
+import 'package:proxy_care_client/core/error/reporting/error_reporter.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/failures/app_user_error_codes.dart';
+import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
+import 'package:proxy_care_client/features/family/data/datasources/app_user_api.dart';
+import 'package:proxy_care_client/features/family/data/mappers/app_user_mappers.dart';
 
 /// [UserProfileRepository] over `GET`, `POST` and `PUT /users/me`.
 final class UserProfileRepositoryImpl implements UserProfileRepository {
   /// Creates the repository.
-  const UserProfileRepositoryImpl(this._api, {required this.mapper, this.reporter});
+  const UserProfileRepositoryImpl(this._api, {required this.errorReporter});
 
   final AppUserApi _api;
 
-  /// Maps transport errors.
-  final ErrorMapper mapper;
-
   /// Receives unexpected failures.
-  final ErrorReporter? reporter;
+  final ErrorReporter errorReporter;
 
   @override
   Future<Result<UserProfile?>> load() async {
@@ -37,5 +33,5 @@ final class UserProfileRepositoryImpl implements UserProfileRepository {
   @override
   Future<Result<UserProfile>> update(UserProfile profile) => _guard(() async => (await _api.update(saveAppUserRequestOf(profile))).toEntity());
 
-  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, mapper: mapper, reporter: reporter);
+  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
 }

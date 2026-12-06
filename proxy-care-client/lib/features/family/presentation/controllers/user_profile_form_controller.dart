@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/authentication_state.dart';
-import '../../../../core/di/auth_providers.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/models/result.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/user_profile.dart';
-import '../../domain/rules/age_rule.dart';
-import '../../domain/rules/user_profile_rules.dart';
-import '../../domain/usecases/user_onboarding_progress.dart';
-import '../../family_providers.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
+import 'package:proxy_care_client/features/family/domain/rules/user_profile_rules.dart';
+import 'package:proxy_care_client/features/family/domain/usecases/user_onboarding_progress.dart';
+import 'package:proxy_care_client/features/family/family_providers.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 
 /// The User profile text fields, for "show the error once the person has
 /// left or cleared the field".

@@ -1,9 +1,9 @@
-import '../../../../core/auth/authorization/authorization.dart';
-import '../../../../shared/models/app_language.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/onboarding_destination.dart';
-import '../repositories/profile_repository.dart';
-import '../repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/core/auth/authorization/authorization.dart';
+import 'package:proxy_care_client/shared/models/app_language.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/profile_repository.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
 
 /// Starts a signed-in session in this app: registers the app's [role] with
 /// the chosen language (adding it to an account that holds only the other

@@ -1,8 +1,8 @@
-import '../../core/auth/authentication_state.dart';
-import '../../core/router/intended_destination.dart';
-import '../../core/router/route_guards.dart';
-import 'domain/entities/onboarding_destination.dart';
-import 'onboarding_journey.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/router/intended_destination.dart';
+import 'package:proxy_care_client/core/router/route_guards.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_journey.dart';
 
 /// Keeps a signed-in person on their onboarding path. Pure: it reads the
 /// destination when asked and never navigates itself.

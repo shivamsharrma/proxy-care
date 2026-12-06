@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/di/error_providers.dart';
-import '../../core/di/network_providers.dart';
-import '../onboarding/domain/repositories/onboarding_destination_recorder.dart';
-import '../onboarding/domain/repositories/role_onboarding_progress.dart';
-import 'data/datasources/app_user_api.dart';
-import 'data/repositories/user_profile_repository_impl.dart';
-import 'domain/repositories/user_profile_repository.dart';
-import 'domain/usecases/save_family_member.dart';
-import 'domain/usecases/save_user_profile.dart';
-import 'domain/usecases/user_onboarding_progress.dart';
+import 'package:proxy_care_client/core/di/error_providers.dart';
+import 'package:proxy_care_client/core/di/network_providers.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/onboarding_destination_recorder.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/features/family/data/datasources/app_user_api.dart';
+import 'package:proxy_care_client/features/family/data/repositories/user_profile_repository_impl.dart';
+import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
+import 'package:proxy_care_client/features/family/domain/usecases/save_family_member.dart';
+import 'package:proxy_care_client/features/family/domain/usecases/save_user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/usecases/user_onboarding_progress.dart';
 
 /// `/users/me`.
 final appUserApiProvider = Provider<AppUserApi>(
@@ -23,8 +23,7 @@ final appUserApiProvider = Provider<AppUserApi>(
 final userProfileRepositoryProvider = Provider<UserProfileRepository>(
   (ref) => UserProfileRepositoryImpl(
     ref.watch(appUserApiProvider),
-    mapper: ref.watch(errorMapperProvider),
-    reporter: ref.watch(errorReporterProvider),
+    errorReporter: ref.watch(errorReporterProvider),
   ),
 );
 

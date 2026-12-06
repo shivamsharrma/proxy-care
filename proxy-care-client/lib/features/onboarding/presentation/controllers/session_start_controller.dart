@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/locale_providers.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
-import '../../domain/entities/onboarding_destination.dart';
-import '../../onboarding_providers.dart';
-import 'onboarding_destination_controller.dart';
+import 'package:proxy_care_client/core/di/locale_providers.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_providers.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/onboarding_destination_controller.dart';
 
 /// Starts the session: registers this app's role and the chosen language,
 /// then finds where the person continues. A failure is shown at once (no

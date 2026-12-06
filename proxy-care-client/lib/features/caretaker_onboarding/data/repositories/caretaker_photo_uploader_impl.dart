@@ -1,9 +1,9 @@
-import '../../../../core/media/photo_capture.dart';
-import '../../../../core/storage/object_storage.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/entities/uploaded_photo.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../../domain/repositories/caretaker_photo_uploader.dart';
+import 'package:proxy_care_client/core/media/photo_capture.dart';
+import 'package:proxy_care_client/core/storage/object_storage.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_photo_uploader.dart';
 
 /// [CaretakerPhotoUploader] over [ObjectStorage]: each photo becomes a new
 /// object `<auth user id>/<uuid>.<ext>` in the `caretaker-photos` bucket

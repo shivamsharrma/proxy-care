@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../dto/payout_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/payout_dtos.dart';
 
 part 'ifsc_api.g.dart';
 

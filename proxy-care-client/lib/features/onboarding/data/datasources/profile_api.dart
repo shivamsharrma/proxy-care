@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../dto/profile_update_request_dto.dart';
+import 'package:proxy_care_client/features/onboarding/data/dto/profile_update_request_dto.dart';
 
 part 'profile_api.g.dart';
 

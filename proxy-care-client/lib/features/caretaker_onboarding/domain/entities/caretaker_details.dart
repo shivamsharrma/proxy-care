@@ -1,6 +1,6 @@
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/sex.dart';
-import 'marital_status.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
 
 /// The caretaker's saved details (`GET /caretakers/me`): the signed-in
 /// contact number and the C2 fields, each null until C2 is saved.

@@ -1,30 +1,26 @@
-import '../../../../core/error/error_mapper.dart';
-import '../../../../core/error/error_reporter.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/error/repository_guard.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/entities/bank_branch.dart';
-import '../../domain/entities/payout_account.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../../domain/repositories/payout_repository.dart';
-import '../datasources/caretaker_api.dart';
-import '../datasources/ifsc_api.dart';
-import '../mappers/caretaker_mappers.dart';
+import 'package:proxy_care_client/core/error/reporting/error_reporter.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/bank_branch.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/caretaker_api.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/ifsc_api.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/caretaker_mappers.dart';
 
 /// [PayoutRepository] over `/caretakers/me/payout-account` and `/ifsc`.
 /// The account number is only sent; it is never kept or logged.
 final class PayoutRepositoryImpl implements PayoutRepository {
   /// Creates the repository.
-  const PayoutRepositoryImpl(this._caretakers, this._ifsc, {required this.mapper, this.reporter});
+  const PayoutRepositoryImpl(this._caretakers, this._ifsc, {required this.errorReporter});
 
   final CaretakerApi _caretakers;
   final IfscApi _ifsc;
 
-  /// Maps transport errors.
-  final ErrorMapper mapper;
-
   /// Receives unexpected failures.
-  final ErrorReporter? reporter;
+  final ErrorReporter errorReporter;
 
   @override
   Future<Result<BankBranch>> branchOf(String ifsc) => _guard(() async => (await _ifsc.fetchBranch(ifsc)).toEntity());
@@ -43,5 +39,5 @@ final class PayoutRepositoryImpl implements PayoutRepository {
     () async => (await _caretakers.savePayoutAccount(savePayoutAccountRequestOf(details))).toEntity(),
   );
 
-  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, mapper: mapper, reporter: reporter);
+  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
 }

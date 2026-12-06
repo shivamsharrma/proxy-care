@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../dto/caretaker_dto.dart';
-import '../dto/caretaker_request_dtos.dart';
-import '../dto/onboarding_progress_dto.dart';
-import '../dto/payout_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_dto.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_request_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/onboarding_progress_dto.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/payout_dtos.dart';
 
 part 'caretaker_api.g.dart';
 

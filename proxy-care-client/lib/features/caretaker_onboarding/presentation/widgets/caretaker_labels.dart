@@ -1,12 +1,12 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/formatting/india_display_formatters.dart';
-import '../../../../core/l10n/error_messages.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/marital_status.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/entities/vkyc_booking_window.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/formatting/india_display_formatters.dart';
+import 'package:proxy_care_client/core/l10n/error_messages.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/vkyc_booking_window.dart';
 
 /// The caretaker screens' words for their values and rule problems.
 extension CaretakerLabels on AppLocalizations {

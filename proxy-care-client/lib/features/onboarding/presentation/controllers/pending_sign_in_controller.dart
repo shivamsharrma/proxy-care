@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/authentication_state.dart';
-import '../../../../core/di/auth_providers.dart';
-import '../../../../core/di/platform_providers.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
 
 /// A sign-in waiting for its code: the number the code went to and when a
 /// new code may be requested. Kept in memory only, never in a route,

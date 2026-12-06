@@ -1,4 +1,4 @@
-import '../../../../shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
 
 /// Why an IFSC is not accepted (before looking it up).
 enum IfscProblem {

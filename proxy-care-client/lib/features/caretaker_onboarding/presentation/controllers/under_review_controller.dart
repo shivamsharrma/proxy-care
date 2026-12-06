@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/lifecycle_providers.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/lifecycle/app_lifecycle.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
-import '../../../../shared/models/result.dart';
-import '../../../onboarding/domain/entities/onboarding_destination.dart';
-import '../../caretaker_onboarding_providers.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../../domain/usecases/caretaker_onboarding_progress.dart';
-import 'kyc_progress_controller.dart';
+import 'package:proxy_care_client/core/di/lifecycle_providers.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/lifecycle/app_lifecycle.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
 
 /// What the Under review screen (C6) shows: the progress, and a
 /// reschedule in flight or its failure.

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../onboarding/domain/entities/onboarding_destination.dart';
-import '../../domain/entities/patient.dart';
-import '../../family_providers.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/family_providers.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 
 /// The family members shown on Family linked (06), in the order added.
 /// Loaded each time the screen opens; retry with `ref.invalidate`.

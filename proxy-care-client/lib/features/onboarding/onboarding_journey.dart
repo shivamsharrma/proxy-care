@@ -1,4 +1,4 @@
-import 'domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
 
 /// This app's onboarding destinations in order, each with the location of
 /// its screen. The User and Caretaker apps each have their own (composed

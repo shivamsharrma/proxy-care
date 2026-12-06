@@ -1,11 +1,11 @@
-import '../../../../core/media/photo_capture.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/onboarding_progress.dart';
-import '../entities/uploaded_photo.dart';
-import '../entities/vkyc_booking_window.dart';
-import '../failures/caretaker_onboarding_failures.dart';
-import '../repositories/caretaker_onboarding_repository.dart';
-import '../repositories/caretaker_photo_uploader.dart';
+import 'package:proxy_care_client/core/media/photo_capture.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/vkyc_booking_window.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_onboarding_repository.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_photo_uploader.dart';
 
 /// What a booking attempt did: its [result], and the photo uploaded on the
 /// way (kept even when the booking failed, so a retry does not upload the

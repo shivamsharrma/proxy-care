@@ -1,8 +1,8 @@
-import '../../../../shared/models/result.dart';
-import '../entities/basic_information.dart';
-import '../entities/caretaker_details.dart';
-import '../entities/onboarding_progress.dart';
-import '../entities/uploaded_photo.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/basic_information.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/caretaker_details.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
 
 /// The signed-in caretaker's KYC onboarding (`/caretakers/me…`).
 abstract interface class CaretakerOnboardingRepository {

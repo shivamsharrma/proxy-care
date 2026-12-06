@@ -3,26 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/sex.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../../../shared/widgets/input_formatters.dart';
-import '../../../onboarding/presentation/widgets/onboarding_scaffold.dart';
-import '../../domain/entities/mobility_category.dart';
-import '../../domain/entities/relation.dart';
-import '../../domain/rules/age_rule.dart';
-import '../../domain/rules/patient_rules.dart';
-import '../../family_routes.dart';
-import '../controllers/family_member_form_controller.dart';
-import '../../../onboarding/presentation/widgets/choice_field.dart';
-import '../widgets/family_labels.dart';
-import '../../../onboarding/presentation/widgets/leave_focus_listener.dart';
-import '../../../onboarding/presentation/widgets/load_failed.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/shared/widgets/input_formatters.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
+import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
+import 'package:proxy_care_client/features/family/domain/rules/patient_rules.dart';
+import 'package:proxy_care_client/features/family/family_routes.dart';
+import 'package:proxy_care_client/features/family/presentation/controllers/family_member_form_controller.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/choice_field.dart';
+import 'package:proxy_care_client/features/family/presentation/widgets/family_labels.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/leave_focus_listener.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/load_failed.dart';
 
 /// 05 Add family member (User app): a new member, or the linked member
 /// [patientId] pre-filled for editing. Save family member saves and opens

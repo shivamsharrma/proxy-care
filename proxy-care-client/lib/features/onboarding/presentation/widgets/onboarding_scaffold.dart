@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/connectivity/connectivity_monitor.dart';
-import '../../../../core/di/connectivity_providers.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../shared/widgets/design_system.dart';
+import 'package:proxy_care_client/core/connectivity/connectivity_monitor.dart';
+import 'package:proxy_care_client/core/di/connectivity_providers.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
 
 /// The frame of every onboarding screen: an optional top app bar, an
 /// offline banner while the device has no connection, scrolling content

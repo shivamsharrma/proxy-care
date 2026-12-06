@@ -1,6 +1,6 @@
-import '../../../../core/formatting/date_time_rules.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../dto/onboarding_progress_dto.dart';
+import 'package:proxy_care_client/core/formatting/date_time_rules.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/onboarding_progress_dto.dart';
 
 /// Maps the API's progress; unknown values become `unknown` (a step state
 /// this app does not know is shown as locked).

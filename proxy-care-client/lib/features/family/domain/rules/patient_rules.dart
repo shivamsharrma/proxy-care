@@ -1,6 +1,6 @@
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/person_name.dart';
-import 'age_rule.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
 
 /// The Add family member (05) form's rules, mirroring the backend's
 /// `SavePatientRequest`. Pure Dart.

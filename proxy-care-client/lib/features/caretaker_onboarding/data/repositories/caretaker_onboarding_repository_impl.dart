@@ -1,30 +1,26 @@
-import '../../../../core/error/error_mapper.dart';
-import '../../../../core/error/error_reporter.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/error/repository_guard.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/entities/basic_information.dart';
-import '../../domain/entities/caretaker_details.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/entities/uploaded_photo.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../../domain/repositories/caretaker_onboarding_repository.dart';
-import '../datasources/caretaker_api.dart';
-import '../mappers/caretaker_mappers.dart';
-import '../mappers/onboarding_progress_mapper.dart';
+import 'package:proxy_care_client/core/error/reporting/error_reporter.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/error/mapping/repository_guard.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/basic_information.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/caretaker_details.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_onboarding_repository.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/caretaker_api.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/caretaker_mappers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/onboarding_progress_mapper.dart';
 
 /// [CaretakerOnboardingRepository] over `/caretakers/me…`.
 final class CaretakerOnboardingRepositoryImpl implements CaretakerOnboardingRepository {
   /// Creates the repository.
-  const CaretakerOnboardingRepositoryImpl(this._api, {required this.mapper, this.reporter});
+  const CaretakerOnboardingRepositoryImpl(this._api, {required this.errorReporter});
 
   final CaretakerApi _api;
 
-  /// Maps transport errors.
-  final ErrorMapper mapper;
-
   /// Receives unexpected failures.
-  final ErrorReporter? reporter;
+  final ErrorReporter errorReporter;
 
   @override
   Future<Result<OnboardingProgress>> progress() => _guard(() async => (await _api.fetchOnboardingProgress()).toEntity());
@@ -47,12 +43,12 @@ final class CaretakerOnboardingRepositoryImpl implements CaretakerOnboardingRepo
     await _guard(() async => (await _api.rescheduleCall(vkycBookingRequestOf(callAt))).toEntity()),
   );
 
-  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, mapper: mapper, reporter: reporter);
+  Future<Result<T>> _guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
 
   /// The server rejects a call time that has passed with
   /// `fieldErrors.vkycSlotAt`: that is [VkycTimeInPast].
   static Result<OnboardingProgress> _callTimeChecked(Result<OnboardingProgress> result) => switch (result) {
-    Failure(failure: ValidationFailure(:final invalidFields)) when invalidFields.contains(CaretakerErrorCodes.vkycSlotAtField) => const Failure(VkycTimeInPast()),
+    Failure(failure: ValidationFailure(:final fieldErrors)) when fieldErrors.containsKey(CaretakerErrorCodes.vkycSlotAtField) => const Failure(VkycTimeInPast()),
     _ => result,
   };
 }

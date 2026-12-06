@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/authentication_state.dart';
-import '../../../../core/di/auth_providers.dart';
-import '../../domain/entities/onboarding_destination.dart';
-import '../../domain/repositories/onboarding_destination_recorder.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/onboarding_destination_recorder.dart';
 
 /// Where the signed-in person continues; null until the session has
 /// started (and again after signing out). Read by the onboarding guard.

@@ -1,20 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/models/result.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/mobility_category.dart';
-import '../../domain/entities/patient.dart';
-import '../../domain/entities/relation.dart';
-import '../../domain/entities/user_profile.dart';
-import '../../domain/failures/app_user_error_codes.dart';
-import '../../domain/rules/age_rule.dart';
-import '../../domain/rules/patient_rules.dart';
-import '../../domain/usecases/user_onboarding_progress.dart';
-import '../../family_providers.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
+import 'package:proxy_care_client/features/family/domain/rules/patient_rules.dart';
+import 'package:proxy_care_client/features/family/domain/usecases/user_onboarding_progress.dart';
+import 'package:proxy_care_client/features/family/family_providers.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 
 /// The Add family member fields, for "show the error once the person has
 /// left or cleared the field".
@@ -208,7 +207,7 @@ final class FamilyMemberFormController extends AsyncNotifier<FamilyMemberFormSta
   @override
   Future<FamilyMemberFormState> build() async {
     final saved = (await ref.read(userProfileRepositoryProvider).load()).getOrThrow();
-    if (saved == null) throw const NotFoundFailure('No user profile', code: AppUserErrorCodes.appUserNotFound);
+    if (saved == null) throw const NotFoundFailure();
     final id = patientId;
     if (id == null) return FamilyMemberFormState(hasFamilyMember: saved.hasFamilyMember);
     return _editing(_patientOf(saved, id), saved);
@@ -284,7 +283,7 @@ final class FamilyMemberFormController extends AsyncNotifier<FamilyMemberFormSta
     for (final patient in saved.patients) {
       if (patient.id == id) return patient;
     }
-    throw const NotFoundFailure('No such family member', code: AppUserErrorCodes.patientNotFound);
+    throw const NotFoundFailure();
   }
 
   static Set<FamilyMemberField> _visit(FamilyMemberFormState form, FamilyMemberField field) => {...form.visited, field};

@@ -1,7 +1,7 @@
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/sex.dart';
-import 'mobility_category.dart';
-import 'relation.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
 
 /// A family member (patient) linked to the User's account.
 ///

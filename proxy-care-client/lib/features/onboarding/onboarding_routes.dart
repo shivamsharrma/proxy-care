@@ -1,16 +1,16 @@
 import 'package:go_router/go_router.dart';
 
-import '../../core/router/intended_destination.dart';
-import '../../core/router/redirect_destinations.dart';
-import '../../core/router/route_access.dart';
-import '../../core/router/route_conventions.dart';
-import '../../core/router/route_definition.dart';
-import '../../core/router/route_module.dart';
-import '../../core/router/router_options.dart';
-import 'presentation/screens/mobile_number_screen.dart';
-import 'presentation/screens/session_start_screen.dart';
-import 'presentation/screens/verify_otp_screen.dart';
-import 'presentation/screens/welcome_screen.dart';
+import 'package:proxy_care_client/core/router/intended_destination.dart';
+import 'package:proxy_care_client/core/router/redirect_destinations.dart';
+import 'package:proxy_care_client/core/router/route_access.dart';
+import 'package:proxy_care_client/core/router/route_conventions.dart';
+import 'package:proxy_care_client/core/router/route_definition.dart';
+import 'package:proxy_care_client/core/router/route_module.dart';
+import 'package:proxy_care_client/core/router/router_options.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/screens/mobile_number_screen.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/screens/session_start_screen.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/screens/verify_otp_screen.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/screens/welcome_screen.dart';
 
 /// The shared onboarding routes (both apps). No PII travels in a route:
 /// the phone number stays in memory.

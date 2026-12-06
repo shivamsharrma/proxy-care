@@ -1,6 +1,6 @@
-import '../../../../shared/models/result.dart';
-import '../entities/bank_branch.dart';
-import '../entities/payout_account.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/bank_branch.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
 
 /// The caretaker's payout account (C5) and IFSC lookups.
 abstract interface class PayoutRepository {

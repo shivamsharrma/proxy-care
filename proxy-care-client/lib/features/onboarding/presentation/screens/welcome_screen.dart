@@ -2,18 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/config/app_variant.dart';
-import '../../../../core/di/config_providers.dart';
-import '../../../../core/di/locale_providers.dart';
-import '../../../../core/di/platform_providers.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/models/app_language.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../onboarding_routes.dart';
-import '../widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/core/config/app_variant.dart';
+import 'package:proxy_care_client/core/di/config_providers.dart';
+import 'package:proxy_care_client/core/di/locale_providers.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/models/app_language.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_routes.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 
 /// 01 Welcome (both apps): this app's value propositions, the language
 /// toggle, Get started and the legal links. The app decides the role, so

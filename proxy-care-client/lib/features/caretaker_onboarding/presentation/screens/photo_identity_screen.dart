@@ -2,21 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/platform_providers.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../../onboarding/presentation/widgets/onboarding_scaffold.dart';
-import '../../caretaker_onboarding_routes.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../controllers/photo_identity_controller.dart';
-import '../widgets/caretaker_labels.dart';
-import '../widgets/vkyc_time_picker_sheet.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_routes.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/photo_identity_controller.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/vkyc_time_picker_sheet.dart';
 
 /// C4 Photo & identity check (Caretaker app): a camera-only profile photo
 /// in the 96×120 portrait frame (taken, retaken and confirmed on the live

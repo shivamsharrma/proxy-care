@@ -1,6 +1,6 @@
-import '../../../../core/media/photo_capture.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/uploaded_photo.dart';
+import 'package:proxy_care_client/core/media/photo_capture.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
 
 /// Uploads the caretaker's profile photo to their own storage folder.
 abstract interface class CaretakerPhotoUploader {

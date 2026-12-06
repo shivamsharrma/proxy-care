@@ -1,7 +1,7 @@
-import '../../core/auth/authentication_state.dart';
-import '../../core/router/route_guards.dart';
-import 'caretaker_onboarding_routes.dart';
-import 'domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/router/route_guards.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_routes.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 
 /// Keeps a caretaker on the KYC steps they may open, from the latest known
 /// progress. Pure: it reads the progress when asked and never navigates.

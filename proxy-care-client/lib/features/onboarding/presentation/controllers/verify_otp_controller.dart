@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/lifecycle_providers.dart';
-import '../../../../core/di/platform_providers.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/lifecycle/app_lifecycle.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/failures/otp_failures.dart';
-import '../../onboarding_providers.dart';
-import 'pending_sign_in_controller.dart';
+import 'package:proxy_care_client/core/di/lifecycle_providers.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/lifecycle/app_lifecycle.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_providers.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/pending_sign_in_controller.dart';
 
 /// What the Verify OTP screen (03) shows.
 final class VerifyOtpState {

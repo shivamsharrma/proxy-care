@@ -1,6 +1,6 @@
-import '../../../../core/auth/authorization/authorization.dart';
-import '../../../../shared/models/app_language.dart';
-import '../../../../shared/models/result.dart';
+import 'package:proxy_care_client/core/auth/authorization/authorization.dart';
+import 'package:proxy_care_client/shared/models/app_language.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
 
 /// The signed-in person's account profile (shared by both apps).
 abstract interface class ProfileRepository {

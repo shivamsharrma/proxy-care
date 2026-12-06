@@ -1,4 +1,4 @@
-import '../../../../core/error/failure.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 
 /// Why sending or checking a one-time code failed.
 enum OtpFailureReason {

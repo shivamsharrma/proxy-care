@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../../../core/utils/no_automatic_retry.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/models/result.dart';
-import '../../../onboarding/domain/entities/onboarding_destination.dart';
-import '../../caretaker_onboarding_providers.dart';
-import '../../domain/entities/bank_branch.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/entities/payout_account.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import '../../domain/rules/payout_account_rules.dart';
-import 'kyc_progress_controller.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/bank_branch.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/rules/payout_account_rules.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
 
 /// The Payout account text fields, for "show the error once the person
 /// has left or cleared the field".

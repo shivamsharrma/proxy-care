@@ -1,4 +1,4 @@
-import '../../../../core/formatting/date_time_rules.dart';
+import 'package:proxy_care_client/core/formatting/date_time_rules.dart';
 
 /// The times a caretaker may book the video KYC call for (C4, and
 /// rescheduling on C6): today and the next [daysAhead] days, from 9:00 AM

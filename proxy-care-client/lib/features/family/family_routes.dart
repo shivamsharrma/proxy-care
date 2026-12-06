@@ -1,13 +1,13 @@
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n/generated/app_localizations.dart';
-import '../../core/router/route_access.dart';
-import '../../core/router/route_definition.dart';
-import '../../core/router/route_module.dart';
-import 'presentation/screens/family_linked_screen.dart';
-import 'presentation/screens/family_member_form_screen.dart';
-import 'presentation/screens/family_placeholder_screen.dart';
-import 'presentation/screens/user_profile_screen.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/router/route_access.dart';
+import 'package:proxy_care_client/core/router/route_definition.dart';
+import 'package:proxy_care_client/core/router/route_module.dart';
+import 'package:proxy_care_client/features/family/presentation/screens/family_linked_screen.dart';
+import 'package:proxy_care_client/features/family/presentation/screens/family_member_form_screen.dart';
+import 'package:proxy_care_client/features/family/presentation/screens/family_placeholder_screen.dart';
+import 'package:proxy_care_client/features/family/presentation/screens/user_profile_screen.dart';
 
 /// The User app's onboarding and home routes. Only a patient id (a UUID)
 /// ever travels in a path; names, mobiles and addresses never do.

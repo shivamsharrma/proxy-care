@@ -1,8 +1,8 @@
-import '../../../../shared/models/result.dart';
-import '../../../onboarding/domain/entities/onboarding_destination.dart';
-import '../../../onboarding/domain/repositories/role_onboarding_progress.dart';
-import '../entities/onboarding_progress.dart';
-import '../repositories/caretaker_onboarding_repository.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_onboarding_repository.dart';
 
 /// The Caretaker app's onboarding progress: approved → Home; blocked,
 /// submitted or reviewed → Under review; otherwise the KYC checklist.

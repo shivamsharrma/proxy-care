@@ -1,23 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/di/auth_providers.dart';
-import '../../core/di/config_providers.dart';
-import '../../core/di/error_providers.dart';
-import '../../core/di/network_providers.dart';
-import '../../core/router/route_guard_contribution.dart';
-import 'data/datasources/profile_api.dart';
-import 'data/repositories/phone_sign_in_repository_impl.dart';
-import 'data/repositories/profile_repository_impl.dart';
-import 'domain/repositories/phone_sign_in_repository.dart';
-import 'domain/repositories/onboarding_destination_recorder.dart';
-import 'domain/repositories/profile_repository.dart';
-import 'domain/repositories/role_onboarding_progress.dart';
-import 'domain/usecases/start_session.dart';
-import 'onboarding_guard.dart';
-import 'onboarding_journey.dart';
-import 'onboarding_routes.dart';
-import 'presentation/controllers/onboarding_destination_controller.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/core/di/config_providers.dart';
+import 'package:proxy_care_client/core/di/error_providers.dart';
+import 'package:proxy_care_client/core/di/network_providers.dart';
+import 'package:proxy_care_client/core/router/route_guard_contribution.dart';
+import 'package:proxy_care_client/features/onboarding/data/datasources/profile_api.dart';
+import 'package:proxy_care_client/features/onboarding/data/repositories/phone_sign_in_repository_impl.dart';
+import 'package:proxy_care_client/features/onboarding/data/repositories/profile_repository_impl.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/phone_sign_in_repository.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/onboarding_destination_recorder.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/profile_repository.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/features/onboarding/domain/usecases/start_session.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_guard.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_journey.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_routes.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/onboarding_destination_controller.dart';
 
 /// SMS one-time-code sign-in.
 final phoneSignInRepositoryProvider = Provider<PhoneSignInRepository>(
@@ -36,8 +36,7 @@ final profileApiProvider = Provider<ProfileApi>(
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => ProfileRepositoryImpl(
     ref.watch(profileApiProvider),
-    mapper: ref.watch(errorMapperProvider),
-    reporter: ref.watch(errorReporterProvider),
+    errorReporter: ref.watch(errorReporterProvider),
   ),
 );
 

@@ -2,26 +2,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/auth/authentication_state.dart';
-import '../../core/di/auth_providers.dart';
-import '../../core/di/error_providers.dart';
-import '../../core/di/network_providers.dart';
-import '../../core/router/route_guard_contribution.dart';
-import '../onboarding/domain/repositories/onboarding_destination_recorder.dart';
-import '../onboarding/domain/repositories/role_onboarding_progress.dart';
-import 'data/datasources/caretaker_api.dart';
-import 'data/datasources/ifsc_api.dart';
-import 'data/repositories/caretaker_onboarding_repository_impl.dart';
-import 'data/repositories/caretaker_photo_uploader_impl.dart';
-import 'data/repositories/payout_repository_impl.dart';
-import 'domain/repositories/caretaker_onboarding_repository.dart';
-import 'domain/repositories/caretaker_photo_uploader.dart';
-import 'domain/repositories/payout_repository.dart';
-import 'domain/usecases/book_identity_check.dart';
-import 'domain/usecases/caretaker_onboarding_progress.dart';
-import 'domain/usecases/submit_payout_account.dart';
-import 'kyc_step_guard.dart';
-import 'presentation/controllers/kyc_progress_controller.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/core/di/error_providers.dart';
+import 'package:proxy_care_client/core/di/network_providers.dart';
+import 'package:proxy_care_client/core/router/route_guard_contribution.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/onboarding_destination_recorder.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/caretaker_api.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/datasources/ifsc_api.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/repositories/caretaker_onboarding_repository_impl.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/repositories/caretaker_photo_uploader_impl.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/repositories/payout_repository_impl.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_onboarding_repository.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/caretaker_photo_uploader.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/book_identity_check.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/submit_payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/kyc_step_guard.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
 
 /// `/caretakers/me…`.
 final caretakerApiProvider = Provider<CaretakerApi>(
@@ -43,8 +43,7 @@ final ifscApiProvider = Provider<IfscApi>(
 final caretakerOnboardingRepositoryProvider = Provider<CaretakerOnboardingRepository>(
   (ref) => CaretakerOnboardingRepositoryImpl(
     ref.watch(caretakerApiProvider),
-    mapper: ref.watch(errorMapperProvider),
-    reporter: ref.watch(errorReporterProvider),
+    errorReporter: ref.watch(errorReporterProvider),
   ),
 );
 
@@ -53,8 +52,7 @@ final payoutRepositoryProvider = Provider<PayoutRepository>(
   (ref) => PayoutRepositoryImpl(
     ref.watch(caretakerApiProvider),
     ref.watch(ifscApiProvider),
-    mapper: ref.watch(errorMapperProvider),
-    reporter: ref.watch(errorReporterProvider),
+    errorReporter: ref.watch(errorReporterProvider),
   ),
 );
 

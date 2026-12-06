@@ -1,5 +1,5 @@
-import '../../../../shared/models/sex.dart';
-import 'patient.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
 
 /// The User app account's profile (04) with the family members linked to
 /// it (05, 06), in the order they were added.

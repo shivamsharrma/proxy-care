@@ -1,8 +1,8 @@
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/user_profile.dart';
-import '../failures/app_user_error_codes.dart';
-import '../repositories/user_profile_repository.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/failures/app_user_error_codes.dart';
+import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
 
 /// Saves the User's own details (04), keeping the family members already
 /// linked: the first save creates the profile with no family members, a

@@ -1,9 +1,8 @@
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/patient.dart';
-import '../entities/user_profile.dart';
-import '../failures/app_user_error_codes.dart';
-import '../repositories/user_profile_repository.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
 
 /// Adds or edits one family member (05): loads the saved profile, puts
 /// [Patient] in its list (an edit replaces the entry with the same id, a
@@ -33,5 +32,5 @@ final class SaveFamilyMember {
     return [for (final patient in patients) patient.id == id ? member : patient];
   }
 
-  static const _noProfile = NotFoundFailure('No user profile to add a family member to', code: AppUserErrorCodes.appUserNotFound);
+  static const _noProfile = NotFoundFailure();
 }

@@ -1,11 +1,11 @@
-import '../../../../core/error/failure.dart';
-import '../../../../core/l10n/error_messages.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/mobility_category.dart';
-import '../../domain/entities/relation.dart';
-import '../../domain/rules/age_rule.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/l10n/error_messages.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
+import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
 
 /// The family screens' words for their values and rule problems.
 extension FamilyLabels on AppLocalizations {

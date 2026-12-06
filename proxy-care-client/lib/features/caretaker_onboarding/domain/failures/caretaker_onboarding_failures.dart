@@ -1,4 +1,4 @@
-import '../../../../core/error/failure.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
 
 /// The backend codes of `/caretakers/me…` and `/ifsc` the app reacts to.
 /// Not in `BackendErrorCode`, whose test pins it to the generic codes, so

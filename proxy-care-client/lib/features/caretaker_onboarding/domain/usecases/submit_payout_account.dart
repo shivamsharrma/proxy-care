@@ -1,8 +1,8 @@
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/result.dart';
-import '../entities/payout_account.dart';
-import '../failures/caretaker_onboarding_failures.dart';
-import '../repositories/payout_repository.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
 
 /// C5 Submit for review: sends the bank details for the ₹1 test deposit.
 ///

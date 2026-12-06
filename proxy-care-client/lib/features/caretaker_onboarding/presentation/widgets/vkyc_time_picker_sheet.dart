@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/platform_providers.dart';
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../domain/entities/vkyc_booking_window.dart';
-import 'caretaker_labels.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/vkyc_booking_window.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/widgets/caretaker_labels.dart';
 
 /// Shows the video KYC time picker (C4 and Reschedule on C6) and returns
 /// the confirmed call time, or null when it was closed without choosing.

@@ -1,16 +1,16 @@
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n/generated/app_localizations.dart';
-import '../../core/router/route_access.dart';
-import '../../core/router/route_definition.dart';
-import '../../core/router/route_module.dart';
-import 'domain/entities/onboarding_progress.dart';
-import 'presentation/screens/basic_information_screen.dart';
-import 'presentation/screens/caretaker_placeholder_screen.dart';
-import 'presentation/screens/kyc_checklist_screen.dart';
-import 'presentation/screens/payout_account_screen.dart';
-import 'presentation/screens/photo_identity_screen.dart';
-import 'presentation/screens/under_review_screen.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/router/route_access.dart';
+import 'package:proxy_care_client/core/router/route_definition.dart';
+import 'package:proxy_care_client/core/router/route_module.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/basic_information_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/caretaker_placeholder_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/kyc_checklist_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/payout_account_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/photo_identity_screen.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/under_review_screen.dart';
 
 /// The Caretaker app's onboarding and home routes. No PII travels in a
 /// path. The step screens sit under the checklist's path, so the

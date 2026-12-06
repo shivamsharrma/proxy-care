@@ -58,6 +58,7 @@ enum FailureCategory {
     RateLimitedFailure() => rateLimited,
     ServerFailure() => server,
     ServiceUnavailableFailure() => serviceUnavailable,
+    DomainFailure() => businessRule,
     CancelledFailure() => null,
     UnexpectedFailure() => unknown,
   };

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/result.dart';
-import '../../domain/failures/otp_failures.dart';
-import '../../onboarding_providers.dart';
-import 'pending_sign_in_controller.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
+import 'package:proxy_care_client/features/onboarding/onboarding_providers.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/controllers/pending_sign_in_controller.dart';
 
 /// What the Mobile number screen (02) shows.
 final class MobileNumberState {

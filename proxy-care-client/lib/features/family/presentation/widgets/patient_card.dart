@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_colors.dart';
-import '../../../../core/theme/tokens/pc_shape.dart';
-import '../../../../core/theme/tokens/pc_sizes.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/models/person_name.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../domain/entities/patient.dart';
-import 'family_labels.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_shape.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_sizes.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/models/person_name.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/presentation/widgets/family_labels.dart';
 
 /// A linked family member on Family linked (06): initials, name, relation,
 /// age and sex, the mobility badge and an edit button. A long name wraps to

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../dto/app_user_dto.dart';
-import '../dto/save_app_user_request_dto.dart';
+import 'package:proxy_care_client/features/family/data/dto/app_user_dto.dart';
+import 'package:proxy_care_client/features/family/data/dto/save_app_user_request_dto.dart';
 
 part 'app_user_api.g.dart';
 

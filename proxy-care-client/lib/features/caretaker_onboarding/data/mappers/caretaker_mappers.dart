@@ -1,16 +1,16 @@
-import '../../../../core/formatting/date_time_rules.dart';
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/bank_branch.dart';
-import '../../domain/entities/basic_information.dart';
-import '../../domain/entities/caretaker_details.dart';
-import '../../domain/entities/marital_status.dart';
-import '../../domain/entities/payout_account.dart';
-import '../../domain/entities/uploaded_photo.dart';
-import '../dto/caretaker_dto.dart';
-import '../dto/caretaker_request_dtos.dart';
-import '../dto/payout_dtos.dart';
-import 'onboarding_progress_mapper.dart';
+import 'package:proxy_care_client/core/formatting/date_time_rules.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/bank_branch.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/basic_information.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/caretaker_details.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_dto.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/caretaker_request_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/dto/payout_dtos.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/data/mappers/onboarding_progress_mapper.dart';
 
 /// Maps `CaretakerResponse`. An unknown sex or marital status is left
 /// empty, so the caretaker chooses it again on C2.

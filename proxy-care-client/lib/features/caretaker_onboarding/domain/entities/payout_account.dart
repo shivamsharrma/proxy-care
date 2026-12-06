@@ -1,4 +1,4 @@
-import 'onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 
 /// The bank details the caretaker submits on C5. Only sent; never stored
 /// or cached on the device.

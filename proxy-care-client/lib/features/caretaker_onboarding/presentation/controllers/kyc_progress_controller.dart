@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/authentication_state.dart';
-import '../../../../core/di/auth_providers.dart';
-import '../../domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/core/auth/authentication_state.dart';
+import 'package:proxy_care_client/core/di/auth_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 
 /// The caretaker's latest known onboarding progress, or null when not
 /// loaded yet (and again after signing out). Read by the KYC step guard;

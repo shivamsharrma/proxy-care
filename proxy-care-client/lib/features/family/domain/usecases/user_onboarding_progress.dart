@@ -1,8 +1,8 @@
-import '../../../../shared/models/result.dart';
-import '../../../onboarding/domain/entities/onboarding_destination.dart';
-import '../../../onboarding/domain/repositories/role_onboarding_progress.dart';
-import '../entities/user_profile.dart';
-import '../repositories/user_profile_repository.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
+import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/domain/repositories/user_profile_repository.dart';
 
 /// The User app's onboarding progress: no profile → User profile; no
 /// family member → Add family member; otherwise Home (onboarding is

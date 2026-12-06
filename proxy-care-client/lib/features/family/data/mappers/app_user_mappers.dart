@@ -1,11 +1,11 @@
-import '../../../../shared/models/indian_mobile_number.dart';
-import '../../../../shared/models/sex.dart';
-import '../../domain/entities/mobility_category.dart';
-import '../../domain/entities/patient.dart';
-import '../../domain/entities/relation.dart';
-import '../../domain/entities/user_profile.dart';
-import '../dto/app_user_dto.dart';
-import '../dto/save_app_user_request_dto.dart';
+import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/family/domain/entities/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/domain/entities/relation.dart';
+import 'package:proxy_care_client/features/family/domain/entities/user_profile.dart';
+import 'package:proxy_care_client/features/family/data/dto/app_user_dto.dart';
+import 'package:proxy_care_client/features/family/data/dto/save_app_user_request_dto.dart';
 
 /// Maps `AppUserResponse`. An unknown enum value is a [FormatException]:
 /// every value is sent back on the next save, so none may be lost.

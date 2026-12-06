@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/platform_providers.dart';
-import '../../../../core/error/failure.dart';
-import '../../../../core/media/photo_capture.dart';
-import '../../../../core/permissions/camera_permission.dart';
-import '../../../../shared/models/result.dart';
-import '../../caretaker_onboarding_providers.dart';
-import '../../domain/entities/onboarding_progress.dart';
-import '../../domain/entities/uploaded_photo.dart';
-import '../../domain/failures/caretaker_onboarding_failures.dart';
-import 'kyc_progress_controller.dart';
+import 'package:proxy_care_client/core/di/platform_providers.dart';
+import 'package:proxy_care_client/core/error/failure/failure.dart';
+import 'package:proxy_care_client/core/media/photo_capture.dart';
+import 'package:proxy_care_client/core/permissions/camera_permission.dart';
+import 'package:proxy_care_client/shared/models/result.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
 
 /// Why the camera did not open.
 enum CameraProblem {

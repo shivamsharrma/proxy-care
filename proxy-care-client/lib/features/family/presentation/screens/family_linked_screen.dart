@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/generated/app_localizations.dart';
-import '../../../../core/theme/pc_theme.dart';
-import '../../../../core/theme/tokens/pc_spacing.dart';
-import '../../../../core/theme/tokens/pc_typography.dart';
-import '../../../../shared/widgets/design_system.dart';
-import '../../../onboarding/presentation/widgets/onboarding_scaffold.dart';
-import '../../domain/entities/patient.dart';
-import '../../family_routes.dart';
-import '../controllers/family_list_controller.dart';
-import '../../../onboarding/presentation/widgets/load_failed.dart';
-import '../widgets/patient_card.dart';
+import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
+import 'package:proxy_care_client/core/theme/pc_theme.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
+import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
+import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:proxy_care_client/features/family/domain/entities/patient.dart';
+import 'package:proxy_care_client/features/family/family_routes.dart';
+import 'package:proxy_care_client/features/family/presentation/controllers/family_list_controller.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/load_failed.dart';
+import 'package:proxy_care_client/features/family/presentation/widgets/patient_card.dart';
 
 /// 06 Family linked (User app): every linked family member in the order
 /// added, with edit; Add another; and Book a caretaker, which finishes

@@ -1,5 +1,5 @@
-import '../../../../shared/models/sex.dart';
-import 'marital_status.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/marital_status.dart';
 
 /// C2 Basic information as the caretaker saves it. The contact number is
 /// not part of it: the server takes it from the sign-in.
