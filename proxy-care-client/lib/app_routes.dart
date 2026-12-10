@@ -6,15 +6,18 @@ import 'core/config/env.dart';
 import 'core/di/router_providers.dart';
 import 'core/router/route_guard_contribution.dart';
 import 'core/router/route_module.dart';
-import 'features/caretaker_onboarding/caretaker_onboarding_providers.dart';
-import 'features/caretaker_onboarding/caretaker_onboarding_routes.dart';
-import 'features/family/family_providers.dart';
-import 'features/family/family_routes.dart';
+import 'features/caretaker_onboarding/providers/caretaker_onboarding_providers.dart';
+import 'features/caretaker_onboarding/routes/caretaker_onboarding_route_module.dart';
+import 'features/caretaker_onboarding/routes/caretaker_onboarding_routes.dart';
+import 'features/family/providers/family_providers.dart';
+import 'features/family/routes/family_route_module.dart';
+import 'features/family/routes/family_routes.dart';
 import 'features/onboarding/domain/entities/onboarding_destination.dart';
-import 'features/onboarding/onboarding_journey.dart';
-import 'features/onboarding/onboarding_providers.dart';
-import 'features/onboarding/onboarding_routes.dart';
-import 'features/widget_showcase/widget_showcase_routes.dart';
+import 'features/onboarding/routes/onboarding_journey.dart';
+import 'features/onboarding/providers/onboarding_providers.dart';
+import 'features/onboarding/routes/onboarding_route_module.dart';
+import 'features/onboarding/routes/onboarding_routes.dart';
+import 'features/widget_showcase/routes/widget_showcase_routes.dart';
 
 // These lists are the only place that names features: add one entry per
 // feature (for example `BookingsRoutes()` from

@@ -3,20 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
-import 'package:proxy_care_client/core/theme/pc_theme.dart';
-import 'package:proxy_care_client/core/theme/tokens/pc_colors.dart';
-import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
-import 'package:proxy_care_client/core/theme/tokens/pc_typography.dart';
-import 'package:proxy_care_client/shared/models/sex.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_form_body.dart';
+import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_load_scaffold.dart';
 import 'package:proxy_care_client/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
-import 'package:proxy_care_client/features/family/family_routes.dart';
+import 'package:proxy_care_client/features/family/routes/family_routes.dart';
 import 'package:proxy_care_client/features/family/presentation/controllers/user_profile_form_controller.dart';
-import 'package:proxy_care_client/features/onboarding/presentation/widgets/choice_field.dart';
-import 'package:proxy_care_client/features/family/presentation/l10n/family_value_labels.dart';
 import 'package:proxy_care_client/features/family/presentation/l10n/family_failure_messages.dart';
 import 'package:proxy_care_client/features/family/presentation/widgets/user_profile_fields.dart';
-import 'package:proxy_care_client/features/onboarding/presentation/widgets/load_failed.dart';
 
 /// 04 User profile (User app): full name, sex, optional age, the verified
 /// mobile (read-only) and address. Continue saves and moves on to Add
@@ -27,18 +21,16 @@ class UserProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    OnboardingScaffold scaffoldOf(Widget body) => OnboardingScaffold(title: l10n.userProfileTitle, body: body);
     return ref
         .watch(userProfileFormProvider)
         .when(
           data: (_) => const _UserProfileForm(),
-          loading: () => scaffoldOf(const Center(child: CircularProgressIndicator())),
-          error: (_, _) => scaffoldOf(
-            LoadFailed(
-              message: l10n.userProfileLoadError,
-              retryLabel: l10n.userProfileRetry,
-              onRetry: () => ref.invalidate(userProfileFormProvider),
-            ),
+          loading: () => OnboardingLoadScaffold.loading(title: l10n.userProfileTitle),
+          error: (_, _) => OnboardingLoadScaffold.failed(
+            title: l10n.userProfileTitle,
+            message: l10n.userProfileLoadError,
+            retryLabel: l10n.userProfileRetry,
+            onRetry: () => ref.invalidate(userProfileFormProvider),
           ),
         );
   }
@@ -53,9 +45,9 @@ class _UserProfileForm extends ConsumerStatefulWidget {
 
 class _UserProfileFormState extends ConsumerState<_UserProfileForm> {
   late final UserProfileFormState _initialFormState = ref.read(userProfileFormProvider).requireValue;
-  late final TextEditingController _fullNameController = TextEditingController(text: _initialFormState.draft.fullName);
-  late final TextEditingController _ageController = TextEditingController(text: _initialFormState.draft.age);
-  late final TextEditingController _addressController = TextEditingController(text: _initialFormState.draft.address);
+  late final TextEditingController _fullNameController = TextEditingController(text: _initialFormState.fullName);
+  late final TextEditingController _ageController = TextEditingController(text: _initialFormState.age);
+  late final TextEditingController _addressController = TextEditingController(text: _initialFormState.address);
   late final TextEditingController _verifiedMobileController = TextEditingController(text: _initialFormState.verifiedMobile?.display ?? '');
 
   @override
@@ -75,40 +67,21 @@ class _UserProfileFormState extends ConsumerState<_UserProfileForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final form = ref.watch(userProfileFormProvider).requireValue;
-    final userProfileFormController = ref.read(userProfileFormProvider.notifier);
-    final saveFailure = form.saveFailure;
-    final failureMessage = saveFailure == null ? null : l10n.saveFailureMessage(saveFailure);
+    final userProfileFormState = ref.watch(userProfileFormProvider).requireValue;
+    final saveFailure = userProfileFormState.saveFailure;
     return OnboardingScaffold(
       title: l10n.userProfileTitle,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _Heading(),
-          const SizedBox(height: PcSpacing.space6),
+      body: OnboardingFormBody(
+        heading: l10n.userProfileHeading,
+        description: l10n.userProfileBody,
+        fields: [
           UserProfileFullNameField(textEditingController: _fullNameController),
-          const SizedBox(height: PcSpacing.space4),
-          ChoiceField(
-            label: l10n.userProfileSexLabel,
-            child: ChoiceChips<Sex>(
-              options: Sex.values,
-              selected: form.draft.sex,
-              labelOf: l10n.sexLabel,
-              onTap: userProfileFormController.chooseSex,
-              idPrefix: 'userProfile.sex',
-            ),
-          ),
-          const SizedBox(height: PcSpacing.space4),
+          const UserProfileSexField(),
           UserProfileAgeField(textEditingController: _ageController),
-          const SizedBox(height: PcSpacing.space4),
-          _VerifiedMobileField(textEditingController: _verifiedMobileController),
-          const SizedBox(height: PcSpacing.space4),
+          UserProfileVerifiedMobileField(textEditingController: _verifiedMobileController),
           UserProfileAddressField(textEditingController: _addressController),
-          if (failureMessage != null) ...[
-            const SizedBox(height: PcSpacing.space4),
-            PcBanner.note(message: failureMessage, tone: PcTone.error, icon: const Icon(Icons.error_outline), live: true),
-          ],
         ],
+        failureMessage: saveFailure == null ? null : l10n.saveFailureMessage(saveFailure),
       ),
       actions: [
         Semantics(
@@ -116,54 +89,11 @@ class _UserProfileFormState extends ConsumerState<_UserProfileForm> {
           child: PcButton(
             label: l10n.userProfileContinue,
             fullWidth: true,
-            loading: form.isSaving,
-            onPressed: form.canSave ? _saveUserProfile : null,
+            loading: userProfileFormState.isSaving,
+            onPressed: userProfileFormState.canSave ? _saveUserProfile : null,
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.pc.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.userProfileHeading, style: PcTypeScale.h2.copyWith(color: colors.text)),
-        const SizedBox(height: PcSpacing.space2),
-        Text(l10n.userProfileBody, style: PcTypeScale.bodyLg.copyWith(color: colors.textMuted)),
-      ],
-    );
-  }
-}
-
-/// The number the person signed in with: read-only, with a "Verified"
-/// badge.
-class _VerifiedMobileField extends StatelessWidget {
-  const _VerifiedMobileField({required this.textEditingController});
-
-  final TextEditingController textEditingController;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      identifier: 'userProfile.mobile',
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PcTextField(label: l10n.userProfileMobileLabel, controller: textEditingController, readOnly: true),
-          const SizedBox(height: PcSpacing.space2),
-          PcStatusBadge(label: l10n.userProfileMobileVerified, tone: PcTone.success),
-        ],
-      ),
     );
   }
 }

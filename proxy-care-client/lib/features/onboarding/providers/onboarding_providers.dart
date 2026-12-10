@@ -14,9 +14,9 @@ import 'package:proxy_care_client/features/onboarding/domain/repositories/onboar
 import 'package:proxy_care_client/features/onboarding/domain/repositories/profile_repository.dart';
 import 'package:proxy_care_client/features/onboarding/domain/repositories/role_onboarding_progress.dart';
 import 'package:proxy_care_client/features/onboarding/domain/usecases/start_session.dart';
-import 'package:proxy_care_client/features/onboarding/onboarding_guard.dart';
-import 'package:proxy_care_client/features/onboarding/onboarding_journey.dart';
-import 'package:proxy_care_client/features/onboarding/onboarding_routes.dart';
+import 'package:proxy_care_client/features/onboarding/guards/onboarding_guard.dart';
+import 'package:proxy_care_client/features/onboarding/routes/onboarding_journey.dart';
+import 'package:proxy_care_client/features/onboarding/routes/onboarding_routes.dart';
 import 'package:proxy_care_client/features/onboarding/presentation/controllers/onboarding_destination_controller.dart';
 
 /// SMS one-time-code sign-in.

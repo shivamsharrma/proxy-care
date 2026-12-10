@@ -29,17 +29,17 @@ final class OnboardingJourney {
   /// [destination] (or one of its sub-screens), so a person who has only
   /// reached [destination] may not open it yet.
   bool isAhead(String path, OnboardingDestination destination) {
-    final order = locations.keys.toList();
-    final target = _positionOf(path);
-    final reached = order.indexOf(destination);
-    if (target == null || reached < 0 || target <= reached) return false;
-    return !(openEarly[destination]?.contains(order[target]) ?? false);
+    final destinationOrder = locations.keys.toList();
+    final pathPosition = _positionOf(path);
+    final reachedPosition = destinationOrder.indexOf(destination);
+    if (pathPosition == null || reachedPosition < 0 || pathPosition <= reachedPosition) return false;
+    return !(openEarly[destination]?.contains(destinationOrder[pathPosition]) ?? false);
   }
 
   int? _positionOf(String path) {
-    final entries = locations.values.toList();
-    for (var i = 0; i < entries.length; i++) {
-      if (path == entries[i] || path.startsWith('${entries[i]}/')) return i;
+    final journeyLocations = locations.values.toList();
+    for (var locationIndex = 0; locationIndex < journeyLocations.length; locationIndex++) {
+      if (path == journeyLocations[locationIndex] || path.startsWith('${journeyLocations[locationIndex]}/')) return locationIndex;
     }
     return null;
   }

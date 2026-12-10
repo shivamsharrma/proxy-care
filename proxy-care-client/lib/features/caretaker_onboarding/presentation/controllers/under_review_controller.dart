@@ -8,7 +8,7 @@ import 'package:proxy_care_client/core/lifecycle/app_lifecycle.dart';
 import 'package:proxy_care_client/core/utils/no_automatic_retry.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/providers/caretaker_onboarding_providers.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
@@ -50,8 +50,8 @@ final underReviewProvider = AsyncNotifierProvider.autoDispose<UnderReviewControl
 final class UnderReviewController extends AsyncNotifier<UnderReviewState> {
   @override
   Future<UnderReviewState> build() async {
-    ref.listen(appLifecyclePhaseProvider, (previous, next) {
-      if (next == AppLifecyclePhase.foreground && previous != AppLifecyclePhase.foreground) unawaited(refresh());
+    ref.listen(appLifecyclePhaseProvider, (previousPhase, nextPhase) {
+      if (nextPhase == AppLifecyclePhase.foreground && previousPhase != AppLifecyclePhase.foreground) unawaited(refresh());
     });
     return UnderReviewState(progress: await _load());
   }
@@ -59,48 +59,48 @@ final class UnderReviewController extends AsyncNotifier<UnderReviewState> {
   /// Loads the status again, keeping the current one on screen meanwhile
   /// (a failed refresh keeps it too).
   Future<void> refresh() async {
-    final result = await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress();
+    final progressResult = await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress();
     if (!ref.mounted) return;
-    if (result case Success(value: final progress)) {
-      _record(progress);
-      state = AsyncData(UnderReviewState(progress: progress));
+    if (progressResult case Success(value: final onboardingProgress)) {
+      _record(onboardingProgress);
+      state = AsyncData(UnderReviewState(progress: onboardingProgress));
     } else if (!state.hasValue) {
       ref.invalidateSelf();
     }
   }
 
-  /// Moves the call to [callAt]. True when it moved.
-  Future<bool> reschedule(DateTime callAt) async {
-    final current = state.value;
-    if (current == null || current.isRescheduling) return false;
-    state = AsyncData(UnderReviewState(progress: current.progress, isRescheduling: true));
-    final result = await ref.read(caretakerOnboardingRepositoryProvider).rescheduleCall(callAt);
+  /// Moves the call to [newCallAt]. True when it moved.
+  Future<bool> reschedule(DateTime newCallAt) async {
+    final currentUnderReviewState = state.value;
+    if (currentUnderReviewState == null || currentUnderReviewState.isRescheduling) return false;
+    state = AsyncData(UnderReviewState(progress: currentUnderReviewState.progress, isRescheduling: true));
+    final rescheduleResult = await ref.read(caretakerOnboardingRepositoryProvider).rescheduleCall(newCallAt);
     if (!ref.mounted) return false;
-    switch (result) {
+    switch (rescheduleResult) {
       case Failure(failure: VkycTimeInPast()):
-        state = AsyncData(UnderReviewState(progress: current.progress, isCallTimeInPast: true));
+        state = AsyncData(UnderReviewState(progress: currentUnderReviewState.progress, isCallTimeInPast: true));
         return false;
       case Failure(:final failure):
-        state = AsyncData(UnderReviewState(progress: current.progress, rescheduleFailure: failure));
+        state = AsyncData(UnderReviewState(progress: currentUnderReviewState.progress, rescheduleFailure: failure));
         return false;
-      case Success(value: final progress):
-        _record(progress);
-        state = AsyncData(UnderReviewState(progress: progress));
+      case Success(value: final onboardingProgress):
+        _record(onboardingProgress);
+        state = AsyncData(UnderReviewState(progress: onboardingProgress));
         return true;
     }
   }
 
   Future<OnboardingProgress> _load() async {
-    final progress = (await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress()).getOrThrow();
-    if (ref.mounted) _record(progress);
-    return progress;
+    final onboardingProgress = (await ref.read(caretakerOnboardingRepositoryProvider).fetchOnboardingProgress()).getOrThrow();
+    if (ref.mounted) _record(onboardingProgress);
+    return onboardingProgress;
   }
 
   /// Keeps the step guard and the onboarding destination up to date (an
   /// approved caretaker moves on to Home).
-  void _record(OnboardingProgress progress) {
-    ref.read(kycProgressProvider.notifier).record(progress);
-    final destination = CaretakerOnboardingProgress.toOnboardingDestination(progress);
-    if (destination != OnboardingDestination.underReview) ref.read(caretakerOnboardingRecorderProvider).reached(destination);
+  void _record(OnboardingProgress onboardingProgress) {
+    ref.read(kycProgressProvider.notifier).record(onboardingProgress);
+    final onboardingDestination = CaretakerOnboardingProgress.toOnboardingDestination(onboardingProgress);
+    if (onboardingDestination != OnboardingDestination.underReview) ref.read(caretakerOnboardingRecorderProvider).reached(onboardingDestination);
   }
 }

@@ -58,7 +58,7 @@ class _ButtonsSectionState extends State<ButtonsSection> {
               ShowcaseToggle(
                 label: 'Enabled',
                 value: _enabled,
-                onChanged: (value) => setState(() => _enabled = value),
+                onChanged: (isEnabled) => setState(() => _enabled = isEnabled),
               ),
               for (final variant in PcButtonVariant.values)
                 PcButton(

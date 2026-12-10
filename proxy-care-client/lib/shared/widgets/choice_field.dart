@@ -20,7 +20,7 @@ class ChoiceField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.pc;
+    final pcTheme = context.pc;
     final error = this.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,7 +32,7 @@ class ChoiceField extends StatelessWidget {
           const SizedBox(height: PcSpacing.space1),
           Semantics(
             liveRegion: true,
-            child: Text(error, style: pc.text.helper.copyWith(color: pc.colors.errorTone.accent)),
+            child: Text(error, style: pcTheme.text.helper.copyWith(color: pcTheme.colors.errorTone.accent)),
           ),
         ],
       ],

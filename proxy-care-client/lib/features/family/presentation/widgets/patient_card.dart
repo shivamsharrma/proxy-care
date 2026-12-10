@@ -27,7 +27,7 @@ class PatientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.pc.colors;
+    final pcColors = context.pc.colors;
     return PcCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,12 +42,12 @@ class PatientCard extends StatelessWidget {
                   patient.fullName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: PcTypeScale.listTitle.copyWith(color: colors.text),
+                  style: PcTypeScale.listTitle.copyWith(color: pcColors.text),
                 ),
                 const SizedBox(height: PcSpacing.space1),
                 Text(
                   l10n.familyPatientDetails(l10n.relationLabel(patient.relation), patient.age, l10n.sexLabel(patient.sex)),
-                  style: PcTypeScale.listMeta.copyWith(color: colors.textMuted),
+                  style: PcTypeScale.listMeta.copyWith(color: pcColors.textMuted),
                 ),
                 const SizedBox(height: PcSpacing.space2),
                 PcTag(label: l10n.mobilityLabel(patient.mobilityCategory), tone: PcTone.info),

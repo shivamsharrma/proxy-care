@@ -1,16 +1,6 @@
-import 'package:go_router/go_router.dart';
-
-import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
 import 'package:proxy_care_client/core/router/route_access.dart';
 import 'package:proxy_care_client/core/router/route_definition.dart';
-import 'package:proxy_care_client/core/router/route_module.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/basic_information_screen.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/caretaker_placeholder_screen.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/kyc_checklist_screen.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/payout_account_screen.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/photo_identity_screen.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/presentation/screens/under_review_screen.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
 
 /// The Caretaker app's onboarding and home routes. No PII travels in a
@@ -79,35 +69,15 @@ abstract final class CaretakerOnboardingRoutes {
     return null;
   }
 
-  /// Where a caretaker with [progress] continues after saving a step: the
+  /// Where a caretaker with [onboardingProgress] continues after saving a step: the
   /// current step's screen, Under review once submitted, otherwise the
   /// checklist (OQ-12: a re-saved earlier step goes to the current one).
-  static String locationAfterSave(OnboardingProgress progress) {
-    if (progress.isSubmitted) return underReview.location();
-    final current = progress.currentStep;
-    return (current == null ? null : locationOfStep(current)) ?? checklist.location();
+  static String locationAfterSave(OnboardingProgress onboardingProgress) {
+    if (onboardingProgress.isSubmitted) return underReview.location();
+    final currentStep = onboardingProgress.currentStep;
+    return (currentStep == null ? null : locationOfStep(currentStep)) ?? checklist.location();
   }
 
   /// Whether [path] is the checklist or one of its step screens.
   static bool isChecklistPath(String path) => path == checklist.fullPath || path.startsWith('${checklist.fullPath}/');
-}
-
-/// The Caretaker app's onboarding screens and the home placeholder.
-final class CaretakerOnboardingRouteModule extends RouteModule {
-  const CaretakerOnboardingRouteModule();
-
-  @override
-  String get name => 'caretakerOnboarding';
-
-  @override
-  List<RouteBase> buildRoutes(RouteBuildContext context) => [
-    CaretakerOnboardingRoutes.checklist.route(builder: (_, _) => const KycChecklistScreen()),
-    CaretakerOnboardingRoutes.basicInformation.route(builder: (_, _) => const BasicInformationScreen()),
-    CaretakerOnboardingRoutes.photoIdentity.route(builder: (_, _) => const PhotoIdentityScreen()),
-    CaretakerOnboardingRoutes.payoutAccount.route(builder: (_, _) => const PayoutAccountScreen()),
-    CaretakerOnboardingRoutes.underReview.route(builder: (_, _) => const UnderReviewScreen()),
-    CaretakerOnboardingRoutes.home.route(
-      builder: (context, _) => CaretakerPlaceholderScreen(title: AppLocalizations.of(context).caretakerHomePlaceholderTitle),
-    ),
-  ];
 }

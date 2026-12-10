@@ -18,11 +18,12 @@ lib/app_routes.dart            _sharedRouteModules, _userRouteModules,
 core/di/router_providers.dart  routeRegistryProvider ─► RouteRegistry
         │                         (validates every module)
         ▼                       routerProvider ─► createAppRouter
-features/<f>/<f>_routes.dart   class <F>Routes extends RouteModule
+features/<f>/routes/<f>_route_module.dart   class <F>RouteModule extends RouteModule
 ```
 
-A feature adds one file, `features/<feature>/<feature>_routes.dart`, with
-its `RouteDefinition`s and a `RouteModule`, and one line in
+A feature adds two files under `features/<feature>/routes/`:
+`<feature>_routes.dart` with its `RouteDefinition`s and
+`<feature>_route_module.dart` with the `RouteModule`, and one line in
 `lib/app_routes.dart`: in `_sharedRouteModules` if both apps show it, else
 in `_userRouteModules` or `_caretakerRouteModules`. `core` never imports features (an architecture test
 enforces this). `RouteRegistry` rejects, all at once and at start-up:
@@ -61,7 +62,7 @@ Rules behind them:
   URLs anyone can type.
 
 ```dart
-// features/bookings/bookings_routes.dart (illustration only)
+// features/bookings/routes/bookings_routes.dart (illustration only)
 abstract final class BookingRoutes {
   static const list = RouteDefinition(
     name: 'bookings.list', path: '/bookings', access: AuthenticatedAccess());

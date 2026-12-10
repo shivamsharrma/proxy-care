@@ -122,8 +122,3 @@ final class UnexpectedFailure extends AppFailure {
 abstract class DomainFailure extends AppFailure {
   const DomainFailure(super.message, {super.cause});
 }
-
-/// A form was submitted before every required field was valid.
-final class IncompleteInput extends DomainFailure {
-  const IncompleteInput() : super('The form is incomplete');
-}

@@ -2,7 +2,7 @@ import 'package:proxy_care_client/core/auth/authentication_state.dart';
 import 'package:proxy_care_client/core/router/intended_destination.dart';
 import 'package:proxy_care_client/core/router/route_guards.dart';
 import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
-import 'package:proxy_care_client/features/onboarding/onboarding_journey.dart';
+import 'package:proxy_care_client/features/onboarding/routes/onboarding_journey.dart';
 
 /// Keeps a signed-in person on their onboarding path. Pure: it reads the
 /// destination when asked and never navigates itself.
@@ -43,10 +43,10 @@ final class OnboardingGuard implements RouteGuard {
       return request.isUnmatched ? welcomeLocation : null;
     }
     final path = request.uri.path;
-    final current = destination();
-    if (current == null) return _startSession(request, path);
-    final home = onboardingJourney.locationOf(current);
-    if (request.isUnmatched || onboardingJourney.isAhead(path, current)) return home;
+    final reachedDestination = destination();
+    if (reachedDestination == null) return _startSession(request, path);
+    final reachedLocation = onboardingJourney.locationOf(reachedDestination);
+    if (request.isUnmatched || onboardingJourney.isAhead(path, reachedDestination)) return reachedLocation;
     return null;
   }
 

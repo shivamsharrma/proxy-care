@@ -42,7 +42,7 @@ class _LoadingSectionState extends State<LoadingSection> {
               ShowcaseToggle(
                 label: 'Loading',
                 value: _loading,
-                onChanged: (value) => setState(() => _loading = value),
+                onChanged: (isLoading) => setState(() => _loading = isLoading),
               ),
               for (final variant in _loadingVariants)
                 PcButton(

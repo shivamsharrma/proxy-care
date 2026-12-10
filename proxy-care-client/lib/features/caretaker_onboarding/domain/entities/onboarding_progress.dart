@@ -79,16 +79,16 @@ final class OnboardingProgress {
 
   /// Where [step] stands; a step missing from the list is locked.
   KycStepState stateOf(KycStep step) {
-    for (final entry in steps) {
-      if (entry.step == step) return entry.state;
+    for (final kycStepProgress in steps) {
+      if (kycStepProgress.step == step) return kycStepProgress.state;
     }
     return KycStepState.TODO;
   }
 
   /// The step to do now, or null when none is current.
   KycStep? get currentStep {
-    for (final entry in steps) {
-      if (entry.state == KycStepState.CURRENT) return entry.step;
+    for (final kycStepProgress in steps) {
+      if (kycStepProgress.state == KycStepState.CURRENT) return kycStepProgress.step;
     }
     return null;
   }

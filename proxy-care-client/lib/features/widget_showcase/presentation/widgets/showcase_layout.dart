@@ -43,7 +43,7 @@ class ShowcaseSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.pc.colors;
+    final pcColors = context.pc.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,13 +51,13 @@ class ShowcaseSection extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: PcTypeScale.h2.copyWith(color: colors.text),
+            style: PcTypeScale.h2.copyWith(color: pcColors.text),
           ),
         ),
         const SizedBox(height: PcSpacing.space1),
         Text(
           description,
-          style: PcTypeScale.bodyMd.copyWith(color: colors.textMuted),
+          style: PcTypeScale.bodyMd.copyWith(color: pcColors.textMuted),
         ),
         const SizedBox(height: PcSpacing.space4),
         LayoutBuilder(
@@ -161,9 +161,9 @@ class ShowcaseColumn extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(height: PcSpacing.space2),
-          children[i],
+        for (var childIndex = 0; childIndex < children.length; childIndex++) ...[
+          if (childIndex > 0) const SizedBox(height: PcSpacing.space2),
+          children[childIndex],
         ],
       ],
     );
@@ -208,13 +208,13 @@ class ShowcaseToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.pc;
+    final pcTheme = context.pc;
     return Row(
       children: [
         Expanded(
           child: Text(
             label,
-            style: pc.text.bodyMd.copyWith(color: pc.colors.text),
+            style: pcTheme.text.bodyMd.copyWith(color: pcTheme.colors.text),
           ),
         ),
         const SizedBox(width: PcSpacing.space3),

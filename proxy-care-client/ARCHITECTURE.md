@@ -39,7 +39,7 @@ Arrows point from the code that depends to the code it depends on.
   interfaces and never touches data-layer classes.
 - **Core and shared depend on no feature.**
 - **The composition root** (`main.dart`, `app.dart`, `core/di`, and each
-  feature's `<feature>_providers.dart`) is the only code that knows both
+  feature's `providers/<feature>_providers.dart`) is the only code that knows both
   interfaces and implementations.
 
 ### Rules
@@ -101,7 +101,9 @@ lib/
 │   └── widgets/             App-shell widgets (no product screens)
 ├── features/
 │   └── <feature>/
-│       ├── <feature>_providers.dart
+│       ├── providers/           <feature>_providers.dart (DI wiring)
+│       ├── routes/              <feature>_routes.dart, <feature>_route_module.dart
+│       ├── guards/              Route guards, when the feature has any
 │       ├── data/
 │       │   ├── datasources/
 │       │   ├── dto/
@@ -158,7 +160,7 @@ locator and no global mutable singleton.
 | Routing (route modules, options, registry, router, notification navigator) | `core/di/router_providers.dart` |
 | Networking (Dio, API client) | `core/di/network_providers.dart` |
 | Authentication (Supabase, session, state, authorization, session cleanup) | `core/di/auth_providers.dart` |
-| A feature's data sources, repositories and use cases | `features/<feature>/<feature>_providers.dart` |
+| A feature's data sources, repositories and use cases | `features/<feature>/providers/<feature>_providers.dart` |
 | A feature's controllers | Next to the controller in `presentation/controllers/` |
 | Root overrides | `core/di/app_container.dart` (`createAppContainer`) |
 
@@ -166,7 +168,7 @@ A repository provider is typed as the **domain interface**, and only the
 feature's providers file names the implementation:
 
 ```dart
-// features/auth/auth_providers.dart
+// features/auth/providers/auth_providers.dart
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(ref.watch(authRemoteSourceProvider)),
 );
@@ -273,11 +275,11 @@ Build a feature from the inside out (walkthrough:
    - `repositories/`: `AuthRepositoryImpl implements AuthRepository`; wrap
      each operation in `guardResult`, which maps infrastructure errors to an
      `AppFailure` and returns a `Result` (see [Errors](#errors)).
-3. **Wiring**: `<feature>_providers.dart` registers data sources,
+3. **Wiring**: `providers/<feature>_providers.dart` registers data sources,
    repositories (typed as the interface) and use cases.
 4. **Presentation**: controllers watch use-case providers and expose
    `AsyncValue` or plain state to widgets.
-5. **Routes**: `<feature>_routes.dart` declares the feature's
+5. **Routes**: `routes/<feature>_routes.dart` (route constants) and `routes/<feature>_route_module.dart` (the module) declare the feature's
    `RouteDefinition`s and a `RouteModule`, listed once in
    `lib/app_routes.dart` (see [Navigation](#navigation)).
 
@@ -509,7 +511,7 @@ abstract class ProfileApi {
   Future<ProfileDto> fetchProfile();
 }
 
-// features/<feature>/<feature>_providers.dart
+// features/<feature>/providers/<feature>_providers.dart
 final profileApiProvider = Provider<ProfileApi>(
   (ref) => ProfileApi(
     ref.watch(dioProvider),

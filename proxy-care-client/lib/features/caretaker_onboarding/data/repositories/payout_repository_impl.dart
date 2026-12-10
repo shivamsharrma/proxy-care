@@ -30,24 +30,24 @@ final class PayoutRepositoryImpl with GuardedRepository implements PayoutReposit
 
   @override
   Future<Result<PayoutAccount?>> fetchPayoutAccount() async {
-    final result = await guard<PayoutAccount?>(() async => (await caretakerApi.fetchPayoutAccount()).toEntity());
-    return switch (result) {
+    final payoutAccountResult = await guard<PayoutAccount?>(() async => (await caretakerApi.fetchPayoutAccount()).toEntity());
+    return switch (payoutAccountResult) {
       Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.payoutAccountNotFound)) => const Success(null),
-      _ => result,
+      _ => payoutAccountResult,
     };
   }
 
   @override
   Future<Result<PayoutAccount>> savePayoutAccount(PayoutDetails payoutDetails) async {
-    final result = await guard(() async => (await caretakerApi.savePayoutAccount(payoutDetails.toSavePayoutAccountRequest())).toEntity());
-    return switch (result) {
+    final savePayoutAccountResult = await guard(() async => (await caretakerApi.savePayoutAccount(payoutDetails.toSavePayoutAccountRequest())).toEntity());
+    return switch (savePayoutAccountResult) {
       Failure(failure: ConflictFailure(code: CaretakerErrorCodes.kycStepLocked)) => const Failure(KycStepLocked()),
-      _ => _ifscChecked(result),
+      _ => _ifscChecked(savePayoutAccountResult),
     };
   }
 
-  static Result<T> _ifscChecked<T>(Result<T> result) => switch (result) {
+  static Result<T> _ifscChecked<T>(Result<T> repositoryResult) => switch (repositoryResult) {
     Failure(failure: NotFoundFailure(code: CaretakerErrorCodes.ifscNotFound)) => const Failure(IfscNotFound()),
-    _ => result,
+    _ => repositoryResult,
   };
 }

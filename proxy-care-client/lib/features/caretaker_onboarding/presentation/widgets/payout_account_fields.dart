@@ -8,7 +8,7 @@ import 'package:proxy_care_client/shared/widgets/input_formatters.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/rules/payout_account_rules.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/payout_account_form_controller.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/l10n/caretaker_field_error_messages.dart';
-import 'package:proxy_care_client/features/onboarding/presentation/widgets/leave_focus_listener.dart';
+import 'package:proxy_care_client/shared/widgets/leave_focus_listener.dart';
 
 /// Longer than a valid number, so a too-long one shows its error.
 const _accountNumberInputLimit = PayoutAccountRules.accountNumberMaxLength + 2;
@@ -24,7 +24,7 @@ class PayoutHolderNameField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final holderNameError = ref.watch(payoutAccountFormProvider.select((form) => form.requireValue.holderNameError));
+    final holderNameError = ref.watch(payoutAccountFormProvider.select((payoutAccountFormState) => payoutAccountFormState.requireValue.holderNameError));
     final payoutAccountFormController = ref.read(payoutAccountFormProvider.notifier);
     return LeaveFocusListener(
       onLeave: () => payoutAccountFormController.leave(PayoutField.holderName),
@@ -51,7 +51,7 @@ class PayoutAccountNumberField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final accountNumberError = ref.watch(payoutAccountFormProvider.select((form) => form.requireValue.accountNumberError));
+    final accountNumberError = ref.watch(payoutAccountFormProvider.select((payoutAccountFormState) => payoutAccountFormState.requireValue.accountNumberError));
     final payoutAccountFormController = ref.read(payoutAccountFormProvider.notifier);
     return LeaveFocusListener(
       onLeave: () => payoutAccountFormController.leave(PayoutField.accountNumber),
@@ -82,7 +82,7 @@ class PayoutConfirmNumberField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final confirmNumberError = ref.watch(payoutAccountFormProvider.select((form) => form.requireValue.confirmNumberError));
+    final confirmNumberError = ref.watch(payoutAccountFormProvider.select((payoutAccountFormState) => payoutAccountFormState.requireValue.confirmNumberError));
     final payoutAccountFormController = ref.read(payoutAccountFormProvider.notifier);
     return LeaveFocusListener(
       onLeave: () => payoutAccountFormController.leave(PayoutField.confirmNumber),
@@ -113,8 +113,8 @@ class PayoutIfscField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ifscError = ref.watch(payoutAccountFormProvider.select((form) => form.requireValue.ifscError));
-    final ifscLookup = ref.watch(payoutAccountFormProvider.select((form) => form.requireValue.ifscLookup));
+    final ifscError = ref.watch(payoutAccountFormProvider.select((payoutAccountFormState) => payoutAccountFormState.requireValue.ifscError));
+    final ifscLookup = ref.watch(payoutAccountFormProvider.select((payoutAccountFormState) => payoutAccountFormState.requireValue.ifscLookup));
     final payoutAccountFormController = ref.read(payoutAccountFormProvider.notifier);
     return LeaveFocusListener(
       onLeave: () => payoutAccountFormController.leave(PayoutField.ifsc),
@@ -148,5 +148,34 @@ class _IfscLookupIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(label: label, liveRegion: true, child: const CircularProgressIndicator(strokeWidth: 2));
+  }
+}
+
+/// The bank and branch found for the IFSC: shown, never edited.
+class PayoutBankField extends StatelessWidget {
+  const PayoutBankField({super.key, required this.textEditingController});
+
+  final TextEditingController textEditingController;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      identifier: 'payoutAccount.bank',
+      child: PcTextField(label: AppLocalizations.of(context).caretakerPayoutBankLabel, controller: textEditingController, readOnly: true),
+    );
+  }
+}
+
+class PayoutBranchField extends StatelessWidget {
+  const PayoutBranchField({super.key, required this.textEditingController});
+
+  final TextEditingController textEditingController;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      identifier: 'payoutAccount.branch',
+      child: PcTextField(label: AppLocalizations.of(context).caretakerPayoutBranchLabel, controller: textEditingController, readOnly: true),
+    );
   }
 }

@@ -21,19 +21,19 @@ final class UserProfileRepositoryImpl with GuardedRepository implements UserProf
 
   @override
   Future<Result<UserProfile?>> fetchUserProfile() async {
-    final result = await guard<UserProfile?>(() async => (await appUserApi.fetchUserProfile()).toEntity());
-    return switch (result) {
+    final fetchUserProfileResult = await guard<UserProfile?>(() async => (await appUserApi.fetchUserProfile()).toEntity());
+    return switch (fetchUserProfileResult) {
       Failure(failure: NotFoundFailure(code: AppUserErrorCodes.appUserNotFound)) => const Success(null),
-      _ => result,
+      _ => fetchUserProfileResult,
     };
   }
 
   @override
   Future<Result<UserProfile>> createUserProfile(UserProfile userProfile) async {
-    final result = await guard(() async => (await appUserApi.createUserProfile(userProfile.toSaveAppUserRequest())).toEntity());
-    return switch (result) {
+    final createUserProfileResult = await guard(() async => (await appUserApi.createUserProfile(userProfile.toSaveAppUserRequest())).toEntity());
+    return switch (createUserProfileResult) {
       Failure(failure: ConflictFailure(code: AppUserErrorCodes.appUserAlreadyExists)) => const Failure(UserProfileAlreadyExists()),
-      _ => result,
+      _ => createUserProfileResult,
     };
   }
 

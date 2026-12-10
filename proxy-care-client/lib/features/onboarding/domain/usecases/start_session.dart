@@ -24,8 +24,8 @@ final class StartSession {
 
   /// Where the person continues, after registering [role] and [language].
   Future<Result<OnboardingDestination>> call(AppLanguage language) async {
-    final registered = await profileRepository.updateProfile(role, language);
-    if (registered case Failure(:final failure)) return Failure(failure);
+    final updateProfileResult = await profileRepository.updateProfile(role, language);
+    if (updateProfileResult case Failure(:final failure)) return Failure(failure);
     return roleOnboardingProgress.nextDestination();
   }
 }

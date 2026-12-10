@@ -5,15 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:proxy_care_client/core/l10n/generated/app_localizations.dart';
 import 'package:proxy_care_client/core/theme/tokens/pc_spacing.dart';
 import 'package:proxy_care_client/shared/models/indian_mobile_number.dart';
+import 'package:proxy_care_client/shared/models/sex.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
 import 'package:proxy_care_client/shared/widgets/input_formatters.dart';
 import 'package:proxy_care_client/features/family/domain/enums/mobility_category.dart';
+import 'package:proxy_care_client/features/family/domain/enums/relation.dart';
 import 'package:proxy_care_client/features/family/domain/rules/age_rule.dart';
 import 'package:proxy_care_client/features/family/domain/rules/patient_rules.dart';
 import 'package:proxy_care_client/features/family/presentation/controllers/family_member_form_controller.dart';
 import 'package:proxy_care_client/features/family/presentation/l10n/family_value_labels.dart';
 import 'package:proxy_care_client/features/family/presentation/l10n/family_field_error_messages.dart';
-import 'package:proxy_care_client/features/onboarding/presentation/widgets/leave_focus_listener.dart';
+import 'package:proxy_care_client/shared/widgets/choice_field.dart';
+import 'package:proxy_care_client/shared/widgets/leave_focus_listener.dart';
 
 /// [patientId] selects the form's state: the member being edited, or null
 /// for a new one.
@@ -26,9 +29,9 @@ class FamilyMemberFullNameField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = familyMemberFormProvider(patientId);
-    final fullNameError = ref.watch(provider.select((form) => form.requireValue.fullNameError));
-    final familyMemberFormController = ref.read(provider.notifier);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final fullNameError = ref.watch(familyMemberFormProviderForPatient.select((familyMemberFormState) => familyMemberFormState.requireValue.fullNameError));
+    final familyMemberFormController = ref.read(familyMemberFormProviderForPatient.notifier);
     return LeaveFocusListener(
       onLeave: () => familyMemberFormController.leave(FamilyMemberField.fullName),
       child: Semantics(
@@ -55,9 +58,9 @@ class FamilyMemberAgeField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = familyMemberFormProvider(patientId);
-    final ageError = ref.watch(provider.select((form) => form.requireValue.ageError));
-    final familyMemberFormController = ref.read(provider.notifier);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final ageError = ref.watch(familyMemberFormProviderForPatient.select((familyMemberFormState) => familyMemberFormState.requireValue.ageError));
+    final familyMemberFormController = ref.read(familyMemberFormProviderForPatient.notifier);
     return LeaveFocusListener(
       onLeave: () => familyMemberFormController.leave(FamilyMemberField.age),
       child: Semantics(
@@ -92,9 +95,9 @@ class FamilyMemberMobileField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = familyMemberFormProvider(patientId);
-    final mobileError = ref.watch(provider.select((form) => form.requireValue.mobileError));
-    final familyMemberFormController = ref.read(provider.notifier);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final mobileError = ref.watch(familyMemberFormProviderForPatient.select((familyMemberFormState) => familyMemberFormState.requireValue.mobileError));
+    final familyMemberFormController = ref.read(familyMemberFormProviderForPatient.notifier);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -135,9 +138,9 @@ class FamilyMemberAddressField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = familyMemberFormProvider(patientId);
-    final addressError = ref.watch(provider.select((form) => form.requireValue.addressError));
-    final familyMemberFormController = ref.read(provider.notifier);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final addressError = ref.watch(familyMemberFormProviderForPatient.select((familyMemberFormState) => familyMemberFormState.requireValue.addressError));
+    final familyMemberFormController = ref.read(familyMemberFormProviderForPatient.notifier);
     return LeaveFocusListener(
       onLeave: () => familyMemberFormController.leave(FamilyMemberField.address),
       child: Semantics(
@@ -165,8 +168,8 @@ class FamilyMemberHealthNotesField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = familyMemberFormProvider(patientId);
-    final healthNotesLength = ref.watch(provider.select((form) => form.requireValue.draft.healthNotes.characters.length));
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final healthNotesLength = ref.watch(familyMemberFormProviderForPatient.select((familyMemberFormState) => familyMemberFormState.requireValue.healthNotes.characters.length));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -178,7 +181,7 @@ class FamilyMemberHealthNotesField extends ConsumerWidget {
             controller: textEditingController,
             inputFormatters: [LengthLimitingTextInputFormatter(PatientRules.healthNotesMaxLength)],
             helper: l10n.familyMemberHealthNotesHelper,
-            onChanged: ref.read(provider.notifier).editHealthNotes,
+            onChanged: ref.read(familyMemberFormProviderForPatient.notifier).editHealthNotes,
           ),
         ),
         const SizedBox(height: PcSpacing.space1),
@@ -188,31 +191,86 @@ class FamilyMemberHealthNotesField extends ConsumerWidget {
   }
 }
 
-/// The three mobility options as radio cards, 8px apart.
-class FamilyMemberMobilityOptions extends StatelessWidget {
-  const FamilyMemberMobilityOptions({super.key, required this.selected, required this.onTap});
+class FamilyMemberRelationField extends ConsumerWidget {
+  const FamilyMemberRelationField({super.key, required this.patientId});
 
-  final MobilityCategory? selected;
-
-  final ValueChanged<MobilityCategory> onTap;
+  final String? patientId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        for (final mobilityCategory in MobilityCategory.values) ...[
-          if (mobilityCategory != MobilityCategory.values.first) const SizedBox(height: PcSpacing.space2),
-          Semantics(
-            identifier: 'familyMember.mobility.${mobilityCategory.name}',
-            child: PcSelectionCard(
-              title: l10n.mobilityLabel(mobilityCategory),
-              selected: mobilityCategory == selected,
-              onTap: () => onTap(mobilityCategory),
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final familyMemberFormState = ref.watch(familyMemberFormProviderForPatient).requireValue;
+    final relationError = familyMemberFormState.relationError;
+    return ChoiceField(
+      label: l10n.familyMemberRelationLabel,
+      error: relationError == null ? null : l10n.familyMemberFieldErrorMessage(relationError),
+      child: ChoiceChips<Relation>(
+        options: Relation.values,
+        selected: familyMemberFormState.relation,
+        labelOf: l10n.relationLabel,
+        onTap: ref.read(familyMemberFormProviderForPatient.notifier).toggleRelation,
+        idPrefix: 'familyMember.relation',
+      ),
+    );
+  }
+}
+
+class FamilyMemberSexField extends ConsumerWidget {
+  const FamilyMemberSexField({super.key, required this.patientId});
+
+  final String? patientId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final familyMemberFormState = ref.watch(familyMemberFormProviderForPatient).requireValue;
+    final sexError = familyMemberFormState.sexError;
+    return ChoiceField(
+      label: l10n.familyMemberSexLabel,
+      error: sexError == null ? null : l10n.familyMemberFieldErrorMessage(sexError),
+      child: ChoiceChips<Sex>(
+        options: Sex.values,
+        selected: familyMemberFormState.sex,
+        labelOf: l10n.sexLabel,
+        onTap: ref.read(familyMemberFormProviderForPatient.notifier).toggleSex,
+        idPrefix: 'familyMember.sex',
+      ),
+    );
+  }
+}
+
+/// The three mobility options as radio cards, 8px apart.
+class FamilyMemberMobilityField extends ConsumerWidget {
+  const FamilyMemberMobilityField({super.key, required this.patientId});
+
+  final String? patientId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final familyMemberFormProviderForPatient = familyMemberFormProvider(patientId);
+    final familyMemberFormState = ref.watch(familyMemberFormProviderForPatient).requireValue;
+    final mobilityError = familyMemberFormState.mobilityError;
+    final familyMemberFormController = ref.read(familyMemberFormProviderForPatient.notifier);
+    return ChoiceField(
+      label: l10n.familyMemberMobilityLabel,
+      error: mobilityError == null ? null : l10n.familyMemberFieldErrorMessage(mobilityError),
+      child: Column(
+        spacing: PcSpacing.space2,
+        children: [
+          for (final mobilityCategory in MobilityCategory.values)
+            Semantics(
+              identifier: 'familyMember.mobility.${mobilityCategory.name}',
+              child: PcSelectionCard(
+                title: l10n.mobilityLabel(mobilityCategory),
+                selected: mobilityCategory == familyMemberFormState.mobility,
+                onTap: () => familyMemberFormController.toggleMobility(mobilityCategory),
+              ),
             ),
-          ),
         ],
-      ],
+      ),
     );
   }
 }

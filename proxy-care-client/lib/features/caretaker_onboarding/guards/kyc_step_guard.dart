@@ -1,6 +1,6 @@
 import 'package:proxy_care_client/core/auth/authentication_state.dart';
 import 'package:proxy_care_client/core/router/route_guards.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_routes.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/routes/caretaker_onboarding_routes.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/caretaker_status.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/enums/kyc_step.dart';
@@ -25,19 +25,19 @@ final class KycStepGuard implements RouteGuard {
 
   @override
   String? redirect(RouteRequest request) {
-    final current = progress();
-    if (request.authentication is! Authenticated || current == null) return null;
+    final onboardingProgress = progress();
+    if (request.authentication is! Authenticated || onboardingProgress == null) return null;
     final path = request.uri.path;
     if (!CaretakerOnboardingRoutes.isChecklistPath(path)) return null;
     final step = CaretakerOnboardingRoutes.stepOf(path);
-    if (current.isSubmitted) return _afterSubmit(current, step);
-    if (step != null && current.stateOf(step) == KycStepState.TODO) return CaretakerOnboardingRoutes.checklist.fullPath;
+    if (onboardingProgress.isSubmitted) return _afterSubmit(onboardingProgress, step);
+    if (step != null && onboardingProgress.stateOf(step) == KycStepState.TODO) return CaretakerOnboardingRoutes.checklist.fullPath;
     return null;
   }
 
-  static String? _afterSubmit(OnboardingProgress current, KycStep? step) {
-    if (step == KycStep.PAYOUT_ACCOUNT && current.canUpdateBankDetails) return null;
-    if (current.status == CaretakerStatus.ACTIVE) return CaretakerOnboardingRoutes.home.fullPath;
+  static String? _afterSubmit(OnboardingProgress onboardingProgress, KycStep? step) {
+    if (step == KycStep.PAYOUT_ACCOUNT && onboardingProgress.canUpdateBankDetails) return null;
+    if (onboardingProgress.status == CaretakerStatus.ACTIVE) return CaretakerOnboardingRoutes.home.fullPath;
     return CaretakerOnboardingRoutes.underReview.fullPath;
   }
 }

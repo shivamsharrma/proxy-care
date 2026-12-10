@@ -7,7 +7,7 @@ import 'package:proxy_care_client/core/di/platform_providers.dart';
 import 'package:proxy_care_client/core/lifecycle/app_lifecycle.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
 import 'package:proxy_care_client/features/onboarding/domain/failures/otp_failures.dart';
-import 'package:proxy_care_client/features/onboarding/onboarding_providers.dart';
+import 'package:proxy_care_client/features/onboarding/providers/onboarding_providers.dart';
 import 'package:proxy_care_client/features/onboarding/presentation/controllers/pending_sign_in_controller.dart';
 
 /// What the Verify OTP screen (03) shows.
@@ -80,10 +80,10 @@ final verifyOtpControllerProvider = NotifierProvider.autoDispose<VerifyOtpContro
 final class VerifyOtpController extends Notifier<VerifyOtpState> {
   @override
   VerifyOtpState build() {
-    final ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    ref.onDispose(ticker.cancel);
-    ref.listen(appLifecyclePhaseProvider, (_, phase) {
-      if (phase == AppLifecyclePhase.foreground) _tick();
+    final resendCountdownTicker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    ref.onDispose(resendCountdownTicker.cancel);
+    ref.listen(appLifecyclePhaseProvider, (_, appLifecyclePhase) {
+      if (appLifecyclePhase == AppLifecyclePhase.foreground) _tick();
     });
     return VerifyOtpState(secondsUntilResend: _secondsUntilResend());
   }
@@ -94,12 +94,12 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
   /// Checks the entered code. On success the session starts and the
   /// router moves on, so the screen keeps its loading state.
   Future<void> verify() async {
-    final pending = ref.read(pendingSignInProvider);
-    if (!state.canVerify || pending == null) return;
+    final pendingSignIn = ref.read(pendingSignInProvider);
+    if (!state.canVerify || pendingSignIn == null) return;
     state = state._copy(isVerifying: true);
-    final result = await ref.read(phoneSignInRepositoryProvider).verifyOtp(pending.phone, state.code);
+    final verifyOtpResult = await ref.read(phoneSignInRepositoryProvider).verifyOtp(pendingSignIn.phone, state.code);
     if (!ref.mounted) return;
-    if (result case Failure(:final failure)) {
+    if (verifyOtpResult case Failure(:final failure)) {
       state = state._copy(isVerifying: false, verifyFailure: OtpFailureReason.of(failure));
     }
   }
@@ -107,25 +107,25 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
   /// Sends a new code. True when it was sent: the code is cleared and the
   /// countdown restarts.
   Future<bool> resend() async {
-    final pending = ref.read(pendingSignInProvider);
-    if (!state.canResend || pending == null) return false;
+    final pendingSignIn = ref.read(pendingSignInProvider);
+    if (!state.canResend || pendingSignIn == null) return false;
     state = state._copy(isResending: true);
-    final result = await ref.read(phoneSignInRepositoryProvider).requestOtp(pending.phone);
+    final requestOtpResult = await ref.read(phoneSignInRepositoryProvider).requestOtp(pendingSignIn.phone);
     if (!ref.mounted) return false;
-    if (result case Failure(:final failure)) {
+    if (requestOtpResult case Failure(:final failure)) {
       state = state._copy(isResending: false, resendFailure: OtpFailureReason.of(failure));
       return false;
     }
-    ref.read(pendingSignInProvider.notifier).codeSent(pending.phone);
+    ref.read(pendingSignInProvider.notifier).codeSent(pendingSignIn.phone);
     state = VerifyOtpState(secondsUntilResend: _secondsUntilResend());
     return true;
   }
 
   void _tick() {
-    final seconds = _secondsUntilResend();
-    if (seconds != state.secondsUntilResend) {
+    final secondsLeft = _secondsUntilResend();
+    if (secondsLeft != state.secondsUntilResend) {
       state = state._copy(
-        secondsUntilResend: seconds,
+        secondsUntilResend: secondsLeft,
         verifyFailure: state.verifyFailure,
         resendFailure: state.resendFailure,
       );
@@ -133,9 +133,9 @@ final class VerifyOtpController extends Notifier<VerifyOtpState> {
   }
 
   int _secondsUntilResend() {
-    final pending = ref.read(pendingSignInProvider);
-    if (pending == null) return 0;
-    final left = pending.resendAvailableAt.difference(ref.read(clockProvider)());
-    return left <= Duration.zero ? 0 : (left.inMilliseconds / Duration.millisecondsPerSecond).ceil();
+    final pendingSignIn = ref.read(pendingSignInProvider);
+    if (pendingSignIn == null) return 0;
+    final timeUntilResend = pendingSignIn.resendAvailableAt.difference(ref.read(clockProvider)());
+    return timeUntilResend <= Duration.zero ? 0 : (timeUntilResend.inMilliseconds / Duration.millisecondsPerSecond).ceil();
   }
 }

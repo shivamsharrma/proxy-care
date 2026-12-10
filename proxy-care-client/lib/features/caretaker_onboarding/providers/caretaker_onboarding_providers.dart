@@ -19,9 +19,8 @@ import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositor
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/book_identity_check.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/caretaker_onboarding_progress.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/save_basic_information.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/usecases/submit_payout_account.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/kyc_step_guard.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/guards/kyc_step_guard.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/presentation/controllers/kyc_progress_controller.dart';
 
 /// `/caretakers/me…`.
@@ -88,11 +87,6 @@ final submitPayoutAccountProvider = Provider<SubmitPayoutAccount>(
     payoutRepository: ref.watch(payoutRepositoryProvider),
     onboardingDestinationRecorder: ref.watch(caretakerOnboardingRecorderProvider),
   ),
-);
-
-/// C2 Save and continue.
-final saveBasicInformationProvider = Provider<SaveBasicInformation>(
-  (ref) => SaveBasicInformation(ref.watch(caretakerOnboardingRepositoryProvider)),
 );
 
 /// Moves the person on in the shared onboarding after a step is saved. No

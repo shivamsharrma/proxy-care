@@ -56,18 +56,18 @@ class TypographySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.pc.text;
+    final pcTypography = context.pc.text;
     final densityRoles = <(String, TextStyle)>[
-      ('bodyLg', text.bodyLg),
-      ('bodyMd', text.bodyMd),
-      ('optionLabel', text.optionLabel),
-      ('sectionLabel', text.sectionLabel),
-      ('fieldLabel', text.fieldLabel),
-      ('helper', text.helper),
-      ('navLabel', text.navLabel),
-      ('badge', text.badge),
-      ('stepCaption', text.stepCaption),
-      ('emptyState', text.emptyState),
+      ('bodyLg', pcTypography.bodyLg),
+      ('bodyMd', pcTypography.bodyMd),
+      ('optionLabel', pcTypography.optionLabel),
+      ('sectionLabel', pcTypography.sectionLabel),
+      ('fieldLabel', pcTypography.fieldLabel),
+      ('helper', pcTypography.helper),
+      ('navLabel', pcTypography.navLabel),
+      ('badge', pcTypography.badge),
+      ('stepCaption', pcTypography.stepCaption),
+      ('emptyState', pcTypography.emptyState),
     ];
     return ShowcaseSection(
       title: 'Typography',
@@ -115,7 +115,7 @@ class _TypeList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.pc.colors;
+    final pcColors = context.pc.colors;
     return ShowcaseColumn(
       children: [
         for (final (name, style) in styles)
@@ -126,7 +126,7 @@ class _TypeList extends StatelessWidget {
                 '$name · ${style.fontSize?.round()}px · '
                 'weight ${style.fontWeight?.value ?? 400}',
               ),
-              Text(sample, style: style.copyWith(color: colors.text)),
+              Text(sample, style: style.copyWith(color: pcColors.text)),
             ],
           ),
       ],

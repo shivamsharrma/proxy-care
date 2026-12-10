@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 
-import '../../core/config/env.dart';
-import '../../core/router/route_access.dart';
-import '../../core/router/route_definition.dart';
-import '../../core/router/route_module.dart';
-import 'presentation/widget_showcase_screen.dart';
+import 'package:proxy_care_client/core/config/env.dart';
+import 'package:proxy_care_client/core/router/route_access.dart';
+import 'package:proxy_care_client/core/router/route_definition.dart';
+import 'package:proxy_care_client/core/router/route_module.dart';
+import 'package:proxy_care_client/features/widget_showcase/presentation/widget_showcase_screen.dart';
 
 /// Routes of the widget showcase, a development-only page listing every
 /// design-system component.

@@ -1,6 +1,5 @@
-import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account_draft.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/payout_account.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/repositories/payout_repository.dart';
 import 'package:proxy_care_client/features/onboarding/domain/entities/onboarding_destination.dart';
@@ -17,13 +16,9 @@ final class SubmitPayoutAccount {
   final PayoutRepository payoutRepository;
   final OnboardingDestinationRecorder onboardingDestinationRecorder;
 
-  /// Submits [payoutAccountDraft]; success means the application is with
-  /// the reviewers. Fails with [IncompleteInput] while a field is invalid
-  /// or no bank branch is found, and with `IfscNotFound` when no branch has
-  /// the IFSC.
-  Future<Result<void>> call(PayoutAccountDraft payoutAccountDraft) async {
-    final payoutDetails = payoutAccountDraft.toPayoutDetails();
-    if (payoutDetails == null) return const Failure(IncompleteInput());
+  /// Submits [payoutDetails]; success means the application is with the
+  /// reviewers. Fails with `IfscNotFound` when no branch has the IFSC.
+  Future<Result<void>> call(PayoutDetails payoutDetails) async {
     final submitted = await payoutRepository.savePayoutAccount(payoutDetails);
     switch (submitted) {
       case Success() || Failure(failure: KycStepLocked()):

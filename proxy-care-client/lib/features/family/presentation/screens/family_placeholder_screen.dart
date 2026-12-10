@@ -22,7 +22,7 @@ class FamilyPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backLocation = this.backLocation;
-    final scaffold = Scaffold(
+    final placeholderScaffold = Scaffold(
       backgroundColor: context.pc.colors.bg,
       appBar: PcTopAppBar(
         title: title,
@@ -34,13 +34,13 @@ class FamilyPlaceholderScreen extends StatelessWidget {
         child: PcEmptyState(message: AppLocalizations.of(context).onboardingPlaceholderBody),
       ),
     );
-    if (backLocation == null) return scaffold;
+    if (backLocation == null) return placeholderScaffold;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) context.go(backLocation);
       },
-      child: scaffold,
+      child: placeholderScaffold,
     );
   }
 }

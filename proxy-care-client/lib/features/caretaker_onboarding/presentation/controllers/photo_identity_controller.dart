@@ -5,7 +5,7 @@ import 'package:proxy_care_client/core/error/failure/failure.dart';
 import 'package:proxy_care_client/core/media/photo_capture.dart';
 import 'package:proxy_care_client/core/permissions/camera_permission.dart';
 import 'package:proxy_care_client/shared/models/result.dart';
-import 'package:proxy_care_client/features/caretaker_onboarding/caretaker_onboarding_providers.dart';
+import 'package:proxy_care_client/features/caretaker_onboarding/providers/caretaker_onboarding_providers.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/onboarding_progress.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/entities/uploaded_photo.dart';
 import 'package:proxy_care_client/features/caretaker_onboarding/domain/failures/caretaker_onboarding_failures.dart';
@@ -99,20 +99,20 @@ final class PhotoIdentityController extends Notifier<PhotoIdentityState> {
   /// confirmed photo replaces an earlier one, which then needs uploading
   /// again; a cancelled camera keeps what was there.
   Future<void> takePhoto() async {
-    final permission = await ref.read(cameraPermissionProvider).request();
+    final cameraPermissionStatus = await ref.read(cameraPermissionProvider).request();
     if (!ref.mounted) return;
-    final problem = switch (permission) {
+    final cameraProblem = switch (cameraPermissionStatus) {
       CameraPermissionStatus.granted => null,
       CameraPermissionStatus.denied => CameraProblem.permissionDenied,
       CameraPermissionStatus.permanentlyDenied => CameraProblem.permissionPermanentlyDenied,
     };
-    if (problem != null) {
-      state = state._copy(cameraProblem: problem);
+    if (cameraProblem != null) {
+      state = state._copy(cameraProblem: cameraProblem);
       return;
     }
-    final result = await ref.read(photoCaptureProvider).takePhoto();
+    final photoCaptureResult = await ref.read(photoCaptureProvider).takePhoto();
     if (!ref.mounted) return;
-    state = switch (result) {
+    state = switch (photoCaptureResult) {
       PhotoCaptured(:final photo) => state._copy(photo: photo, clearUploaded: true),
       PhotoCaptureCancelled() => state._copy(),
       PhotoCaptureDenied() => state._copy(cameraProblem: CameraProblem.permissionDenied),
@@ -126,31 +126,33 @@ final class PhotoIdentityController extends Notifier<PhotoIdentityState> {
   }
 
   /// A call time was chosen; it replaces the earlier one.
-  void chooseCallTime(DateTime callAt) => state = state._copy(callAt: callAt, isCallTimeInPast: false);
+  void chooseCallTime(DateTime chosenCallAt) => state = state._copy(callAt: chosenCallAt, isCallTimeInPast: false);
 
   /// "Book call": uploads the photo (once) and books the call. Returns the
   /// new progress when the screen should move on, or null. After a
   /// booking the state stays "booking" so a late second tap cannot book
   /// again before the screen leaves.
   Future<OnboardingProgress?> book() async {
-    final current = state;
-    final photo = current.photo;
-    final callAt = current.callAt;
-    if (!current.canBook || photo == null || callAt == null) return null;
-    state = current._copy(isBooking: true);
-    final attempt = await ref.read(bookIdentityCheckProvider).call(capturedPhoto: photo, callAt: callAt, now: ref.read(clockProvider)(), alreadyUploaded: current.uploaded);
+    final photoIdentityState = state;
+    final capturedPhoto = photoIdentityState.photo;
+    final selectedCallAt = photoIdentityState.callAt;
+    if (!photoIdentityState.canBook || capturedPhoto == null || selectedCallAt == null) return null;
+    state = photoIdentityState._copy(isBooking: true);
+    final identityCheckAttempt = await ref
+        .read(bookIdentityCheckProvider)
+        .call(capturedPhoto: capturedPhoto, callAt: selectedCallAt, now: ref.read(clockProvider)(), alreadyUploaded: photoIdentityState.uploaded);
     if (!ref.mounted) return null;
-    final failed = state._copy(isBooking: false, uploaded: attempt.uploaded);
-    switch (attempt.result) {
+    final stateAfterAttempt = state._copy(isBooking: false, uploaded: identityCheckAttempt.uploaded);
+    switch (identityCheckAttempt.result) {
       case Failure(failure: VkycTimeInPast()):
-        state = failed._copy(isCallTimeInPast: true);
+        state = stateAfterAttempt._copy(isCallTimeInPast: true);
         return null;
       case Failure(:final failure):
-        state = failed._copy(bookFailure: failure);
+        state = stateAfterAttempt._copy(bookFailure: failure);
         return null;
-      case Success(value: final progress):
-        ref.read(kycProgressProvider.notifier).record(progress);
-        return progress;
+      case Success(value: final onboardingProgress):
+        ref.read(kycProgressProvider.notifier).record(onboardingProgress);
+        return onboardingProgress;
     }
   }
 }

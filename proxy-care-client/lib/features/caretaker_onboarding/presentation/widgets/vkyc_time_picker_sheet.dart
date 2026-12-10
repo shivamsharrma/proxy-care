@@ -62,7 +62,7 @@ class _VkycTimePickerSheetState extends ConsumerState<VkycTimePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.pc.colors;
+    final pcColors = context.pc.colors;
     final formatters = ref.watch(displayFormattersProvider);
     final day = _day;
     final time = _time;
@@ -76,10 +76,10 @@ class _VkycTimePickerSheetState extends ConsumerState<VkycTimePickerSheet> {
           children: [
             Semantics(
               header: true,
-              child: Text(l10n.caretakerPickerTitle, style: PcTypeScale.sheetTitle.copyWith(color: colors.text)),
+              child: Text(l10n.caretakerPickerTitle, style: PcTypeScale.sheetTitle.copyWith(color: pcColors.text)),
             ),
             const SizedBox(height: PcSpacing.space2),
-            Text(l10n.caretakerPickerZoneNote, style: PcTypeScale.bodyMd.copyWith(color: colors.textMuted)),
+            Text(l10n.caretakerPickerZoneNote, style: PcTypeScale.bodyMd.copyWith(color: pcColors.textMuted)),
             const SizedBox(height: PcSpacing.space4),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
