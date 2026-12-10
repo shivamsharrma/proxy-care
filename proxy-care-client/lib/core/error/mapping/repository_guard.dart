@@ -23,3 +23,10 @@ Future<Result<T>> guardResult<T>(
     return Failure(appFailure);
   }
 }
+
+/// Gives a repository [guard], which runs an operation through [guardResult] and reports unexpected failures to [errorReporter].
+mixin GuardedRepository {
+  ErrorReporter get errorReporter;
+
+  Future<Result<T>> guard<T>(Future<T> Function() operation) => guardResult(operation, errorReporter: errorReporter);
+}

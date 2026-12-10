@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxy_care_client/app_routes.dart';
 import 'package:proxy_care_client/core/config/app_variant.dart';
-import 'package:proxy_care_client/features/widget_showcase/widget_showcase_routes.dart';
+import 'package:proxy_care_client/features/widget_showcase/routes/widget_showcase_routes.dart';
 
 import 'fixtures/env_fixtures.dart';
 

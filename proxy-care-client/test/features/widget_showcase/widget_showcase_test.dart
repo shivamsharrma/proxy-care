@@ -19,7 +19,7 @@ import 'package:proxy_care_client/core/theme/pc_theme.dart';
 import 'package:proxy_care_client/features/widget_showcase/presentation/showcase_category.dart';
 import 'package:proxy_care_client/features/widget_showcase/presentation/widget_showcase_screen.dart';
 import 'package:proxy_care_client/features/widget_showcase/presentation/widgets/showcase_layout.dart';
-import 'package:proxy_care_client/features/widget_showcase/widget_showcase_routes.dart';
+import 'package:proxy_care_client/features/widget_showcase/routes/widget_showcase_routes.dart';
 import 'package:proxy_care_client/shared/widgets/design_system.dart';
 
 import '../../fixtures/env_fixtures.dart';

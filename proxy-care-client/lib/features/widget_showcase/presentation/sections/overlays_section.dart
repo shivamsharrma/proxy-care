@@ -6,7 +6,6 @@ import '../widgets/showcase_layout.dart';
 /// `showPcDialog` (plain, with icon, destructive, with content) and
 /// `showPcProgressSheet`.
 class OverlaysSection extends StatelessWidget {
-  /// Creates the section.
   const OverlaysSection({super.key});
 
   @override
@@ -67,7 +66,7 @@ class OverlaysSection extends StatelessWidget {
 enum _DialogKind { plain, icon, content, destructive }
 
 Future<void> _openDialog(BuildContext context, _DialogKind kind) async {
-  final result = await switch (kind) {
+  final dialogResult = await switch (kind) {
     _DialogKind.plain => showPcDialog(
       context,
       title: 'Save these changes?',
@@ -108,12 +107,12 @@ Future<void> _openDialog(BuildContext context, _DialogKind kind) async {
     ),
   };
   if (!context.mounted) return;
-  final message = switch (result) {
+  final feedbackMessage = switch (dialogResult) {
     true => 'Confirmed',
     false => 'Dismissed',
     null => 'Closed without a choice',
   };
-  showShowcaseFeedback(context, message);
+  showShowcaseFeedback(context, feedbackMessage);
 }
 
 Future<void> _showProgressSheet(BuildContext context) async {

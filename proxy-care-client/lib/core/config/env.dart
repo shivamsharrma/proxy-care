@@ -20,6 +20,8 @@ final class Env {
     required this.featureFlags,
     this.supabaseUrl,
     this.supabasePublishableKey,
+    this.termsUrl,
+    this.privacyUrl,
   });
 
   /// Reads the compile-time defines and validates them.
@@ -36,6 +38,8 @@ final class Env {
       supabasePublishableKey: const String.fromEnvironment(
         supabasePublishableKeyKey,
       ),
+      termsUrl: const String.fromEnvironment(termsUrlKey),
+      privacyUrl: const String.fromEnvironment(privacyUrlKey),
       requireExplicitEnvironment: isReleaseBuild,
     );
   }
@@ -64,6 +68,12 @@ final class Env {
 
   /// Name of the define that holds the Supabase publishable key.
   static const supabasePublishableKeyKey = 'SUPABASE_PUBLISHABLE_KEY';
+
+  /// Name of the define that holds the Terms of Service URL.
+  static const termsUrlKey = 'TERMS_URL';
+
+  /// Name of the define that holds the Privacy Policy URL.
+  static const privacyUrlKey = 'PRIVACY_URL';
 
   /// API base URL used only when the environment is development and
   /// `API_BASE_URL` is not supplied. Staging and production never fall back.
@@ -108,6 +118,12 @@ final class Env {
   /// Safe to ship in the app; never a secret or service-role key.
   final String? supabasePublishableKey;
 
+  /// The Terms of Service page, or null until it is published (OQ-7).
+  final Uri? termsUrl;
+
+  /// The Privacy Policy page, or null until it is published (OQ-7).
+  final Uri? privacyUrl;
+
   /// Whether Supabase Auth is configured.
   bool get isAuthConfigured => supabaseUrl != null && supabasePublishableKey != null;
 
@@ -142,6 +158,8 @@ final class Env {
   ///   be a publishable (or legacy anon) key: secret (`sb_secret_…`) and
   ///   service-role keys are rejected, because they bypass Row Level
   ///   Security and must never ship in an app.
+  /// * `TERMS_URL` and `PRIVACY_URL`: optional https URLs without a
+  ///   fragment; empty until the documents are published.
   static Env parse({
     required String appEnv,
     required String apiBaseUrl,
@@ -150,6 +168,8 @@ final class Env {
     required String featureFlags,
     String supabaseUrl = '',
     String supabasePublishableKey = '',
+    String termsUrl = '',
+    String privacyUrl = '',
     bool requireExplicitEnvironment = false,
   }) {
     final errors = <String>[];
@@ -171,6 +191,8 @@ final class Env {
       rules,
       errors,
     );
+    final terms = _parseDocumentUrl(termsUrlKey, termsUrl, errors);
+    final privacy = _parseDocumentUrl(privacyUrlKey, privacyUrl, errors);
 
     if (errors.isNotEmpty) {
       throw EnvConfigException(List.unmodifiable(errors));
@@ -185,7 +207,21 @@ final class Env {
       featureFlags: flags,
       supabaseUrl: supabase,
       supabasePublishableKey: supabaseKey,
+      termsUrl: terms,
+      privacyUrl: privacy,
     );
+  }
+
+  /// An optional public document URL: empty, or https without a fragment.
+  static Uri? _parseDocumentUrl(String key, String raw, List<String> errors) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    final uri = Uri.tryParse(value);
+    if (uri == null || !uri.isScheme('https') || uri.host.isEmpty || uri.hasFragment) {
+      errors.add('$key must be an https URL without a fragment; got "$value".');
+      return null;
+    }
+    return uri;
   }
 
   static AppEnvironment? _parseEnvironment(
@@ -368,7 +404,9 @@ final class Env {
         other.featureFlags.length == featureFlags.length &&
         other.featureFlags.containsAll(featureFlags) &&
         other.supabaseUrl == supabaseUrl &&
-        other.supabasePublishableKey == supabasePublishableKey;
+        other.supabasePublishableKey == supabasePublishableKey &&
+        other.termsUrl == termsUrl &&
+        other.privacyUrl == privacyUrl;
   }
 
   @override
@@ -381,6 +419,8 @@ final class Env {
       Object.hashAllUnordered(featureFlags),
       supabaseUrl,
       supabasePublishableKey,
+      termsUrl,
+      privacyUrl,
     );
   }
 

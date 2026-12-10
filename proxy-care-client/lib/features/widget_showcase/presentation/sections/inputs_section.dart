@@ -6,7 +6,6 @@ import '../widgets/showcase_layout.dart';
 
 /// `PcTextField` (states and input types) and `PcOtpInput`.
 class InputsSection extends StatefulWidget {
-  /// Creates the section.
   const InputsSection({super.key});
 
   @override
@@ -18,6 +17,8 @@ class _InputsSectionState extends State<InputsSection> {
   final _disabled = TextEditingController(text: 'Not editable');
   final _invalid = TextEditingController(text: '98765');
   final _mobile = TextEditingController();
+  final _readOnly = TextEditingController(text: '+91 9988776655');
+  final _ifsc = TextEditingController(text: 'HDFC0001234');
   String? _mobileError;
   String _otp = '';
 
@@ -27,6 +28,8 @@ class _InputsSectionState extends State<InputsSection> {
     _disabled.dispose();
     _invalid.dispose();
     _mobile.dispose();
+    _readOnly.dispose();
+    _ifsc.dispose();
     super.dispose();
   }
 
@@ -46,8 +49,7 @@ class _InputsSectionState extends State<InputsSection> {
       title: 'Input fields',
       description:
           'PcTextField states and input types, and the 6-digit PcOtpInput. '
-          'Tap a field to see its focused state. PcTextField has no '
-          'read-only mode, so none is shown.',
+          'Tap a field to see its focused state.',
       specimens: [
         ShowcaseSpecimen(
           label: 'PcTextField · states',
@@ -95,6 +97,21 @@ class _InputsSectionState extends State<InputsSection> {
             onChanged: _validateMobile,
           ),
         ),
+        ShowcaseSpecimen(
+          label: 'PcTextField · read-only, trailing, no paste',
+          note: 'Read-only shows no keyboard; trailing holds a 20px control; the last field blocks paste.',
+          child: ShowcaseColumn(
+            children: [
+              PcTextField(label: 'Contact number', controller: _readOnly, readOnly: true),
+              PcTextField(
+                label: 'IFSC',
+                controller: _ifsc,
+                trailing: const CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const PcTextField(label: 'Re-enter account number', allowPaste: false, obscureText: true),
+            ],
+          ),
+        ),
         const ShowcaseSpecimen(
           label: 'PcTextField · input types',
           child: ShowcaseColumn(
@@ -122,8 +139,8 @@ class _InputsSectionState extends State<InputsSection> {
           label: 'PcOtpInput',
           note: 'Type 6 digits. Value: ${_otp.isEmpty ? '(empty)' : _otp}',
           child: PcOtpInput(
-            onChanged: (value) => setState(() => _otp = value),
-            onCompleted: (value) => showShowcaseFeedback(context, 'Code $value entered'),
+            onChanged: (otpCode) => setState(() => _otp = otpCode),
+            onCompleted: (completedOtpCode) => showShowcaseFeedback(context, 'Code $completedOtpCode entered'),
           ),
         ),
         const ShowcaseSpecimen(

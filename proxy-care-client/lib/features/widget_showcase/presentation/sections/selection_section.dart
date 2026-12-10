@@ -21,7 +21,6 @@ const _checkboxTitles = ['Pickup', 'Pharmacy', 'Bills', 'Wheelchair'];
 /// `PcSwitch`, `PcSelectionCard`, `PcCheckboxTile`, `PcChoiceChip`,
 /// `PcDateCell` and `PcSegmentedButton`.
 class SelectionSection extends StatefulWidget {
-  /// Creates the section.
   const SelectionSection({super.key});
 
   @override
@@ -61,7 +60,7 @@ class _SelectionSectionState extends State<SelectionSection> {
               ShowcaseToggle(
                 label: _switchOn ? 'On' : 'Off',
                 value: _switchOn,
-                onChanged: (value) => setState(() => _switchOn = value),
+                onChanged: (isSwitchedOn) => setState(() => _switchOn = isSwitchedOn),
               ),
               const ShowcaseToggle(
                 label: 'Disabled, on',
@@ -81,13 +80,13 @@ class _SelectionSectionState extends State<SelectionSection> {
           note: 'Selected: ${_radioLabel(_radio)}',
           child: ShowcaseColumn(
             children: [
-              for (var i = 0; i < _radioOptions.length; i++)
+              for (var radioOptionIndex = 0; radioOptionIndex < _radioOptions.length; radioOptionIndex++)
                 PcSelectionCard(
-                  title: _radioOptions[i],
-                  meta: i == 0 ? 'With a leading avatar' : null,
-                  leading: i == 0 ? const PcAvatar(initials: 'MK', size: PcAvatarSize.sm) : null,
-                  selected: _radio == i,
-                  onTap: () => setState(() => _radio = i),
+                  title: _radioOptions[radioOptionIndex],
+                  meta: radioOptionIndex == 0 ? 'With a leading avatar' : null,
+                  leading: radioOptionIndex == 0 ? const PcAvatar(initials: 'MK', size: PcAvatarSize.sm) : null,
+                  selected: _radio == radioOptionIndex,
+                  onTap: () => setState(() => _radio = radioOptionIndex),
                 ),
               PcSelectionCard(
                 title: 'Urgent',
@@ -179,12 +178,12 @@ class _SelectionSectionState extends State<SelectionSection> {
           note: 'Selected: ${_weekdays[_day]} ${_days[_day]}',
           child: ShowcaseWrap(
             children: [
-              for (var i = 0; i < _days.length; i++)
+              for (var dayIndex = 0; dayIndex < _days.length; dayIndex++)
                 PcDateCell(
-                  weekday: _weekdays[i],
-                  day: _days[i],
-                  selected: _day == i,
-                  onTap: () => setState(() => _day = i),
+                  weekday: _weekdays[dayIndex],
+                  day: _days[dayIndex],
+                  selected: _day == dayIndex,
+                  onTap: () => setState(() => _day = dayIndex),
                 ),
             ],
           ),
@@ -199,7 +198,7 @@ class _SelectionSectionState extends State<SelectionSection> {
               PcSegment(value: 2, label: 'All'),
             ],
             selected: _segment,
-            onChanged: (value) => setState(() => _segment = value),
+            onChanged: (selectedSegment) => setState(() => _segment = selectedSegment),
           ),
         ),
       ],

@@ -8,7 +8,6 @@ import '../widgets/showcase_layout.dart';
 /// `PcButton` (variants, sizes, states) and `PcIconButton` (variants,
 /// disabled, muted).
 class ButtonsSection extends StatefulWidget {
-  /// Creates the section.
   const ButtonsSection({super.key});
 
   @override
@@ -59,7 +58,7 @@ class _ButtonsSectionState extends State<ButtonsSection> {
               ShowcaseToggle(
                 label: 'Enabled',
                 value: _enabled,
-                onChanged: (value) => setState(() => _enabled = value),
+                onChanged: (isEnabled) => setState(() => _enabled = isEnabled),
               ),
               for (final variant in PcButtonVariant.values)
                 PcButton(

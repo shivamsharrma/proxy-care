@@ -13,7 +13,6 @@ const _steps = 4;
 
 /// `PcTopAppBar`, `PcNavigationBar` and `PcStepProgress`.
 class NavigationSection extends StatefulWidget {
-  /// Creates the section.
   const NavigationSection({super.key});
 
   @override
@@ -64,7 +63,7 @@ class _NavigationSectionState extends State<NavigationSection> {
           child: PcNavigationBar(
             destinations: _destinations,
             selectedIndex: _tab,
-            onSelected: (index) => setState(() => _tab = index),
+            onSelected: (selectedTabIndex) => setState(() => _tab = selectedTabIndex),
           ),
         ),
         ShowcaseSpecimen(

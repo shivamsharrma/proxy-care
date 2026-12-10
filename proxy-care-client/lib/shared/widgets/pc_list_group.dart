@@ -6,6 +6,7 @@ import '../../core/theme/tokens/pc_shape.dart';
 import '../../core/theme/tokens/pc_sizes.dart';
 import '../../core/theme/tokens/pc_spacing.dart';
 import '../../core/theme/tokens/pc_typography.dart';
+import 'pc_badge.dart';
 import 'pc_state_layer.dart';
 
 /// A single card holding rows separated by hairlines (ListGroup page): the
@@ -221,6 +222,120 @@ class PcSectionLabel extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Where a [PcChecklistRow]'s step stands.
+enum PcChecklistState {
+  /// Finished: a filled check in `color-primary-500`, success badge.
+  done,
+
+  /// The step to do now: a filled ring in `color-primary-500`, warning
+  /// badge.
+  current,
+
+  /// Locked until earlier steps are done: an empty ring in `color-outline`,
+  /// muted title, neutral badge.
+  todo,
+}
+
+/// A checklist row in a [PcListGroup] (ListGroup page): a 24px state icon,
+/// the step title with an optional meta line, and a status badge that says
+/// the state in words. Tappable rows show a chevron; a locked row passes no
+/// [onTap].
+class PcChecklistRow extends StatelessWidget {
+  /// Creates a checklist row.
+  const PcChecklistRow({
+    super.key,
+    required this.title,
+    required this.state,
+    required this.statusLabel,
+    this.meta,
+    this.onTap,
+  });
+
+  /// The step ("Basic information").
+  final String title;
+
+  /// Where the step stands.
+  final PcChecklistState state;
+
+  /// The state in words ("Done", "Current", "To do").
+  final String statusLabel;
+
+  /// Optional meta line ("Step 2 of 4").
+  final String? meta;
+
+  /// Opens the step; null for a locked step.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.pc.colors;
+    final (icon, iconColor, badgeTone) = switch (state) {
+      PcChecklistState.done => (Icons.check_circle, colors.primary, PcTone.success),
+      PcChecklistState.current => (Icons.radio_button_checked, colors.primary, PcTone.warning),
+      PcChecklistState.todo => (Icons.radio_button_unchecked, colors.outline, PcTone.neutral),
+    };
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: PcSizes.checklistRow),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          PcSpacing.space4,
+          PcSpacing.space3,
+          PcSpacing.space3,
+          PcSpacing.space3,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: PcSizes.stateIcon, color: iconColor),
+            const SizedBox(width: PcSpacing.space3),
+            Expanded(child: _texts(colors)),
+            const SizedBox(width: PcSpacing.space3),
+            PcStatusBadge(label: statusLabel, tone: badgeTone),
+            if (onTap != null) ...[
+              const SizedBox(width: PcSpacing.space2),
+              Icon(
+                Icons.chevron_right,
+                size: PcSizes.iconMd,
+                color: colors.textMuted,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    final Widget content = onTap == null
+        ? row
+        : InkWell(
+            onTap: onTap,
+            overlayColor: pcStateLayer(colors.text),
+            child: row,
+          );
+    return MergeSemantics(
+      child: Semantics(button: onTap != null, enabled: onTap != null, child: content),
+    );
+  }
+
+  Widget _texts(PcColors colors) {
+    final meta = this.meta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          style: PcTypeScale.listTitle.copyWith(
+            color: state == PcChecklistState.todo ? colors.textMuted : colors.text,
+          ),
+        ),
+        if (meta != null)
+          Text(
+            meta,
+            style: PcTypeScale.listMeta.copyWith(color: colors.textMuted),
+          ),
+      ],
     );
   }
 }

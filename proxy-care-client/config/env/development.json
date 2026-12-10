@@ -4,6 +4,8 @@
   "APP_NAME": "Proxy Care (Dev)",
   "ENABLE_LOGGING": "true",
   "FEATURE_FLAGS": "",
-  "SUPABASE_URL": "",
-  "SUPABASE_PUBLISHABLE_KEY": ""
+  "SUPABASE_URL": "https://onfldtvxbqrxkpnlqeuy.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AzM7OWgv7VxDB3w1Kq4hwA_BCuIhMji",
+  "TERMS_URL": "",
+  "PRIVACY_URL": ""
 }

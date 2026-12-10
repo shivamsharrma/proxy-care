@@ -7,11 +7,15 @@ import '../auth/authentication_session.dart';
 import '../auth/authentication_state.dart';
 import '../auth/authorization/authorization.dart';
 import '../auth/biometric_gate.dart';
+import '../auth/phone_otp_sign_in.dart';
 import '../auth/supabase/secure_supabase_storage.dart';
 import '../auth/supabase/supabase_authentication_session.dart';
 import '../auth/supabase/supabase_initializer.dart';
+import '../auth/supabase/supabase_object_storage.dart';
+import '../auth/supabase/supabase_phone_otp_sign_in.dart';
 import '../security/secure_key_value_store.dart';
 import '../security/session_cleanup.dart';
+import '../storage/object_storage.dart';
 import 'authentication_state_controller.dart';
 import 'config_providers.dart';
 import 'error_providers.dart';
@@ -53,6 +57,21 @@ final authenticationSessionProvider = Provider<AuthenticationSession>((ref) {
   )..start();
   ref.onDispose(session.dispose);
   return session;
+});
+
+/// Sign-in with an SMS one-time code. Requires [supabaseAuthClientProvider]
+/// to have completed (bootstrap guarantees it).
+final phoneOtpSignInProvider = Provider<PhoneOtpSignIn>((ref) {
+  final auth = ref.watch(supabaseAuthClientProvider).requireValue;
+  return auth == null ? const UnconfiguredPhoneOtpSignIn() : SupabasePhoneOtpSignIn(auth);
+});
+
+/// File storage as the signed-in person (Supabase Storage). Requires
+/// [supabaseAuthClientProvider] to have completed (bootstrap guarantees
+/// it).
+final objectStorageProvider = Provider<ObjectStorage>((ref) {
+  final auth = ref.watch(supabaseAuthClientProvider).requireValue;
+  return auth == null ? const UnconfiguredObjectStorage() : SupabaseObjectStorage(Supabase.instance.client.storage);
 });
 
 /// The current authentication state, kept in sync with the session.

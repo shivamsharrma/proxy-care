@@ -31,7 +31,6 @@ import 'widgets/showcase_layout.dart';
 /// `WidgetShowcaseRoutes`). Interactions use in-memory state; nothing is
 /// sent to an API or saved.
 class WidgetShowcaseScreen extends StatefulWidget {
-  /// Creates the showcase.
   const WidgetShowcaseScreen({super.key});
 
   @override
@@ -139,21 +138,21 @@ class _ShowcaseControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.pc;
+    final pcTheme = context.pc;
     final width = MediaQuery.sizeOf(context).width.round();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Proxy Care design system',
-          style: PcTypeScale.h1.copyWith(color: pc.colors.text),
+          style: PcTypeScale.h1.copyWith(color: pcTheme.colors.text),
         ),
         const SizedBox(height: PcSpacing.space2),
         Text(
           'Every reusable component from lib/shared/widgets, with its '
           'variants, sizes and states. Interactions use in-memory mock data '
           'only: nothing is sent to an API or saved.',
-          style: pc.text.bodyMd.copyWith(color: pc.colors.textMuted),
+          style: pcTheme.text.bodyMd.copyWith(color: pcTheme.colors.textMuted),
         ),
         const SizedBox(height: PcSpacing.space1),
         ShowcaseCaption(
@@ -180,11 +179,11 @@ class _ShowcaseControls extends StatelessWidget {
               selected: category == null,
               onTap: () => onCategoryChanged(null),
             ),
-            for (final value in ShowcaseCategory.values)
+            for (final showcaseCategory in ShowcaseCategory.values)
               PcChoiceChip(
-                label: value.label,
-                selected: category == value,
-                onTap: () => onCategoryChanged(value),
+                label: showcaseCategory.label,
+                selected: category == showcaseCategory,
+                onTap: () => onCategoryChanged(showcaseCategory),
               ),
           ],
         ),

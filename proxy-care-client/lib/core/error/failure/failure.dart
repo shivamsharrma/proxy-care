@@ -115,3 +115,10 @@ final class CancelledFailure extends AppFailure {
 final class UnexpectedFailure extends AppFailure {
   const UnexpectedFailure({super.cause}) : super('An unexpected error occurred.');
 }
+
+/// Base of the failures features define for their own business rules
+/// ("the call time has passed"). [AppFailure] is sealed, so features extend
+/// this instead; screens match the feature's own type.
+abstract class DomainFailure extends AppFailure {
+  const DomainFailure(super.message, {super.cause});
+}

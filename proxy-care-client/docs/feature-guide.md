@@ -20,8 +20,10 @@ lib/features/visits/
 ├── presentation/
 │   ├── controllers/upcoming_visits_controller.dart
 │   └── screens/upcoming_visits_screen.dart
-├── visits_providers.dart
-└── visits_routes.dart
+├── providers/visits_providers.dart
+└── routes/
+    ├── visits_routes.dart
+    └── visits_route_module.dart
 test/features/visits/ …   (mirrors the above)
 ```
 
@@ -159,7 +161,7 @@ final class GetUpcomingVisits {
 }
 ```
 
-Wire everything in `visits_providers.dart`, typed as interfaces:
+Wire everything in `providers/visits_providers.dart`, typed as interfaces:
 
 ```dart
 final visitRepositoryProvider = Provider<VisitRepository>(
@@ -209,7 +211,7 @@ Async safety in controllers and widgets:
 ## 10. Register routes
 
 ```dart
-// visits_routes.dart
+// routes/visits_routes.dart
 abstract final class VisitRoutes {
   static const upcoming = RouteDefinition(
     name: 'visits.upcoming',

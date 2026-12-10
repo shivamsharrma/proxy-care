@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 
-part 'pagination.g.dart';
+part '../../generated/core/network/pagination.g.dart';
 
 /// A request for one page of a paginated collection, by page number:
 /// `?page=<0-based>&size=<n>` (the backend's Spring `Pageable`).

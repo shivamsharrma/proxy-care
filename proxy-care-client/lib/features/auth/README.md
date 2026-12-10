@@ -6,7 +6,7 @@ adding code.
 
 ```text
 auth/
-├── auth_providers.dart        Provider wiring for this feature
+├── providers/                 auth_providers.dart: provider wiring for this feature
 ├── data/
 │   ├── datasources/           Remote/local data sources (Dio, storage)
 │   ├── dto/                   API request/response shapes (json_serializable)

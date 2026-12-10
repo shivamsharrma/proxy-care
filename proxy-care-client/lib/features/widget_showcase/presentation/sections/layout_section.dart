@@ -9,12 +9,11 @@ import '../widgets/showcase_layout.dart';
 /// interaction layers every control shares (`PcFocusRing`,
 /// `pcStateLayer`).
 class LayoutSection extends StatelessWidget {
-  /// Creates the section.
   const LayoutSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.pc;
+    final pcTheme = context.pc;
     final width = MediaQuery.sizeOf(context).width.round();
     return ShowcaseSection(
       title: 'Layout',
@@ -45,8 +44,8 @@ class LayoutSection extends StatelessWidget {
           label: 'Window class · PcBreakpoints',
           child: ShowcaseCaption(
             'Now: ${context.pcWindowClass.name} at ${width}dp. Expanded '
-            'from ${pc.layout.expandedMinWidth.round()}dp; constrained '
-            'content stops at ${pc.layout.maxContentWidth.round()}dp.',
+            'from ${pcTheme.layout.expandedMinWidth.round()}dp; constrained '
+            'content stops at ${pcTheme.layout.maxContentWidth.round()}dp.',
           ),
         ),
         ShowcaseSpecimen(
@@ -82,7 +81,7 @@ class LayoutSection extends StatelessWidget {
           wide: true,
           child: PcConstrainedContent(
             child: ColoredBox(
-              color: pc.colors.surfaceContainer,
+              color: pcTheme.colors.surfaceContainer,
               child: const Padding(
                 padding: EdgeInsets.all(PcSpacing.space4),
                 child: SizedBox(

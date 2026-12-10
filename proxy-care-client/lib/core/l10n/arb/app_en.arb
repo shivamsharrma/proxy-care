@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "errorNetwork": "Unable to connect. Please check your internet connection.",
   "@errorNetwork": {
     "description": "Shown when the app cannot reach the server (no connection)."
@@ -49,7 +48,6 @@
   "@errorUnknown": {
     "description": "Shown for any error that has no more specific message."
   },
-
   "a11yBack": "Back",
   "@a11yBack": {
     "description": "Screen-reader label of the back button in the top app bar."
@@ -99,5 +97,1033 @@
         "example": "5"
       }
     }
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language toggle option for English, written in English in every locale."
+  },
+  "languageHindi": "हिन्दी",
+  "@languageHindi": {
+    "description": "Language toggle option for Hindi, written in Hindi in every locale."
+  },
+  "a11yLanguageToggle": "App language",
+  "@a11yLanguageToggle": {
+    "description": "Screen-reader label of the language toggle on Welcome."
+  },
+  "welcomeTitle": "Welcome to Proxy Care",
+  "@welcomeTitle": {
+    "description": "Welcome screen (01) heading, both apps."
+  },
+  "welcomeUserSubtitle": "Hospital visits for your family, handled with care.",
+  "@welcomeUserSubtitle": {
+    "description": "Welcome screen (01) subtitle in the User app. Placeholder copy."
+  },
+  "welcomeUserValueCompanion": "A trained caretaker takes your family member to hospital and back.",
+  "@welcomeUserValueCompanion": {
+    "description": "Welcome screen (01) value proposition 1 in the User app. Placeholder copy."
+  },
+  "welcomeUserValueUpdates": "Follow the visit live, from pickup to drop-off.",
+  "@welcomeUserValueUpdates": {
+    "description": "Welcome screen (01) value proposition 2 in the User app. Placeholder copy."
+  },
+  "welcomeUserValuePayments": "Pay securely for the visit and hospital services.",
+  "@welcomeUserValuePayments": {
+    "description": "Welcome screen (01) value proposition 3 in the User app. Placeholder copy."
+  },
+  "welcomeCaretakerSubtitle": "Earn by helping patients reach their hospital visits.",
+  "@welcomeCaretakerSubtitle": {
+    "description": "Welcome screen (01) subtitle in the Caretaker app. Placeholder copy."
+  },
+  "welcomeCaretakerValueEarn": "Earn for every hospital visit you complete.",
+  "@welcomeCaretakerValueEarn": {
+    "description": "Welcome screen (01) value proposition 1 in the Caretaker app. Placeholder copy."
+  },
+  "welcomeCaretakerValueFlexible": "Go online when it suits you and accept visits near you.",
+  "@welcomeCaretakerValueFlexible": {
+    "description": "Welcome screen (01) value proposition 2 in the Caretaker app. Placeholder copy."
+  },
+  "welcomeCaretakerValuePayouts": "Get paid straight to your bank account.",
+  "@welcomeCaretakerValuePayouts": {
+    "description": "Welcome screen (01) value proposition 3 in the Caretaker app. Placeholder copy."
+  },
+  "welcomeGetStarted": "Get started",
+  "@welcomeGetStarted": {
+    "description": "Welcome screen (01) primary button; opens Mobile number."
+  },
+  "welcomeTermsLink": "Terms",
+  "@welcomeTermsLink": {
+    "description": "Welcome screen (01) link that opens the Terms of Service."
+  },
+  "welcomePrivacyLink": "Privacy",
+  "@welcomePrivacyLink": {
+    "description": "Welcome screen (01) link that opens the Privacy Policy."
+  },
+  "mobileNumberTitle": "Mobile number",
+  "@mobileNumberTitle": {
+    "description": "Mobile number screen (02) app bar title."
+  },
+  "mobileNumberHeading": "Enter your mobile number",
+  "@mobileNumberHeading": {
+    "description": "Mobile number screen (02) heading."
+  },
+  "mobileNumberBody": "We'll send a 6-digit code by SMS to verify it.",
+  "@mobileNumberBody": {
+    "description": "Mobile number screen (02) text under the heading."
+  },
+  "mobileNumberCountryCodeLabel": "Code",
+  "@mobileNumberCountryCodeLabel": {
+    "description": "Mobile number screen (02) label of the fixed +91 country code field."
+  },
+  "mobileNumberFieldLabel": "Mobile number",
+  "@mobileNumberFieldLabel": {
+    "description": "Mobile number screen (02) label of the 10-digit mobile field."
+  },
+  "mobileNumberInvalid": "Enter a valid 10-digit mobile number",
+  "@mobileNumberInvalid": {
+    "description": "Mobile number screen (02) inline error for a number that is not a valid Indian mobile number."
+  },
+  "mobileNumberSendOtp": "Send OTP",
+  "@mobileNumberSendOtp": {
+    "description": "Mobile number screen (02) primary button."
+  },
+  "mobileNumberErrorNoInternet": "No internet connection. Check your connection and try again.",
+  "@mobileNumberErrorNoInternet": {
+    "description": "Mobile number screen (02) error when the code could not be sent because the device is offline."
+  },
+  "mobileNumberErrorSendFailed": "Couldn't send the code. Please try again.",
+  "@mobileNumberErrorSendFailed": {
+    "description": "Mobile number screen (02) error when the SMS service failed."
+  },
+  "mobileNumberErrorRateLimited": "Too many attempts. Try again in a few minutes.",
+  "@mobileNumberErrorRateLimited": {
+    "description": "Mobile number screen (02) error when the SMS service refused because of too many requests."
+  },
+  "mobileNumberSessionExpired": "Your session has expired. Please sign in again.",
+  "@mobileNumberSessionExpired": {
+    "description": "Mobile number screen (02) note when the user was sent here because their session expired."
+  },
+  "verifyOtpTitle": "Verify OTP",
+  "@verifyOtpTitle": {
+    "description": "Verify OTP screen (03) app bar title."
+  },
+  "verifyOtpHeading": "Enter the 6-digit code",
+  "@verifyOtpHeading": {
+    "description": "Verify OTP screen (03) heading."
+  },
+  "verifyOtpSentTo": "We sent a code to {phone}",
+  "@verifyOtpSentTo": {
+    "description": "Verify OTP screen (03) text naming the masked number the code went to.",
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+91 98XXXXXX10"
+      }
+    }
+  },
+  "verifyOtpResendIn": "Resend code in {time}",
+  "@verifyOtpResendIn": {
+    "description": "Verify OTP screen (03) countdown until a new code can be requested.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:30"
+      }
+    }
+  },
+  "verifyOtpResendSms": "Resend SMS",
+  "@verifyOtpResendSms": {
+    "description": "Verify OTP screen (03) action that sends a new code once the countdown ends."
+  },
+  "verifyOtpChangeNumber": "Change number",
+  "@verifyOtpChangeNumber": {
+    "description": "Verify OTP screen (03) action that returns to Mobile number."
+  },
+  "verifyOtpVerify": "Verify",
+  "@verifyOtpVerify": {
+    "description": "Verify OTP screen (03) primary button."
+  },
+  "verifyOtpVerifying": "Verifying",
+  "@verifyOtpVerifying": {
+    "description": "Verify OTP screen (03) primary button label while the code is checked."
+  },
+  "verifyOtpWrongCode": "That code is incorrect. Please try again.",
+  "@verifyOtpWrongCode": {
+    "description": "Verify OTP screen (03) inline error under the code cells for a wrong code."
+  },
+  "verifyOtpErrorNoInternet": "No internet connection. Check your connection and try again.",
+  "@verifyOtpErrorNoInternet": {
+    "description": "Verify OTP screen (03) error when the device is offline."
+  },
+  "verifyOtpErrorFailed": "Couldn't verify the code. Please try again.",
+  "@verifyOtpErrorFailed": {
+    "description": "Verify OTP screen (03) error when the sign-in service failed."
+  },
+  "verifyOtpErrorResendFailed": "Couldn't send a new code. Please try again.",
+  "@verifyOtpErrorResendFailed": {
+    "description": "Verify OTP screen (03) error when Resend SMS failed."
+  },
+  "verifyOtpErrorRateLimited": "Too many attempts. Try again in a few minutes.",
+  "@verifyOtpErrorRateLimited": {
+    "description": "Verify OTP screen (03) error when the sign-in service refused because of too many requests."
+  },
+  "verifyOtpNewCodeSent": "New code sent",
+  "@verifyOtpNewCodeSent": {
+    "description": "Verify OTP screen (03) confirmation after Resend SMS."
+  },
+  "sessionStartLoading": "Setting up your account…",
+  "@sessionStartLoading": {
+    "description": "Shown after sign-in (and on launch) while the app finds where the person left off."
+  },
+  "sessionStartErrorTitle": "We couldn't load your account",
+  "@sessionStartErrorTitle": {
+    "description": "Title of the error shown when the account could not be loaded after sign-in."
+  },
+  "sessionStartRetry": "Try again",
+  "@sessionStartRetry": {
+    "description": "Button that retries loading the account after sign-in."
+  },
+  "onboardingOfflineBanner": "You're offline. Actions that need the internet won't work until you reconnect.",
+  "@onboardingOfflineBanner": {
+    "description": "Banner at the top of onboarding screens while the device has no connection."
+  },
+  "onboardingPlaceholderBody": "This screen is being built.",
+  "@onboardingPlaceholderBody": {
+    "description": "Temporary body of onboarding and home screens that are not built yet."
+  },
+  "familyHomePlaceholderTitle": "Home",
+  "@familyHomePlaceholderTitle": {
+    "description": "Temporary title of the User app home (B1)."
+  },
+  "caretakerHomePlaceholderTitle": "Home",
+  "@caretakerHomePlaceholderTitle": {
+    "description": "Temporary title of the Caretaker app home (P1)."
+  },
+  "familySexFemale": "Female",
+  "@familySexFemale": {
+    "description": "Sex option Female on User profile (04) and Add family member (05), and on a patient card (06)."
+  },
+  "familySexMale": "Male",
+  "@familySexMale": {
+    "description": "Sex option Male on User profile (04) and Add family member (05), and on a patient card (06)."
+  },
+  "familySexOther": "Other",
+  "@familySexOther": {
+    "description": "Sex option Other on User profile (04) and Add family member (05), and on a patient card (06)."
+  },
+  "familyNameTooShort": "Name must have at least {min} characters",
+  "@familyNameTooShort": {
+    "description": "Inline error under a Full name field that is too short (04, 05).",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "familyNameTooLong": "Name can have at most {max} characters",
+  "@familyNameTooLong": {
+    "description": "Inline error under a Full name field that is too long (04, 05).",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+  "familyNameInvalid": "Name can only contain letters",
+  "@familyNameInvalid": {
+    "description": "Inline error under a Full name field with digits or symbols (04, 05)."
+  },
+  "familyAgeOutOfRange": "Enter an age between {min} and {max}",
+  "@familyAgeOutOfRange": {
+    "description": "Inline error under an Age field outside the allowed range (04, 05).",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "18"
+      },
+      "max": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "familyErrorNoInternet": "No internet connection. Check your connection and try again.",
+  "@familyErrorNoInternet": {
+    "description": "Error when saving on User profile (04) or Add family member (05) fails for lack of internet."
+  },
+  "userProfileTitle": "Your profile",
+  "@userProfileTitle": {
+    "description": "App bar title of the User profile screen (04)."
+  },
+  "userProfileHeading": "Tell us about yourself",
+  "@userProfileHeading": {
+    "description": "Heading of the User profile screen (04)."
+  },
+  "userProfileBody": "This helps us know who is booking and where you live.",
+  "@userProfileBody": {
+    "description": "Body text under the heading of the User profile screen (04)."
+  },
+  "userProfileNameLabel": "Full name",
+  "@userProfileNameLabel": {
+    "description": "Label of the Full name field on User profile (04)."
+  },
+  "userProfileNameMissing": "Enter your full name",
+  "@userProfileNameMissing": {
+    "description": "Inline error under an empty Full name field on User profile (04)."
+  },
+  "userProfileSexLabel": "Sex *",
+  "@userProfileSexLabel": {
+    "description": "Required label above the sex options on User profile (04); the asterisk marks it required."
+  },
+  "userProfileAgeLabel": "Age",
+  "@userProfileAgeLabel": {
+    "description": "Label of the optional Age field on User profile (04)."
+  },
+  "userProfileMobileLabel": "Mobile number",
+  "@userProfileMobileLabel": {
+    "description": "Label of the read-only verified mobile field on User profile (04)."
+  },
+  "userProfileMobileVerified": "Verified",
+  "@userProfileMobileVerified": {
+    "description": "Badge next to the verified mobile number on User profile (04)."
+  },
+  "userProfileAddressLabel": "Address",
+  "@userProfileAddressLabel": {
+    "description": "Label of the Address field on User profile (04)."
+  },
+  "userProfileAddressMissing": "Enter your address",
+  "@userProfileAddressMissing": {
+    "description": "Inline error under an empty Address field on User profile (04)."
+  },
+  "userProfileContinue": "Continue",
+  "@userProfileContinue": {
+    "description": "Button that saves the User profile (04) and opens Add family member."
+  },
+  "userProfileLoadError": "Couldn't load your profile. Try again.",
+  "@userProfileLoadError": {
+    "description": "Error when the saved User profile (04) cannot be loaded."
+  },
+  "userProfileRetry": "Retry",
+  "@userProfileRetry": {
+    "description": "Button that reloads the User profile (04) after a load error."
+  },
+  "familyMemberAddTitle": "Add family member",
+  "@familyMemberAddTitle": {
+    "description": "App bar title of the Add family member screen (05)."
+  },
+  "familyMemberEditTitle": "Edit family member",
+  "@familyMemberEditTitle": {
+    "description": "App bar title of the Add family member screen (05) when editing a linked member."
+  },
+  "familyMemberHeading": "Who needs a caretaker?",
+  "@familyMemberHeading": {
+    "description": "Heading of the Add family member screen (05)."
+  },
+  "familyMemberRelationLabel": "Relation *",
+  "@familyMemberRelationLabel": {
+    "description": "Required label above the relation options on Add family member (05)."
+  },
+  "familyRelationFather": "Father",
+  "@familyRelationFather": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyRelationMother": "Mother",
+  "@familyRelationMother": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyRelationSpouse": "Spouse",
+  "@familyRelationSpouse": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyRelationGrandparent": "Grandparent",
+  "@familyRelationGrandparent": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyRelationSibling": "Sibling",
+  "@familyRelationSibling": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyRelationOther": "Other",
+  "@familyRelationOther": {
+    "description": "Relation option and patient card text (05, 06)."
+  },
+  "familyMemberRelationMissing": "Choose how this person is related",
+  "@familyMemberRelationMissing": {
+    "description": "Inline error when no relation is chosen on Add family member (05)."
+  },
+  "familyMemberNameLabel": "Full name",
+  "@familyMemberNameLabel": {
+    "description": "Label of the Full name field on Add family member (05)."
+  },
+  "familyMemberNameMissing": "Enter their full name",
+  "@familyMemberNameMissing": {
+    "description": "Inline error under an empty Full name field on Add family member (05)."
+  },
+  "familyMemberAgeLabel": "Age",
+  "@familyMemberAgeLabel": {
+    "description": "Label of the required Age field on Add family member (05)."
+  },
+  "familyMemberAgeMissing": "Enter their age",
+  "@familyMemberAgeMissing": {
+    "description": "Inline error under an empty Age field on Add family member (05)."
+  },
+  "familyMemberSexLabel": "Sex *",
+  "@familyMemberSexLabel": {
+    "description": "Required label above the sex options on Add family member (05)."
+  },
+  "familyMemberSexMissing": "Choose their sex",
+  "@familyMemberSexMissing": {
+    "description": "Inline error when no sex is chosen on Add family member (05)."
+  },
+  "familyMemberMobileLabel": "Mobile",
+  "@familyMemberMobileLabel": {
+    "description": "Label of the optional Mobile field on Add family member (05)."
+  },
+  "familyMemberMobileHelper": "This number receives the pickup code when the caretaker arrives.",
+  "@familyMemberMobileHelper": {
+    "description": "Helper text under the Mobile field on Add family member (05)."
+  },
+  "familyMemberMobileInvalid": "Enter a valid 10-digit mobile number",
+  "@familyMemberMobileInvalid": {
+    "description": "Inline error under an invalid Mobile field on Add family member (05)."
+  },
+  "familyMemberAddressLabel": "Address",
+  "@familyMemberAddressLabel": {
+    "description": "Label of the Address field on Add family member (05)."
+  },
+  "familyMemberAddressMissing": "Enter their address",
+  "@familyMemberAddressMissing": {
+    "description": "Inline error under an empty Address field on Add family member (05)."
+  },
+  "familyMemberMobilityLabel": "How do they move around? *",
+  "@familyMemberMobilityLabel": {
+    "description": "Required label above the mobility options on Add family member (05)."
+  },
+  "familyMobilityAmbulatory": "Walks on own",
+  "@familyMobilityAmbulatory": {
+    "description": "Mobility option (05) and mobility badge on a patient card (06)."
+  },
+  "familyMobilityWheelchair": "Wheelchair",
+  "@familyMobilityWheelchair": {
+    "description": "Mobility option (05) and mobility badge on a patient card (06)."
+  },
+  "familyMobilityBedridden": "Bedridden",
+  "@familyMobilityBedridden": {
+    "description": "Mobility option (05) and mobility badge on a patient card (06)."
+  },
+  "familyMemberMobilityMissing": "Choose how they move around",
+  "@familyMemberMobilityMissing": {
+    "description": "Inline error when no mobility option is chosen on Add family member (05)."
+  },
+  "familyMemberHealthNotesLabel": "Health notes",
+  "@familyMemberHealthNotesLabel": {
+    "description": "Label of the optional Health notes field on Add family member (05)."
+  },
+  "familyMemberHealthNotesHelper": "Anything the caretaker should know, such as diabetes or help on stairs.",
+  "@familyMemberHealthNotesHelper": {
+    "description": "Helper text under the Health notes field on Add family member (05)."
+  },
+  "familyMemberHealthNotesCounter": "{count}/{max}",
+  "@familyMemberHealthNotesCounter": {
+    "description": "Character counter under the Health notes field on Add family member (05), e.g. 120/500.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      },
+      "max": {
+        "type": "int",
+        "example": "500"
+      }
+    }
+  },
+  "familyMemberSave": "Save family member",
+  "@familyMemberSave": {
+    "description": "Button that saves the family member on Add family member (05)."
+  },
+  "familyMemberLoadError": "Couldn't load this form. Try again.",
+  "@familyMemberLoadError": {
+    "description": "Error when Add family member (05) cannot load the saved profile or the edited member."
+  },
+  "familyMemberRetry": "Retry",
+  "@familyMemberRetry": {
+    "description": "Button that reloads Add family member (05) after a load error."
+  },
+  "familyLinkedTitle": "Your family",
+  "@familyLinkedTitle": {
+    "description": "App bar title of the Family linked screen (06)."
+  },
+  "familyLinkedHeading": "Family linked",
+  "@familyLinkedHeading": {
+    "description": "Heading of the Family linked screen (06)."
+  },
+  "familyLinkedPayNote": "You only pay when we ask, for the services used on a visit.",
+  "@familyLinkedPayNote": {
+    "description": "Note on Family linked (06) that the User only pays when asked."
+  },
+  "familyLinkedAddAnother": "Add another",
+  "@familyLinkedAddAnother": {
+    "description": "Button on Family linked (06) that opens an empty Add family member form."
+  },
+  "familyLinkedBook": "Book a caretaker",
+  "@familyLinkedBook": {
+    "description": "Button on Family linked (06) that finishes onboarding and opens Home."
+  },
+  "familyLinkedLoadError": "Couldn't load your family. Try again.",
+  "@familyLinkedLoadError": {
+    "description": "Error when the family list on Family linked (06) cannot be loaded."
+  },
+  "familyLinkedRetry": "Retry",
+  "@familyLinkedRetry": {
+    "description": "Button that reloads the family list on Family linked (06)."
+  },
+  "familyPatientDetails": "{relation} · {age} · {sex}",
+  "@familyPatientDetails": {
+    "description": "Details line on a patient card (06): relation, age in years, sex.",
+    "placeholders": {
+      "relation": {
+        "type": "String",
+        "example": "Father"
+      },
+      "age": {
+        "type": "int",
+        "example": "68"
+      },
+      "sex": {
+        "type": "String",
+        "example": "Male"
+      }
+    }
+  },
+  "a11yFamilyEditMember": "Edit {name}",
+  "@a11yFamilyEditMember": {
+    "description": "Screen-reader label of the edit button on a patient card (06).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Suresh Sharma"
+      }
+    }
+  },
+  "a11yFamilyLoading": "Loading your family",
+  "@a11yFamilyLoading": {
+    "description": "Screen-reader label of the loading placeholders on Family linked (06)."
+  },
+  "caretakerRetry": "Retry",
+  "@caretakerRetry": {
+    "description": "Retry button after a Caretaker app screen failed to load (C1, C2, C5, C6)."
+  },
+  "caretakerErrorNoInternet": "No internet connection. Check your connection and try again.",
+  "@caretakerErrorNoInternet": {
+    "description": "Error when a Caretaker app save fails because the device is offline (C2, C5)."
+  },
+  "caretakerStepProgress": "Step {current} of {total}",
+  "@caretakerStepProgress": {
+    "description": "KYC progress caption, e.g. 'Step 2 of 4' (C1, C4).",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "caretakerStepMobileNumber": "Mobile number",
+  "@caretakerStepMobileNumber": {
+    "description": "KYC checklist step: the verified mobile number (C1)."
+  },
+  "caretakerStepBasicInformation": "Basic information",
+  "@caretakerStepBasicInformation": {
+    "description": "KYC checklist step: Basic information (C1)."
+  },
+  "caretakerStepPhotoKyc": "Photo & video KYC",
+  "@caretakerStepPhotoKyc": {
+    "description": "KYC checklist step: photo and video KYC call (C1)."
+  },
+  "caretakerStepPayoutAccount": "Payout account",
+  "@caretakerStepPayoutAccount": {
+    "description": "KYC checklist step: payout bank account (C1)."
+  },
+  "caretakerStepDone": "Done",
+  "@caretakerStepDone": {
+    "description": "Status badge of a finished KYC step (C1)."
+  },
+  "caretakerStepCurrent": "Current",
+  "@caretakerStepCurrent": {
+    "description": "Status badge of the KYC step to do now (C1)."
+  },
+  "caretakerStepTodo": "To do",
+  "@caretakerStepTodo": {
+    "description": "Status badge of a locked KYC step (C1)."
+  },
+  "caretakerChecklistTitle": "KYC checklist",
+  "@caretakerChecklistTitle": {
+    "description": "Title of the KYC checklist (C1)."
+  },
+  "caretakerChecklistHeading": "Finish your KYC",
+  "@caretakerChecklistHeading": {
+    "description": "Heading of the KYC checklist (C1)."
+  },
+  "caretakerChecklistBody": "Complete these steps so we can review your application. You can stop and continue any time.",
+  "@caretakerChecklistBody": {
+    "description": "Intro text on the KYC checklist (C1)."
+  },
+  "caretakerChecklistContinue": "Continue",
+  "@caretakerChecklistContinue": {
+    "description": "Primary button on the KYC checklist that opens the current step (C1)."
+  },
+  "caretakerChecklistLoadError": "Couldn't load your progress. Try again.",
+  "@caretakerChecklistLoadError": {
+    "description": "Error when the KYC progress fails to load (C1)."
+  },
+  "caretakerBasicInfoTitle": "Basic information",
+  "@caretakerBasicInfoTitle": {
+    "description": "Title of Basic information (C2)."
+  },
+  "caretakerBasicInfoHeading": "Tell us about yourself",
+  "@caretakerBasicInfoHeading": {
+    "description": "Heading of Basic information (C2)."
+  },
+  "caretakerBasicInfoNameLabel": "Full name (as on Aadhaar)",
+  "@caretakerBasicInfoNameLabel": {
+    "description": "Label of the Full name field (C2)."
+  },
+  "caretakerBasicInfoNameHelper": "Enter your name exactly as it appears on your Aadhaar",
+  "@caretakerBasicInfoNameHelper": {
+    "description": "Helper text under the Full name field (C2)."
+  },
+  "caretakerBasicInfoNameMissing": "Enter your full name as on Aadhaar",
+  "@caretakerBasicInfoNameMissing": {
+    "description": "Inline error when Full name is empty (C2)."
+  },
+  "caretakerBasicInfoSexLabel": "Sex *",
+  "@caretakerBasicInfoSexLabel": {
+    "description": "Label of the required sex options (C2)."
+  },
+  "caretakerBasicInfoAgeLabel": "Age",
+  "@caretakerBasicInfoAgeLabel": {
+    "description": "Label of the Age field (C2)."
+  },
+  "caretakerBasicInfoAgeMissing": "Enter your age",
+  "@caretakerBasicInfoAgeMissing": {
+    "description": "Inline error when Age is empty (C2)."
+  },
+  "caretakerBasicInfoAgeUnderage": "You must be at least 18 to sign up",
+  "@caretakerBasicInfoAgeUnderage": {
+    "description": "Inline error when Age is under 18 (C2)."
+  },
+  "caretakerBasicInfoEmailLabel": "Email",
+  "@caretakerBasicInfoEmailLabel": {
+    "description": "Label of the Email field (C2)."
+  },
+  "caretakerBasicInfoEmailMissing": "Enter your email address",
+  "@caretakerBasicInfoEmailMissing": {
+    "description": "Inline error when Email is empty (C2)."
+  },
+  "caretakerBasicInfoEmailInvalid": "Enter a valid email address",
+  "@caretakerBasicInfoEmailInvalid": {
+    "description": "Inline error for an invalid email (C2)."
+  },
+  "caretakerBasicInfoEmailInUse": "This email is already in use",
+  "@caretakerBasicInfoEmailInUse": {
+    "description": "Inline error when another caretaker already uses the email (C2)."
+  },
+  "caretakerBasicInfoContactLabel": "Contact number",
+  "@caretakerBasicInfoContactLabel": {
+    "description": "Label of the read-only contact number, the signed-in mobile (C2)."
+  },
+  "caretakerBasicInfoAddressLabel": "Residential address",
+  "@caretakerBasicInfoAddressLabel": {
+    "description": "Label of the Residential address field (C2)."
+  },
+  "caretakerBasicInfoAddressMissing": "Enter your residential address",
+  "@caretakerBasicInfoAddressMissing": {
+    "description": "Inline error when Residential address is empty (C2)."
+  },
+  "caretakerBasicInfoOccupationLabel": "Occupation",
+  "@caretakerBasicInfoOccupationLabel": {
+    "description": "Label of the optional Occupation field (C2)."
+  },
+  "caretakerBasicInfoMaritalLabel": "Marital status",
+  "@caretakerBasicInfoMaritalLabel": {
+    "description": "Label of the optional marital status options (C2)."
+  },
+  "caretakerMaritalSingle": "Single",
+  "@caretakerMaritalSingle": {
+    "description": "Marital status option Single (C2)."
+  },
+  "caretakerMaritalMarried": "Married",
+  "@caretakerMaritalMarried": {
+    "description": "Marital status option Married (C2)."
+  },
+  "caretakerBasicInfoSave": "Save and continue",
+  "@caretakerBasicInfoSave": {
+    "description": "Primary button on Basic information (C2)."
+  },
+  "caretakerBasicInfoFieldsLeft": "{count, plural, =1{1 required field left} other{{count} required fields left}}",
+  "@caretakerBasicInfoFieldsLeft": {
+    "description": "Caption under the disabled Save and continue button (C2).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "caretakerBasicInfoLoadError": "Couldn't load your details. Try again.",
+  "@caretakerBasicInfoLoadError": {
+    "description": "Error when the saved basic information fails to load (C2)."
+  },
+  "caretakerPhotoTitle": "Photo & identity check",
+  "@caretakerPhotoTitle": {
+    "description": "Title of Photo & identity check (C4)."
+  },
+  "caretakerPhotoHeading": "Your profile photo",
+  "@caretakerPhotoHeading": {
+    "description": "Heading of the photo section (C4)."
+  },
+  "caretakerPhotoGuidance": "Take an upper-body photo facing the camera, in good light, with nothing covering your face.",
+  "@caretakerPhotoGuidance": {
+    "description": "Photo guidance for an upper-body portrait (C4)."
+  },
+  "caretakerPhotoTake": "Take photo",
+  "@caretakerPhotoTake": {
+    "description": "Button that opens the camera (C4)."
+  },
+  "caretakerPhotoRetake": "Retake",
+  "@caretakerPhotoRetake": {
+    "description": "Button on the camera screen that discards a captured photo and shows the live camera again (C4)."
+  },
+  "caretakerPhotoUse": "Use photo",
+  "@caretakerPhotoUse": {
+    "description": "Button on the camera screen that confirms a captured photo (C4)."
+  },
+  "caretakerPhotoCancel": "Cancel",
+  "@caretakerPhotoCancel": {
+    "description": "Button on the camera screen that closes the camera without a photo (C4)."
+  },
+  "caretakerPhotoReplace": "Retake photo",
+  "@caretakerPhotoReplace": {
+    "description": "Button that replaces a confirmed photo (C4)."
+  },
+  "caretakerPhotoPermissionDenied": "Allow camera access to take your photo",
+  "@caretakerPhotoPermissionDenied": {
+    "description": "Message when camera permission is denied (C4)."
+  },
+  "caretakerPhotoOpenSettings": "Open settings",
+  "@caretakerPhotoOpenSettings": {
+    "description": "Action that opens the app's system settings (C4)."
+  },
+  "caretakerPhotoCameraUnavailable": "The camera couldn't be opened. Check that this device has a camera and no other app is using it.",
+  "@caretakerPhotoCameraUnavailable": {
+    "description": "Message when the device has no camera or the camera could not be opened (C4)."
+  },
+  "caretakerPhotoUploadFailed": "Photo upload failed. Please try again.",
+  "@caretakerPhotoUploadFailed": {
+    "description": "Error when the profile photo upload fails (C4)."
+  },
+  "caretakerPhotoUploading": "Uploading your photo…",
+  "@caretakerPhotoUploading": {
+    "description": "Progress text while the photo uploads and the call is booked (C4)."
+  },
+  "caretakerCallHeading": "Video KYC call",
+  "@caretakerCallHeading": {
+    "description": "Heading of the video KYC call section (C4)."
+  },
+  "caretakerCallBody": "Pick a time for a short video call to confirm your identity.",
+  "@caretakerCallBody": {
+    "description": "Intro text of the video KYC call section (C4)."
+  },
+  "caretakerCallTimeLabel": "Call time",
+  "@caretakerCallTimeLabel": {
+    "description": "Label of the video KYC call time field (C4)."
+  },
+  "caretakerCallChoose": "Choose a time",
+  "@caretakerCallChoose": {
+    "description": "Button and empty value of the video KYC call time (C4)."
+  },
+  "caretakerCallChange": "Change time",
+  "@caretakerCallChange": {
+    "description": "Button that changes the chosen video KYC call time (C4)."
+  },
+  "caretakerCallTimeInPast": "Choose a time in the future",
+  "@caretakerCallTimeInPast": {
+    "description": "Inline error when the chosen call time has passed (C4, C6)."
+  },
+  "caretakerPhotoBook": "Book call",
+  "@caretakerPhotoBook": {
+    "description": "Primary button that uploads the photo and books the call (C4)."
+  },
+  "caretakerPhotoMissingBoth": "Take your photo and choose a time for your video call",
+  "@caretakerPhotoMissingBoth": {
+    "description": "Caption under the disabled Book call button (C4)."
+  },
+  "caretakerPhotoMissingPhoto": "Take your photo",
+  "@caretakerPhotoMissingPhoto": {
+    "description": "Caption under the disabled Book call button when only the photo is missing (C4)."
+  },
+  "caretakerPhotoMissingTime": "Choose a time for your video call",
+  "@caretakerPhotoMissingTime": {
+    "description": "Caption under the disabled Book call button when only the call time is missing (C4)."
+  },
+  "caretakerPickerTitle": "Choose a call time",
+  "@caretakerPickerTitle": {
+    "description": "Title of the video KYC time picker sheet (C4, C6)."
+  },
+  "caretakerPickerZoneNote": "Times are in India time (IST).",
+  "@caretakerPickerZoneNote": {
+    "description": "Note in the time picker that times are IST (C4, C6)."
+  },
+  "caretakerPickerConfirm": "Confirm time",
+  "@caretakerPickerConfirm": {
+    "description": "Button that confirms the picked call time (C4, C6)."
+  },
+  "caretakerDayToday": "Today",
+  "@caretakerDayToday": {
+    "description": "Relative day of a call time (C4, C6)."
+  },
+  "caretakerDayTomorrow": "Tomorrow",
+  "@caretakerDayTomorrow": {
+    "description": "Relative day of a call time (C4, C6)."
+  },
+  "caretakerDayAfterTomorrow": "Day after tomorrow",
+  "@caretakerDayAfterTomorrow": {
+    "description": "Relative day of a call time (C4, C6)."
+  },
+  "caretakerCallAt": "{day}, {time}",
+  "@caretakerCallAt": {
+    "description": "A call time, e.g. 'Tomorrow, 11:00 AM' (C4, C6).",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "type": "String",
+        "example": "11:00 AM"
+      }
+    }
+  },
+  "caretakerPayoutTitle": "Payout account",
+  "@caretakerPayoutTitle": {
+    "description": "Title of Payout account (C5)."
+  },
+  "caretakerPayoutHeading": "Where should we pay you?",
+  "@caretakerPayoutHeading": {
+    "description": "Heading of Payout account (C5)."
+  },
+  "caretakerPayoutHolderLabel": "Account holder name",
+  "@caretakerPayoutHolderLabel": {
+    "description": "Label of the Account holder name field (C5)."
+  },
+  "caretakerPayoutHolderMissing": "Enter the account holder's name",
+  "@caretakerPayoutHolderMissing": {
+    "description": "Inline error when Account holder name is empty (C5)."
+  },
+  "caretakerPayoutAccountLabel": "Account number",
+  "@caretakerPayoutAccountLabel": {
+    "description": "Label of the Account number field (C5)."
+  },
+  "caretakerPayoutAccountMissing": "Enter your account number",
+  "@caretakerPayoutAccountMissing": {
+    "description": "Inline error when Account number is empty (C5)."
+  },
+  "caretakerPayoutAccountInvalid": "Enter a valid account number (9 to 18 digits)",
+  "@caretakerPayoutAccountInvalid": {
+    "description": "Inline error for an invalid account number (C5)."
+  },
+  "caretakerPayoutConfirmLabel": "Re-enter account number",
+  "@caretakerPayoutConfirmLabel": {
+    "description": "Label of the Re-enter account number field (C5)."
+  },
+  "caretakerPayoutConfirmMissing": "Re-enter your account number",
+  "@caretakerPayoutConfirmMissing": {
+    "description": "Inline error when Re-enter account number is empty (C5)."
+  },
+  "caretakerPayoutConfirmMismatch": "Account numbers don't match",
+  "@caretakerPayoutConfirmMismatch": {
+    "description": "Inline error when the two account numbers differ (C5)."
+  },
+  "caretakerPayoutIfscLabel": "IFSC",
+  "@caretakerPayoutIfscLabel": {
+    "description": "Label of the IFSC field (C5)."
+  },
+  "caretakerPayoutIfscMissing": "Enter the IFSC",
+  "@caretakerPayoutIfscMissing": {
+    "description": "Inline error when IFSC is empty (C5)."
+  },
+  "caretakerPayoutIfscInvalid": "Enter a valid 11-character IFSC",
+  "@caretakerPayoutIfscInvalid": {
+    "description": "Inline error for a badly formed IFSC (C5)."
+  },
+  "caretakerPayoutIfscNotFound": "We couldn't find this IFSC",
+  "@caretakerPayoutIfscNotFound": {
+    "description": "Inline error when no bank branch has the IFSC (C5)."
+  },
+  "caretakerPayoutIfscLookupFailed": "Couldn't check this IFSC. Try again.",
+  "@caretakerPayoutIfscLookupFailed": {
+    "description": "Inline error when the IFSC lookup fails for another reason (C5)."
+  },
+  "caretakerPayoutBankLabel": "Bank",
+  "@caretakerPayoutBankLabel": {
+    "description": "Label of the read-only Bank field (C5)."
+  },
+  "caretakerPayoutBranchLabel": "Branch",
+  "@caretakerPayoutBranchLabel": {
+    "description": "Label of the read-only Branch field (C5)."
+  },
+  "caretakerPayoutDepositNote": "We'll send ₹1 to this account to confirm it.",
+  "@caretakerPayoutDepositNote": {
+    "description": "Note that a ₹1 test deposit confirms the account (C5)."
+  },
+  "caretakerPayoutSubmit": "Submit for review",
+  "@caretakerPayoutSubmit": {
+    "description": "Primary button on Payout account (C5)."
+  },
+  "caretakerPayoutLoadError": "Couldn't load your bank details. Try again.",
+  "@caretakerPayoutLoadError": {
+    "description": "Error when the saved bank details fail to load (C5)."
+  },
+  "caretakerReviewTitle": "Under review",
+  "@caretakerReviewTitle": {
+    "description": "Title of Under review (C6)."
+  },
+  "caretakerReviewHeading": "Your application is under review",
+  "@caretakerReviewHeading": {
+    "description": "Heading of Under review (C6)."
+  },
+  "caretakerReviewBody": "We'll let you know as soon as you're approved.",
+  "@caretakerReviewBody": {
+    "description": "Intro text of Under review (C6)."
+  },
+  "caretakerReviewRejectedHeading": "Your application was not approved",
+  "@caretakerReviewRejectedHeading": {
+    "description": "Heading of Under review when the application was rejected (C6)."
+  },
+  "caretakerReviewRejectedReason": "Reason: {reason}",
+  "@caretakerReviewRejectedReason": {
+    "description": "The admin's rejection reason (C6).",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Photo does not match ID"
+      }
+    }
+  },
+  "caretakerReviewDetailsSubmitted": "Details submitted",
+  "@caretakerReviewDetailsSubmitted": {
+    "description": "Timeline entry: details submitted (C6)."
+  },
+  "caretakerReviewBank": "Bank account",
+  "@caretakerReviewBank": {
+    "description": "Timeline entry: the ₹1 bank check (C6)."
+  },
+  "caretakerReviewCall": "Video KYC call",
+  "@caretakerReviewCall": {
+    "description": "Timeline entry: the video KYC call (C6)."
+  },
+  "caretakerReviewApproval": "Approval",
+  "@caretakerReviewApproval": {
+    "description": "Timeline entry: approval (C6)."
+  },
+  "caretakerReviewStateDone": "Done",
+  "@caretakerReviewStateDone": {
+    "description": "Timeline state: finished (C6)."
+  },
+  "caretakerReviewStateConfirming": "Confirming",
+  "@caretakerReviewStateConfirming": {
+    "description": "Timeline state: the bank check is pending (C6)."
+  },
+  "caretakerReviewStateUpcoming": "Upcoming",
+  "@caretakerReviewStateUpcoming": {
+    "description": "Timeline state: the video call is booked (C6)."
+  },
+  "caretakerReviewStateToDo": "To do",
+  "@caretakerReviewStateToDo": {
+    "description": "Timeline state: not started (C6)."
+  },
+  "caretakerReviewStateFailed": "Failed",
+  "@caretakerReviewStateFailed": {
+    "description": "Timeline state: the bank check failed (C6)."
+  },
+  "caretakerReviewStateNotApproved": "Not approved",
+  "@caretakerReviewStateNotApproved": {
+    "description": "Timeline state: the video KYC was rejected (C6)."
+  },
+  "caretakerReviewStateInProgress": "In progress",
+  "@caretakerReviewStateInProgress": {
+    "description": "Timeline state: approval is in progress (C6)."
+  },
+  "caretakerReviewBankConfirming": "Confirming your account",
+  "@caretakerReviewBankConfirming": {
+    "description": "Bank entry body while the ₹1 test deposit is pending (C6)."
+  },
+  "caretakerReviewBankConfirmed": "Account confirmed",
+  "@caretakerReviewBankConfirmed": {
+    "description": "Bank entry body when the account is confirmed (C6)."
+  },
+  "caretakerReviewBankDepositFailed": "We couldn't send ₹1 to this account. Check the details and try again.",
+  "@caretakerReviewBankDepositFailed": {
+    "description": "Bank entry error when the ₹1 deposit failed (C6)."
+  },
+  "caretakerReviewBankNameMismatch": "The account holder name doesn't match the bank's records",
+  "@caretakerReviewBankNameMismatch": {
+    "description": "Bank entry error when the bank's holder name differs (C6)."
+  },
+  "caretakerReviewBankUnconfirmed": "We couldn't confirm this account. Check the details and try again.",
+  "@caretakerReviewBankUnconfirmed": {
+    "description": "Bank entry error when the bank returned no name to compare, or another failure (C6)."
+  },
+  "caretakerReviewUpdateBank": "Update bank details",
+  "@caretakerReviewUpdateBank": {
+    "description": "Action that opens Payout account after a failed bank check (C6)."
+  },
+  "caretakerReviewCallNotBooked": "No call booked",
+  "@caretakerReviewCallNotBooked": {
+    "description": "Video entry body when no call time is known (C6)."
+  },
+  "caretakerReviewApprovalBody": "Usually about 24 hours after your call",
+  "@caretakerReviewApprovalBody": {
+    "description": "Approval entry body (C6)."
+  },
+  "caretakerReviewApprovalWaitingBank": "Waiting for your bank account to be confirmed",
+  "@caretakerReviewApprovalWaitingBank": {
+    "description": "Approval entry body when the video is approved but the bank is not confirmed (C6)."
+  },
+  "caretakerReviewReschedule": "Reschedule call",
+  "@caretakerReviewReschedule": {
+    "description": "Action that opens the time picker to move the call (C6)."
+  },
+  "caretakerReviewRescheduled": "Call time updated",
+  "@caretakerReviewRescheduled": {
+    "description": "Snackbar after the call is rescheduled (C6)."
+  },
+  "caretakerReviewGoHome": "Go to home",
+  "@caretakerReviewGoHome": {
+    "description": "Button that opens Home (C6)."
+  },
+  "caretakerReviewLoadError": "Couldn't load your status. Try again.",
+  "@caretakerReviewLoadError": {
+    "description": "Error when the review status fails to load (C6)."
+  },
+  "a11yCaretakerChecklistLoading": "Loading your progress",
+  "@a11yCaretakerChecklistLoading": {
+    "description": "Screen-reader label of the KYC checklist placeholders (C1)."
+  },
+  "a11yCaretakerPhotoEmpty": "No photo yet",
+  "@a11yCaretakerPhotoEmpty": {
+    "description": "Screen-reader label of the empty portrait frame (C4)."
+  },
+  "a11yCaretakerPhotoTaken": "Your photo",
+  "@a11yCaretakerPhotoTaken": {
+    "description": "Screen-reader label of the portrait frame with a photo (C4)."
+  },
+  "a11yCaretakerIfscLookup": "Looking up the IFSC",
+  "@a11yCaretakerIfscLookup": {
+    "description": "Screen-reader label of the IFSC lookup indicator (C5)."
   }
 }

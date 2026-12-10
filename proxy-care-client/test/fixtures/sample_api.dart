@@ -7,7 +7,7 @@ import 'package:proxy_care_client/core/network/pagination.dart';
 import 'package:proxy_care_client/core/network/request_options.dart';
 import 'package:retrofit/retrofit.dart';
 
-part 'sample_api.g.dart';
+part '../generated/fixtures/sample_api.g.dart';
 
 /// A DTO in the shape the generated code expects.
 @JsonSerializable()

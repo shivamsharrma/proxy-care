@@ -25,7 +25,6 @@ void showShowcaseFeedback(BuildContext context, String message) {
 /// One showcase category: a heading, a short description and its
 /// specimens, laid out in columns no wider than a phone frame.
 class ShowcaseSection extends StatelessWidget {
-  /// Creates a section.
   const ShowcaseSection({
     super.key,
     required this.title,
@@ -44,7 +43,7 @@ class ShowcaseSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.pc.colors;
+    final pcColors = context.pc.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -52,13 +51,13 @@ class ShowcaseSection extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: PcTypeScale.h2.copyWith(color: colors.text),
+            style: PcTypeScale.h2.copyWith(color: pcColors.text),
           ),
         ),
         const SizedBox(height: PcSpacing.space1),
         Text(
           description,
-          style: PcTypeScale.bodyMd.copyWith(color: colors.textMuted),
+          style: PcTypeScale.bodyMd.copyWith(color: pcColors.textMuted),
         ),
         const SizedBox(height: PcSpacing.space4),
         LayoutBuilder(
@@ -85,7 +84,6 @@ class ShowcaseSection extends StatelessWidget {
 /// One example inside a section: a label, an optional note and the
 /// component itself, on a card so examples stay visually separate.
 class ShowcaseSpecimen extends StatelessWidget {
-  /// Creates a specimen.
   const ShowcaseSpecimen({
     super.key,
     required this.label,
@@ -129,10 +127,8 @@ class ShowcaseSpecimen extends StatelessWidget {
 
 /// Muted supporting text: notes and live values.
 class ShowcaseCaption extends StatelessWidget {
-  /// Creates a caption.
   const ShowcaseCaption(this.text, {super.key});
 
-  /// The text.
   final String text;
 
   @override
@@ -146,7 +142,6 @@ class ShowcaseCaption extends StatelessWidget {
 
 /// Stacks [children] 8px apart.
 class ShowcaseColumn extends StatelessWidget {
-  /// Creates a column.
   const ShowcaseColumn({
     super.key,
     required this.children,
@@ -166,9 +161,9 @@ class ShowcaseColumn extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: stretch ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(height: PcSpacing.space2),
-          children[i],
+        for (var childIndex = 0; childIndex < children.length; childIndex++) ...[
+          if (childIndex > 0) const SizedBox(height: PcSpacing.space2),
+          children[childIndex],
         ],
       ],
     );
@@ -177,7 +172,6 @@ class ShowcaseColumn extends StatelessWidget {
 
 /// Wraps [children] 8px apart in both directions.
 class ShowcaseWrap extends StatelessWidget {
-  /// Creates a wrap.
   const ShowcaseWrap({super.key, required this.children});
 
   /// The wrapped widgets.
@@ -196,7 +190,6 @@ class ShowcaseWrap extends StatelessWidget {
 
 /// A labelled [PcSwitch]. A null [onChanged] shows the disabled state.
 class ShowcaseToggle extends StatelessWidget {
-  /// Creates a labelled switch.
   const ShowcaseToggle({
     super.key,
     required this.label,
@@ -215,13 +208,13 @@ class ShowcaseToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.pc;
+    final pcTheme = context.pc;
     return Row(
       children: [
         Expanded(
           child: Text(
             label,
-            style: pc.text.bodyMd.copyWith(color: pc.colors.text),
+            style: pcTheme.text.bodyMd.copyWith(color: pcTheme.colors.text),
           ),
         ),
         const SizedBox(width: PcSpacing.space3),

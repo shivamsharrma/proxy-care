@@ -28,6 +28,7 @@ class PcOtpInput extends StatefulWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.cellLabel,
+    this.autofillHints = const [AutofillHints.oneTimeCode],
   });
 
   /// Number of cells.
@@ -58,6 +59,10 @@ class PcOtpInput extends StatefulWidget {
   /// Builds each cell's label from its 1-based position and the length.
   /// Defaults to the localized "Digit n of 6".
   final String Function(int position, int length)? cellLabel;
+
+  /// Autofill hints of the hidden field; the SMS code (`one-time-code`) by
+  /// default. Pass none where the platform's SMS autofill is not wanted.
+  final Iterable<String>? autofillHints;
 
   @override
   State<PcOtpInput> createState() => _PcOtpInputState();
@@ -157,7 +162,7 @@ class _PcOtpInputState extends State<PcOtpInput> {
                     focusNode: _focusNode,
                     autofocus: widget.autofocus,
                     keyboardType: TextInputType.number,
-                    autofillHints: const [AutofillHints.oneTimeCode],
+                    autofillHints: widget.autofillHints,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(PcOtpInput.length),
